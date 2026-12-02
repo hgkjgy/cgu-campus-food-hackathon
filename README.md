@@ -1,6 +1,6 @@
 # 校園餐車進駐與預訂平台
 
-長庚大學六小時黑客松共用開發專案。目標是完成廠商申請、校方核准、場次顯示、學生預訂與廠商統計的完整流程。
+長庚大學六小時黑客松共用開發專案。目標是完成廠商拍菜單上架、進駐申請、校方核准、學生許願餐車種類、預訂取餐、評論與廠商統計的完整流程。
 
 遠端儲存庫：[GitHub 私有專案](https://github.com/hgkjgy/cgu-campus-food-hackathon)。
 
@@ -9,22 +9,28 @@
 ## 開始前先讀
 
 1. [開發規則](docs/development-rules.md)：功能範圍、欄位、權限、排程與計算規則。
-2. [團隊分工](docs/team-tasks.md)：A／B／C／D／E 的工作與交付介面。
-3. [API 約定](docs/api-contract.md)：端點、輸入輸出與錯誤處理。
-4. [驗收清單](docs/acceptance.md)：核心流程與預期結果。
-5. [共同開發流程](CONTRIBUTING.md)：分支、提交、Pull Request 與整合方式。
+2. [頁面與互動規格](docs/ui-spec.md)：九組畫面、拍菜單上架、餐車許願與取餐後評論。
+3. [團隊分工](docs/team-tasks.md)：A／B／C／D／E 的工作與交付介面。
+4. [API 約定](docs/api-contract.md)：端點、輸入輸出與錯誤處理。
+5. [驗收清單](docs/acceptance.md)：核心流程與預期結果。
+6. [共同開發流程](CONTRIBUTING.md)：分支、提交、Pull Request 與整合方式。
 
 使用 Codex 開發時，先閱讀根目錄的 [AGENTS.md](AGENTS.md)。
 
 ## 六小時必要成果
 
-- 廠商可設定資料與菜單並提出進駐申請。
+- 廠商有獨立商品上架畫面，可手動新增，或拍攝／上傳菜單取得辨識草稿，確認名稱與價格後批次上架。
+- 廠商可設定資料並提出進駐申請。
 - 校方可核准或退回申請；核准時建立場次並阻擋排程衝突。
+- 學生可依餐車種類許願及取消；校方可查看種類票數與排行。
 - 學生可查詢場次、選餐並建立預訂。
+- 廠商確認取餐後，學生可為自己的訂單填寫一次星等與文字評論。
 - 廠商可查看自己場次的訂單、餐點份數及預訂金額。
 - 重新整理頁面後，資料仍由後端取得。
 
-校方主動邀請與廠商回覆列為核心完成後的延伸功能。完整註冊、付款、通知及評價暫不列入必要驗收。
+校方主動邀請與廠商回覆列為核心完成後的延伸功能。完整註冊、付款、通知、照片評論及商家回覆暫不列入必要驗收。
+
+新增功能採最小版本：單張菜單辨識、固定餐車種類、每筆已取餐訂單一次評論。上述皆為待實作規格，尚未建立 Figma 原生設計檔或可操作網站。
 
 ## 目錄
 
@@ -38,8 +44,10 @@ backend/features/vendors/          A：廠商資料
 backend/features/menu/             A：菜單
 backend/features/applications/     B：申請與審核
 backend/features/events/           B：場次
+backend/features/wishes/           B：餐車種類、許願與排行
 backend/features/orders/           C：訂單
 backend/features/reports/          E：統計
+backend/features/reviews/          E：取餐後評論
 backend/shared/                    D：資料庫、身分權限、排程共用邏輯
 backend/tests/                     各功能負責人：必要自動測試
 data/demo-data.json                共用範例資料及預期統計
