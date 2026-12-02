@@ -4,7 +4,7 @@
 
 遠端儲存庫：[GitHub 公開專案](https://github.com/hgkjgy/cgu-campus-food-hackathon)。任何人均可查看及 clone，推送功能分支仍須有協作者權限。
 
-目前已建立協作骨架、開發規則、API 約定及範例資料。應用程式尚未實作；框架、執行環境版本與啟動指令待團隊確認。請勿將資料夾骨架視為可執行的前後端。
+目前已建立協作骨架、開發規則、API 約定及範例資料。已有可啟動的 Next.js 骨架（首頁），業務功能尚未實作；版本與指令見下方環境表。
 
 ## 開始前先讀
 
@@ -35,6 +35,7 @@
 ## 目錄
 
 ```text
+app/                                D 協調：Next.js 的頁面與 API 路由檔，只當薄薄一層；畫面放 frontend/src/，伺服端邏輯放 backend/
 frontend/src/features/vendor/       A：廠商畫面
 frontend/src/features/admin/        B：校方畫面
 frontend/src/features/student/      C：學生畫面
@@ -54,7 +55,7 @@ data/demo-data.json                共用範例資料及預期統計
 docs/                              規格、分工、驗收與開發紀錄
 ```
 
-若選定框架已有固定目錄，保留框架結構並更新上述對照；不要同時建立兩套功能實作。
+框架已選定 Next.js（App Router）。採用上述配置：`app/` 放框架要求的路由檔，功能實作留在 `frontend/` 與 `backend/`；不要同時建立兩套功能實作。
 
 ## 環境設定
 
@@ -62,20 +63,21 @@ docs/                              規格、分工、驗收與開發紀錄
 
 | 項目 | 目前狀態 |
 | --- | --- |
-| 前端框架與版本 | Next.js（React + TypeScript；版本待 D 確認） |
-| 後端框架與版本 | Next.js（Node.js + TypeScript；版本待 D 確認） |
+| 前端框架與版本 | Next.js 16.4.6（App Router）、React 19.3.1、TypeScript 6.0.3 |
+| 後端框架與版本 | Next.js 16.4.6 的路由處理（`app/api`），邏輯放在 `backend/` |
 | 資料庫及版本 | PostgreSQL（待確認） |
-| 安裝依賴指令 | `npm ci`（需要 Node.js 22.12 以上，建議 24；Windows 不需要 WSL） |
-| 啟動前端指令 | 待實作 |
-| 啟動後端指令 | 待實作 |
+| 安裝依賴指令 | `npm ci`（需要 Node.js 24；版本不符時安裝會直接失敗；Windows 不需要 WSL） |
+| 啟動前端指令 | `npm run dev`（同一個 Next.js 服務，`http://localhost:3000`） |
+| 啟動後端指令 | `npm run dev`（同一個 Next.js 服務，`http://localhost:3000`） |
 | 匯入範例資料指令 | 待資料庫實作 |
 | 測試指令 | `npm run check`（ESLint、型別檢查、測試；CI 跑同一條） |
+| 驗證指令 | `npm run verify`（建置後啟動並抓首頁；CI 也會跑） |
 
 `data/demo-data.json` 是規格與驗收用範例，尚未自動匯入任何資料庫。當中的使用者資料也不是可直接登入的帳號；帳號建立方式須由選定的身分驗證機制實作。
 
 ## 共同開發
 
-主分支為 `main`，已設定 GitHub 分支保護。每人從最新 `main` 建立功能分支，透過 Pull Request 合併，至少需 1 位具寫入權限的其他成員核准；新增提交會使舊核准失效，合併前須解決討論。禁止直接推送、強制推送及刪除 `main`，規則也套用管理者。每個 Pull Request 會在 Linux 與 Windows 跑 CI（`npm run check`）。
+主分支為 `main`，已設定 GitHub 分支保護。每人從最新 `main` 建立功能分支，透過 Pull Request 合併，至少需 1 位具寫入權限的其他成員核准；新增提交會使舊核准失效，合併前須解決討論。禁止直接推送、強制推送及刪除 `main`，規則也套用管理者。每個 Pull Request 會在 Linux 與 Windows 跑 CI（`npm run check` 與 `npm run verify`）。
 
 隊友可直接使用 GitHub 的 Code 按鈕複製 HTTPS 網址並 clone；要推送自己的功能分支，仍須接受儲存庫協作者邀請。
 

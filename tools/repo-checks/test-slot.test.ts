@@ -53,8 +53,14 @@ describe("原始碼只能是 TypeScript", () => {
     "backend/shared/util.mjs",
     "frontend/src/app.jsx",
     "frontend/src/features/student/page.cjs",
+    "app/page.js",
+    "app/a/b.mjs",
   ])("%s 被擋", (path) => {
     expect(checkTypescriptOnly([path]).map((violation) => violation.rule)).toEqual(["typescript-only"]);
+  });
+
+  it("app/ 底下的 TypeScript 不誤判", () => {
+    expect(checkTypescriptOnly(["app/page.tsx", "app/layout.tsx"])).toEqual([]);
   });
 
   it("TypeScript、設定檔與其他目錄的 .js 不誤判", () => {

@@ -7,7 +7,7 @@
 1. 專案已公開，任何人可查看及 clone；需要推送功能分支的成員，先接受 GitHub 協作者邀請。
 2. 在儲存庫的 Code 選單複製 HTTPS clone 網址，在自己的電腦 clone。
 3. 進入專案，閱讀 README、開發規則、API 約定及團隊分工。
-4. 依選定框架設定環境；實際安裝及啟動方式以 README 為準。
+4. 依 README 環境表安裝 Node.js 24 並執行 `npm ci`。
 
 ## 開始工作
 
@@ -64,10 +64,13 @@ git merge origin/main
 - E 使用共同後端與資料庫進行跨頁驗收，將結果記在 `docs/acceptance.md`。
 - 第三小時前應完成完整流程；四個半小時後停止新增功能。
 
-GitHub 已強制執行 `main` 的 PR、1 人核准、舊核准失效、討論解決、管理者適用及禁止強制推送／刪除規則。每個 Pull Request 與 `main` 的推送都會在 Linux 與 Windows 跑 CI（`npm run check`）；CI 尚未設成分支保護的必過檢查，合併前要自己確認兩格都是綠的。
+GitHub 已強制執行 `main` 的 PR、1 人核准、舊核准失效、討論解決、管理者適用及禁止強制推送／刪除規則。每個 Pull Request 與 `main` 的推送都會在 Linux 與 Windows 跑 CI（`npm run check` 與 `npm run verify`）；CI 尚未設成分支保護的必過檢查，合併前要自己確認兩格都是綠的。
 
 ## 本機檢查
 
 - `npm ci` 會自動安裝專案的 git hook（放在 `.githooks/`）：commit 前跑快的檢查，push 前擋下直推 `main` 並跑完整檢查。
 - 提交前可自行執行 `npm run check`（ESLint、型別檢查、測試）。
 - 檢查規則的說明在 `contract/README.md` 與 `tools/repo-checks/README.md`。
+- Node.js 版本固定 24。Windows 可到 `https://nodejs.org/dist/latest-v24.x/` 下載 `.msi` 安裝檔，或用 nvm-windows 執行 `nvm install 24`、`nvm use 24`；官網首頁的最新版不是 24。
+- 只用 npm，不用 yarn、pnpm、bun。加套件用 `npm install <套件>`（會自動寫入精確版本），`package.json` 與 `package-lock.json` 一起提交。
+- 合併前執行 `npm run verify`：建置後啟動伺服器並抓首頁，確認應用真的跑得起來。它比 `npm run check` 慢，所以不放進 git hook。

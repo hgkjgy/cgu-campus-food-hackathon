@@ -1,12 +1,8 @@
 import { defineConfig } from "vitest/config";
+import { sourceRoots } from "./tools/repo-checks/scope";
 
 export default defineConfig({
   test: {
-    include: [
-      "contract/**/*.{test,spec}.{ts,tsx}",
-      "tools/**/*.{test,spec}.{ts,tsx}",
-      "backend/**/*.{test,spec}.{ts,tsx}",
-      "frontend/**/*.{test,spec}.{ts,tsx}",
-    ],
+    include: sourceRoots.map((root) => `${root}/**/*.{test,spec}.{ts,tsx}`),
   },
 });
