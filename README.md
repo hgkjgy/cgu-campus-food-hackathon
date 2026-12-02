@@ -2,6 +2,8 @@
 
 長庚大學六小時黑客松共用開發專案。目標是完成廠商申請、校方核准、場次顯示、學生預訂與廠商統計的完整流程。
 
+遠端儲存庫：[GitHub 私有專案](https://github.com/hgkjgy/cgu-campus-food-hackathon)。
+
 目前已建立協作骨架、開發規則、API 約定及範例資料。應用程式尚未實作；框架、執行環境版本與啟動指令待團隊確認。請勿將資料夾骨架視為可執行的前後端。
 
 ## 開始前先讀
@@ -68,5 +70,10 @@ docs/                              規格、分工、驗收與開發紀錄
 主分支為 `main`。每人從最新 `main` 建立自己的功能分支，透過 Pull Request 合併。此為團隊協議，是否啟用 GitHub 分支保護須另行確認，不能把文件約定視為已設定平台限制。
 
 隊友接受儲存庫協作者邀請後，可使用 GitHub 的 Code 按鈕複製 HTTPS 網址並 clone。邀請名單本次先略過。
+
+```sh
+git clone https://github.com/hgkjgy/cgu-campus-food-hackathon.git
+cd cgu-campus-food-hackathon
+```
 
 開發進度與賽前準備紀錄放在 [docs/progress.md](docs/progress.md)。
