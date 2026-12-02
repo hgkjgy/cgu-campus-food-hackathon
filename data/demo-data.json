@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "description": "共用規格與驗收資料，非真實個資，也不是可直接登入的帳號",
+    "timezone": "Asia/Taipei",
+    "currency": "TWD"
+  },
+  "users": [
+    {"id": "admin_001", "role": "admin", "name": "測試校方"},
+    {"id": "vendor_user_001", "role": "vendor", "name": "測試廠商甲"},
+    {"id": "vendor_user_002", "role": "vendor", "name": "測試廠商乙"},
+    {"id": "student_001", "role": "student", "name": "測試學生甲"},
+    {"id": "student_002", "role": "student", "name": "測試學生乙"}
+  ],
+  "locations": [
+    {"id": "location_001", "name": "測試餐車場地"}
+  ],
+  "slots": [
+    {"id": "lunch", "start_time": "11:00", "end_time": "14:00"},
+    {"id": "dinner", "start_time": "17:00", "end_time": "20:00"}
+  ],
+  "vendors": [
+    {"id": "vendor_001", "user_id": "vendor_user_001", "name": "測試餐車甲"},
+    {"id": "vendor_002", "user_id": "vendor_user_002", "name": "測試餐車乙"}
+  ],
+  "applications": [
+    {"id": "application_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_002", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch", "status": "pending", "reject_reason": null},
+    {"id": "application_003", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-05", "slot": "dinner", "status": "rejected", "reject_reason": "測試退回情境"}
+  ],
+  "events": [
+    {"id": "event_001", "application_id": "application_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch"}
+  ],
+  "menu_items": [
+    {"id": "item_001", "vendor_id": "vendor_001", "name": "招牌餐盒", "unit_price": 80},
+    {"id": "item_002", "vendor_id": "vendor_001", "name": "特製餐盒", "unit_price": 100},
+    {"id": "item_003", "vendor_id": "vendor_002", "name": "義大利麵", "unit_price": 90},
+    {"id": "item_004", "vendor_id": "vendor_002", "name": "輕食餐盒", "unit_price": 60}
+  ],
+  "orders": [
+    {"id": "order_001", "event_id": "event_001", "student_id": "student_001", "total_amount": 80, "created_at": "2026-12-05T10:00:00+08:00"},
+    {"id": "order_002", "event_id": "event_001", "student_id": "student_002", "total_amount": 160, "created_at": "2026-12-05T10:05:00+08:00"}
+  ],
+  "order_items": [
+    {"id": "order_item_001", "order_id": "order_001", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1},
+    {"id": "order_item_002", "order_id": "order_002", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 2}
+  ],
+  "expected_reports": [
+    {"event_id": "event_001", "order_count": 2, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3, "total_amount": 240}]}
+  ]
+}

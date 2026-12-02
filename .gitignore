@@ -1,0 +1,33 @@
+# 本機設定及憑證
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 依賴與執行產物
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+dist/
+build/
+.next/
+coverage/
+.pytest_cache/
+*.log
+
+# 本機資料庫及工作檔
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+work/
+
+# 作業系統與編輯器個人設定
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

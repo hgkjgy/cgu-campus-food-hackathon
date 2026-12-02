@@ -1,0 +1,72 @@
+# 校園餐車進駐與預訂平台
+
+長庚大學六小時黑客松共用開發專案。目標是完成廠商申請、校方核准、場次顯示、學生預訂與廠商統計的完整流程。
+
+目前已建立協作骨架、開發規則、API 約定及範例資料。應用程式尚未實作；框架、執行環境版本與啟動指令待團隊確認。請勿將資料夾骨架視為可執行的前後端。
+
+## 開始前先讀
+
+1. [開發規則](docs/development-rules.md)：功能範圍、欄位、權限、排程與計算規則。
+2. [團隊分工](docs/team-tasks.md)：A／B／C／D／E 的工作與交付介面。
+3. [API 約定](docs/api-contract.md)：端點、輸入輸出與錯誤處理。
+4. [驗收清單](docs/acceptance.md)：核心流程與預期結果。
+5. [共同開發流程](CONTRIBUTING.md)：分支、提交、Pull Request 與整合方式。
+
+使用 Codex 開發時，先閱讀根目錄的 [AGENTS.md](AGENTS.md)。
+
+## 六小時必要成果
+
+- 廠商可設定資料與菜單並提出進駐申請。
+- 校方可核准或退回申請；核准時建立場次並阻擋排程衝突。
+- 學生可查詢場次、選餐並建立預訂。
+- 廠商可查看自己場次的訂單、餐點份數及預訂金額。
+- 重新整理頁面後，資料仍由後端取得。
+
+校方主動邀請與廠商回覆列為核心完成後的延伸功能。完整註冊、付款、通知及評價暫不列入必要驗收。
+
+## 目錄
+
+```text
+frontend/src/features/vendor/       A：廠商畫面
+frontend/src/features/admin/        B：校方畫面
+frontend/src/features/student/      C：學生畫面
+frontend/src/shared/                D 協調：共用介面與工具
+frontend/src/services/              D 協調：共用 API 呼叫
+backend/features/vendors/          A：廠商資料
+backend/features/menu/             A：菜單
+backend/features/applications/     B：申請與審核
+backend/features/events/           B：場次
+backend/features/orders/           C：訂單
+backend/features/reports/          E：統計
+backend/shared/                    D：資料庫、身分權限、排程共用邏輯
+backend/tests/                     各功能負責人：必要自動測試
+data/demo-data.json                共用範例資料及預期統計
+docs/                              規格、分工、驗收與開發紀錄
+```
+
+若選定框架已有固定目錄，保留框架結構並更新上述對照；不要同時建立兩套功能實作。
+
+## 環境設定
+
+複製 `.env.example` 為本機 `.env`，由 D 在選定框架後補上實際設定方式。範例檔不含真實金鑰。
+
+| 項目 | 目前狀態 |
+| --- | --- |
+| 前端框架與版本 | 待確認 |
+| 後端框架與版本 | 待確認 |
+| 資料庫及版本 | 待確認 |
+| 安裝依賴指令 | 待框架確認後補入 |
+| 啟動前端指令 | 待實作 |
+| 啟動後端指令 | 待實作 |
+| 匯入範例資料指令 | 待資料庫實作 |
+| 測試指令 | 待實作 |
+
+`data/demo-data.json` 是規格與驗收用範例，尚未自動匯入任何資料庫。當中的使用者資料也不是可直接登入的帳號；帳號建立方式須由選定的身分驗證機制實作。
+
+## 共同開發
+
+主分支為 `main`。每人從最新 `main` 建立自己的功能分支，透過 Pull Request 合併。此為團隊協議，是否啟用 GitHub 分支保護須另行確認，不能把文件約定視為已設定平台限制。
+
+隊友接受儲存庫協作者邀請後，可使用 GitHub 的 Code 按鈕複製 HTTPS 網址並 clone。邀請名單本次先略過。
+
+開發進度與賽前準備紀錄放在 [docs/progress.md](docs/progress.md)。
