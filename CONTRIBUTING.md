@@ -64,4 +64,10 @@ git merge origin/main
 - E 使用共同後端與資料庫進行跨頁驗收，將結果記在 `docs/acceptance.md`。
 - 第三小時前應完成完整流程；四個半小時後停止新增功能。
 
-GitHub 已強制執行 `main` 的 PR、1 人核准、舊核准失效、討論解決、管理者適用及禁止強制推送／刪除規則。目前沒有必要通過的 CI 檢查；框架與測試指令確定後再加入。
+GitHub 已強制執行 `main` 的 PR、1 人核准、舊核准失效、討論解決、管理者適用及禁止強制推送／刪除規則。每個 Pull Request 與 `main` 的推送都會在 Linux 與 Windows 跑 CI（`npm run check`）；CI 尚未設成分支保護的必過檢查，合併前要自己確認兩格都是綠的。
+
+## 本機檢查
+
+- `npm ci` 會自動安裝專案的 git hook（放在 `.githooks/`）：commit 前跑快的檢查，push 前擋下直推 `main` 並跑完整檢查。
+- 提交前可自行執行 `npm run check`（ESLint、型別檢查、測試）。
+- 檢查規則的說明在 `contract/README.md` 與 `tools/repo-checks/README.md`。
