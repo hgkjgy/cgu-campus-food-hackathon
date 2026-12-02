@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  pr-only:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 確認這個 commit 來自已合併的 Pull Request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # commit 與 PR 的關聯可能比 push 事件晚建立，查不到時每隔 10 秒重試，最多 3 次。
+          # 查詢失敗、空字串、非數字都當作 0；只有確定大於 0 才通過。
+          attempt=1
+          while true; do
+            merged=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '[.[] | select(.merged_at != null and .base.ref == "main")] | length') || merged=0
+            case "$merged" in
+              ''|*[!0-9]*) merged=0 ;;
+            esac
+            if [ "$merged" -gt 0 ] || [ "$attempt" -ge 3 ]; then
+              break
+            fi
+            attempt=$((attempt + 1))
+            sleep 10
+          done
+          if [ "$merged" -le 0 ]; then
+            echo "::error::這個 commit 是直接推上 main，沒有對應的已合併 Pull Request。請改走 Pull Request：從功能分支開 PR 再合併。"
+            exit 1
+          fi

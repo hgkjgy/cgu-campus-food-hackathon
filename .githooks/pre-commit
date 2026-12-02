@@ -1,0 +1,3 @@
+#!/bin/sh
+# commit 前跑快的檢查（repo 規則的測試）；失敗就擋下 commit
+npm run --silent check:fast || exit 1
