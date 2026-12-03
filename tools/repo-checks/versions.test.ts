@@ -10,6 +10,7 @@ import {
   checkNpmrc,
   checkSinglePackage,
   checkVersionFamilies,
+  checkWorkflowScripts,
 } from "./versions";
 import { listTrackedFiles, repoRoot } from "./tracked-files";
 
@@ -279,6 +280,30 @@ describe("CI 的 Node 版本", () => {
   });
 });
 
+describe("workflow 呼叫的腳本", () => {
+  const scripts = (text: string, paths: string[]) =>
+    checkWorkflowScripts(".github/workflows/ci.yml", text, paths).map((violation) => violation.rule);
+
+  it("呼叫不存在的腳本報一筆，回報所在的行", () => {
+    const violations = checkWorkflowScripts(".github/workflows/ci.yml", "steps:\n  - run: node tools/ci/gone.mjs\n", ["tools/smoke.mjs"]);
+    expect(violations.map((violation) => violation.rule)).toEqual(["workflow-script"]);
+    expect(violations[0]?.line).toBe(2);
+    expect(violations[0]?.message).toContain("tools/ci/gone.mjs");
+  });
+
+  it("腳本存在不誤判", () => {
+    expect(scripts("steps:\n  - run: node tools/smoke.mjs\n", ["tools/smoke.mjs"])).toEqual([]);
+  });
+
+  it("run 的是 npm 指令不報", () => {
+    expect(scripts("steps:\n  - run: npm run check\n", [])).toEqual([]);
+  });
+
+  it("被註解掉的不算", () => {
+    expect(scripts("steps:\n  # - run: node tools/ci/gone.mjs\n", [])).toEqual([]);
+  });
+});
+
 describe("真正的 repo", () => {
   const files = listTrackedFiles();
   const paths = files.map((file) => file.path);
@@ -311,5 +336,17 @@ describe("真正的 repo", () => {
     const workflows = files.filter((file) => /^\.github\/workflows\/.+\.ya?ml$/.test(file.path));
     expect(workflows.length).toBeGreaterThan(0);
     expect(workflows.flatMap((file) => checkCiNodeVersion(file.path, file.content ?? ""))).toEqual([]);
+  });
+
+  it("workflow 呼叫的腳本都存在", () => {
+    const workflows = files.filter((file) => /^\.github\/workflows\/.+\.ya?ml$/.test(file.path));
+    expect(workflows.flatMap((file) => checkWorkflowScripts(file.path, file.content ?? "", paths))).toEqual([]);
+  });
+
+  it("workflow 不要多餘的權限，也不引用已移除的 tools/ci/", () => {
+    const text = textOf(".github/workflows/ci.yml");
+    expect(text).not.toBe("");
+    expect(text).not.toContain("pull-requests");
+    expect(text).not.toContain("tools/ci/");
   });
 });

@@ -176,6 +176,24 @@ export function checkCiNodeVersion(path: string, workflowText: string): Violatio
   return violations;
 }
 
+export function checkWorkflowScripts(path: string, workflowText: string, paths: string[]): Violation[] {
+  const violations: Violation[] = [];
+  workflowText.split(/\r?\n/).forEach((text, index) => {
+    if (text.trim().startsWith("#")) return;
+    const script = /\brun\s*:\s*node\s+["']?(\.?\/?[^\s"']+)/.exec(text)?.[1];
+    if (script === undefined) return;
+    const normalized = script.replace(/^\.\//, "");
+    if (paths.includes(normalized)) return;
+    violations.push({
+      rule: "workflow-script",
+      file: path,
+      line: index + 1,
+      message: `workflow 呼叫了不存在的腳本 ${normalized}：腳本被刪了就要一起改 workflow，workflow 要用腳本就要先加上它。`,
+    });
+  });
+  return violations;
+}
+
 export function checkSinglePackage(paths: string[]): Violation[] {
   return paths
     .filter((path) => path.includes("/") && ["package.json", "package-lock.json"].includes(path.split("/").pop() ?? ""))

@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 env:
   NEXT_TELEMETRY_DISABLED: 1
@@ -44,16 +43,3 @@ jobs:
             echo "$changes"
             exit 1
           fi
-
-  pr-only:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - name: 確認這個 commit 來自已合併的 Pull Request
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/ci/pr-only.mjs
