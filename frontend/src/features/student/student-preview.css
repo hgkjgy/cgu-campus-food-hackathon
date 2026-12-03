@@ -271,26 +271,5 @@
 .meal-dial { width:150px; height:150px; border:4px solid #fff; outline:2px solid #6e6350; position:relative; border-radius:50%; transition:transform 1.25s ease-out; }
 .meal-dial b { position:absolute; inset:50% auto auto 50%; margin:-10px 0 0 -10px; width:20px; text-align:center; }
 @media(prefers-reduced-motion:reduce) { .meal-dial { transition:none; } }
-.campus-calendar .compact-week { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:center; padding:12px 18px; }
-.compact-week .calendar-toolbar { gap:8px; }
-.compact-week .calendar-toolbar > div:first-child { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; }
-.compact-week .calendar-toolbar h2 { margin:0; font-size:17px; }
-.compact-week .section-overline { margin:0; }
-.compact-week .date-strip { margin-top:7px; }
-.compact-week .date-option { min-height:44px; flex-direction:row; gap:5px; }
-.compact-week .date-option small { margin:0; }
-.compact-week .date-option strong { font-size:18px; }
-.week-wheel { border-left:1px solid #dbd7bf; padding-left:18px; }
-.week-wheel .meal-launch { margin:0; white-space:nowrap; }
 .calendar-truck-photo.grill-truck-photo { background-image:url('/images/student/bento-2.webp'); }
 .calendar-truck-photo.garden-truck-photo { background-image:url('/images/student/bento-3.webp'); }
-@media(max-width:650px) {
-  .campus-calendar .compact-week { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:10px; }
-  .compact-week .week-dates { display:contents; }
-  .compact-week .week-wheel { grid-column:2; grid-row:1; border:0; padding:0; }
-  .compact-week .date-strip { grid-column:1/-1; margin:0; }
-  .compact-week .calendar-controls { gap:2px; }
-  .compact-week .round-button { width:25px; }
-  .compact-week .meal-launch { padding:5px 8px; gap:4px; font-size:12px; }
-  .compact-week .date-option span { position:static; }
-}
