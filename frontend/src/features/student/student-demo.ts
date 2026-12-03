@@ -34,12 +34,12 @@ export const currentRound = {
     {
       id: "basil-pasta", name: "羅勒義麵號", specialty: "青醬義大利麵", votes: 32,
       reason: "在市集吃過現打的羅勒青醬，希望午休也能吃到。",
-      photo: "/images/student/pasta-truck.webp", website: "", publicPhone: "",
+      photo: "/images/student/signature-pesto.webp", website: "", publicPhone: "",
     },
     {
       id: "paper-bento", name: "日光餐盒", specialty: "香酥雞排飯盒", votes: 25,
       reason: "紙盒外帶方便，雞排和青菜份量剛好，適合帶回系館吃。",
-      photo: "/images/student/campus-truck.webp", website: "", publicPhone: "",
+      photo: "/images/student/signature-bento.webp", website: "", publicPhone: "",
     },
   ] satisfies Nomination[],
 };

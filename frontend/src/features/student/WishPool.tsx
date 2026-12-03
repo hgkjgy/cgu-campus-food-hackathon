@@ -3,7 +3,7 @@
 import { DishWall, WishRanking } from "./WishBoard";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useEffect, useState, type FormEvent } from "react";
 import { StudentShell } from "./StudentShell";
 import { useStudentAction, useStudentDemo } from "./StudentDemo";
 import { currentRound, findDuplicate, findWinners, previousRound, rankCandidates, validateNomination, wishCategories } from "./student-demo";
@@ -72,22 +72,22 @@ function TruckWishes() {
   const { truckVote, changeTruck, candidates } = useStudentDemo();
   const requireStudent = useStudentAction();
   const [past, setPast] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (window.location.hash === "#nominate") drawer.current?.showModal();
+  }, []);
+  const myChoice = candidates.find(item => item.id === truckVote);
   const ranked = rankCandidates(candidates, truckVote);
   const winners = findWinners(previousRound.candidates);
 
   return (
     <>
       <div className="wish-heading">
-        <div><h2>我想推薦哪台車</h2><p>每期可支持一台。截止前可改票，第一名供校方優先接洽。</p></div>
-        {!past && <a className="btn btn-primary" href="#nominate">＋ 提名餐車</a>}
-      </div>
-      <div className="round-switch" role="group" aria-label="餐車投票期別">
-        <button type="button" aria-pressed={!past} onClick={() => setPast(false)}>本期投票</button>
-        <button type="button" aria-pressed={past} onClick={() => setPast(true)}>上期結果</button>
-      </div>
-      <div className="round-line">
-        <h3>{past ? previousRound.label : currentRound.label}</h3>
-        <span>{past ? "投票已截止" : `截止 ${currentRound.deadline}（臺北時間）`}</span>
+        <div><h2>{past ? previousRound.label + "結果" : "12 月，你想邀哪台餐車來長庚？"}</h2>
+          <p>{past ? "投票已截止" : "每人一票，可改投 · 截止 " + currentRound.deadline + "（臺北時間）"}</p>
+          {!past && <p role="status">{myChoice ? "我的一票：" + myChoice.name : "得票第一的餐車，由校方優先接洽。"}</p>}</div>
+        <div className="ticket-tools"><button type="button" onClick={() => setPast(!past)}>{past ? "返回本期" : "上期結果"}</button>
+          {!past && <button className="btn btn-primary" onClick={() => drawer.current?.showModal()}>＋ 提名餐車</button>}</div>
       </div>
       {past ? (
         <section className="round-result" aria-label="上期票選結果">
@@ -101,42 +101,48 @@ function TruckWishes() {
             {ranked.map(candidate => {
               const voted = truckVote === candidate.id;
               return (
-                <article id={candidate.id} className="candidate-card" key={candidate.id}>
-                  {candidate.photo && <Image className="candidate-photo" src={candidate.photo} width={700} height={365} alt={candidate.name + "示意圖"} />}
+                <article id={candidate.id} className="candidate-card ticket" data-voted={voted} key={candidate.id}>
+                  {candidate.photo ? <Image className="candidate-photo" src={candidate.photo} width={700} height={365} alt={candidate.specialty + "示意圖"} /> : <span className="ticket-fallback" aria-hidden="true" />}
                   <div className="candidate-body">
-                    <span className="time-pill">{candidate.specialty}</span>
                     <h3>{candidate.name}</h3>
+                    <span className="ticket-specialty">招牌｜{candidate.specialty}</span>
+                    {voted && <span className="vote-stamp">我的一票</span>}
                     <p>{candidate.reason}</p>
                     {(candidate.website || candidate.publicPhone) && <p className="candidate-contact">
                       {candidate.website && <a href={candidate.website} target="_blank" rel="noreferrer">官方社群 ↗</a>}
                       {candidate.publicPhone && <span>公開營業電話 {candidate.publicPhone}</span>}
                     </p>}
+                  </div>
                     <div className="candidate-actions">
-                      <span aria-live="polite"><strong>{candidate.votes}</strong> 票</span>
+                      <span aria-live="polite"><strong>{candidate.votes}</strong> 人想邀請</span>
                       <button type="button" aria-pressed={voted} aria-label={candidate.name + (voted ? "取消支持" : "我也想吃")}
                         className={voted ? "btn btn-wished" : "btn btn-primary"}
                         onClick={() => requireStudent(`${nominationHref}#${candidate.id}`, () => changeTruck(candidate.id))}>
-                        {voted ? "✓ 已支持・可取消" : truckVote ? "改投這台" : "我也想吃"}
+                        {voted ? "取消支持" : truckVote ? "改投這台" : "投給這台"}
                       </button>
                     </div>
-                  </div>
                 </article>
               );
             })}
           </section>
-          <NominationForm />
+          <dialog ref={drawer} className="nomination-drawer" aria-labelledby="nomination-title">
+            <button className="drawer-close" onClick={() => drawer.current?.close()} aria-label="關閉提名表單">×</button>
+            <NominationForm close={() => drawer.current?.close()} />
+          </dialog>
         </>
       )}
     </>
   );
 }
 
-function NominationForm() {
+function NominationForm({ close }: { close: () => void }) {
   const { candidates, nomination, setNomination, addNomination } = useStudentDemo();
   const requireStudent = useStudentAction();
   const [error, setError] = useState("");
   const [candidateId, setCandidateId] = useState("");
 
+  const query = nomination.name.trim().normalize("NFKC").toLowerCase();
+  const matches = query ? candidates.filter(c => c.name.normalize("NFKC").toLowerCase().includes(query)) : [];
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const draft = {
@@ -159,26 +165,29 @@ function NominationForm() {
 
   return (
     <form id="nominate" className="nomination-form" onSubmit={submit}>
-      <h3>提名餐車</h3>
-      <p>請用示範資料試填。公開營業電話與官方社群擇一填寫，方便日後接洽。</p>
+      <h3 id="nomination-title">你想推薦哪台車？</h3>
+      <p>輸入車名查找本期候選，請用示範資料試填。</p>
       <div className="nomination-fields">
-        <label>餐車名稱<input required maxLength={60} value={nomination.name} onChange={event => setNomination({ ...nomination, name: event.target.value })} /></label>
+        <label className="nomination-wide">餐車名稱<input required maxLength={60} value={nomination.name} onChange={event => setNomination({ ...nomination, name: event.target.value })} /></label>
+        {matches.length > 0 && <div className="nomination-wide similar">已有相似提名：{matches.map(c => <a key={c.id} href={"#"+c.id} onClick={close}>{c.name} ↗ </a>)}</div>}
+        {query && <><p className="nomination-wide">填寫招牌菜與推薦理由，官方社群或公開營業電話擇一提供。</p>
         <label>招牌菜或餐點類別<input required maxLength={50} value={nomination.specialty} onChange={event => setNomination({ ...nomination, specialty: event.target.value })} /></label>
         <label className="nomination-wide">推薦理由<textarea required rows={3} maxLength={200} value={nomination.reason} onChange={event => setNomination({ ...nomination, reason: event.target.value })} /></label>
         <label>官方社群網址<input type="url" maxLength={240} value={nomination.website} onChange={event => setNomination({ ...nomination, website: event.target.value })} /></label>
         <label>公開營業電話<input type="tel" maxLength={25} value={nomination.publicPhone} onChange={event => setNomination({ ...nomination, publicPhone: event.target.value })} /></label>
+        </>}
       </div>
-      <fieldset>
+      {query && <fieldset>
         <legend>校方接洽資料（選填）</legend>
         <p>此處僅示意校方接洽欄位。學生看不到這組資料，展示送出後會清除。</p>
         <div className="nomination-fields">
           <label>聯絡人姓名<input maxLength={40} value={nomination.contactName} onChange={event => setNomination({ ...nomination, contactName: event.target.value })} /></label>
           <label>聯絡電話<input type="tel" maxLength={25} value={nomination.contactPhone} onChange={event => setNomination({ ...nomination, contactPhone: event.target.value })} /></label>
         </div>
-      </fieldset>
+      </fieldset>}
       {error && <p role="alert" className="student-form-error">{error}</p>}
-      {candidateId && <p role="status">{!error && "已新增展示提名。"} <a href={"#" + candidateId}>查看這台餐車 ↑</a></p>}
-      <button type="submit" className="btn btn-primary">送出提名</button>
+      {candidateId && <p role="status">{!error && "已新增展示提名。"} <a onClick={close} href={"#" + candidateId}>查看這台餐車 ↑</a></p>}
+      {query && <button type="submit" className="btn btn-primary">送出提名</button>}
     </form>
   );
 }
