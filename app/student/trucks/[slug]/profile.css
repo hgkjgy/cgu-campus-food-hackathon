@@ -1,0 +1,100 @@
+.truck-profile { color: #20384b; }
+.profile-back { display: inline-block; margin: 18px 0; color: #365661; font-size: 13px; font-weight: 700; }
+.profile-cover {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  border-radius: 18px;
+  overflow: hidden;
+  color: #fff8e7;
+  background: #173f3b;
+}
+.profile-copy { align-self: center; padding: clamp(22px, 3vw, 48px); }
+.profile-category { display: inline-block; border-bottom: 2px solid #ffbd49; padding-bottom: 6px; font-size: 13px; font-weight: 700; }
+.profile-copy h1 { font: 900 clamp(32px, 3.6vw, 58px)/1.2 'Noto Serif TC', 'PMingLiU', serif; color: inherit; margin: 16px 0 10px; }
+.profile-copy p { color: #e1eee7; margin-bottom: 12px; }
+.profile-score { font-size: 15px; font-weight: 800; color: #ffd37e; }
+.profile-score span { color: #e7efe9; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.profile-actions .btn-light { background: #fff9e9; color: #173f3b; }
+.profile-photo { position: relative; min-height: 280px; margin: 0; }
+.profile-photo img { object-fit: cover; }
+.profile-photo figcaption { position: absolute; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fff9e9; color: #233930; border-left: 4px solid #ffb23a; padding: 9px 12px; box-shadow: 2px 3px 0 #173f3b; }
+.profile-photo small, .profile-photo figcaption span { font-size: 12px; }
+@media (max-width: 660px) {
+  .profile-cover { grid-template-columns: 1fr; }
+  .profile-photo { min-height: 0; aspect-ratio: 2 / 1; }
+}
+
+.truck-profile { container-type: inline-size; }
+.order-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(224px, 27%, 310px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "menu reviews" "menu ticket";
+  gap: 12px 20px;
+  margin: 24px 0 32px;
+}
+.order-workspace section { min-width: 0; scroll-margin-top: 14px; }
+.order-workspace h2, .ticket-heading h3 {
+  font: 800 21px/1.25 'Noto Serif TC', 'PMingLiU', serif;
+  margin: 0;
+}
+.profile-menu-list { grid-area: menu; display: flex; flex-direction: column; }
+.profile-menu-list header, .review-digest header, .ticket-heading, .ticket-bottom, .menu-ticket dl div {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.profile-menu-list header { padding: 5px 0 12px; border-bottom: 2px solid #265146; }
+.profile-menu-list header span, .ticket-heading span, .review-digest header span { font-size: 12px; color: #566961; }
+.pick-list {
+  flex: 1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: 1fr;
+  gap: 9px; list-style: none; margin: 12px 0 0; padding: 0;
+}
+.pick-list li {
+  display: grid; grid-template-columns: clamp(50px, 6.5cqi, 80px) minmax(0,1fr) auto;
+  grid-template-rows: auto 1fr auto; align-content: start; gap: 4px 8px; padding: 10px;
+  border: 1px solid #d8e3dd; border-radius: 12px; background: white;
+}
+.pick-list .picked { border-color: #549982; background: #f5fbf7; }
+.dish-photo { grid-column: 1; grid-row: 1 / 4; width: 100%; height: 85px; align-self: center; border-radius: 8px; object-fit: cover; }
+.dish-copy { display: contents; }
+.dish-copy h3 { grid-area: 1 / 2; margin: 0; font-size: 15px; line-height: 1.4; }
+.dish-copy p { grid-area: 2 / 2 / 3 / 4; margin: 0; font-size: 12px; line-height: 1.5; color: #52605a; }
+.pick-list li > strong { grid-area: 1 / 3; font-size: 13px; color: #214e43; white-space: nowrap; }
+.item-stepper { grid-area: 3 / 2 / 4 / 4; justify-self: end; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.item-stepper button, .review-digest button {
+  border: 1px solid #c6d6cf; background: #fff; color: #254d45; border-radius: 7px;
+  min-width: 30px; min-height: 30px; line-height: 1; font-size: 16px; cursor: pointer;
+}
+.item-stepper button:last-child { background: #245d50; border-color: #245d50; color: white; }
+.item-stepper button:disabled, .review-digest button:disabled, .menu-ticket button:disabled { opacity: .45; cursor: default; }
+.review-digest { grid-area: reviews; padding: 14px 16px 10px; background: #edf6f1; border-radius: 12px; border-top: 3px solid #3d876e; }
+.review-digest h2 { font-size: 17px; }
+.digest-score { margin: 6px 0; display: flex; align-items: baseline; gap: 6px; }
+.digest-score b { font: 700 26px Georgia, serif; color: #205d4a; }
+.digest-score span, .review-digest article b { color: #986023; font-size: 11px; }
+.review-digest article { border-top: 1px solid #ceded4; padding: 6px 0 2px; }
+.review-digest article div { display: flex; justify-content: space-between; align-items: center; }
+.review-digest time, .review-digest nav span { font-size: 11px; color: #54665c; }
+.review-digest p { margin: 3px 0 4px; line-height: 1.5; font-size: 13px; }
+.review-digest nav { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.menu-ticket {
+  grid-area: ticket; display: flex; flex-direction: column; padding: 14px 16px;
+  background: #fffaed; border: 1px solid #e9d5ac; border-top: 3px solid #e9a637; border-radius: 12px;
+}
+.menu-ticket h3 { font-size: 18px; }
+.menu-ticket p { font-size: 13px; line-height: 1.55; color: #625341; margin: 10px 0; }
+.menu-ticket dl { font-size: 13px; margin: 10px 0; max-height: 134px; overflow-y: auto; }
+.menu-ticket dl div { padding: 5px 0; }
+.menu-ticket dt small, .ticket-bottom small { display: block; color: #675c4d; font-size: 11px; }
+.menu-ticket dd { white-space: nowrap; margin: 0; font-weight: 700; }
+.ticket-bottom { flex-wrap: wrap; margin-top: auto; padding-top: 10px; border-top: 1px dashed #c9b683; }
+.ticket-bottom strong { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+.ticket-bottom .btn { padding: 10px 12px; font-size: 12px; cursor: pointer; }
+@container (max-width: 825px) {
+  .order-workspace { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; grid-template-areas: "menu menu" "reviews ticket"; }
+}
+@container (max-width: 520px) {
+  .order-workspace { grid-template-columns: 1fr; grid-template-areas: "menu" "ticket" "reviews"; }
+  .pick-list { grid-template-columns: 1fr; }
+  .pick-list li { grid-template-columns: 70px minmax(0,1fr) auto; }
+}
