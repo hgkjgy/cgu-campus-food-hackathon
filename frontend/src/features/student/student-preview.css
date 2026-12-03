@@ -255,9 +255,15 @@
 .wish-notices li small,.wish-notices li b { font-size:12px; white-space:nowrap; }
 .wish-notices .food-choice-icon { margin:0; width:30px; aspect-ratio:1; border-radius:50%; }
 .wish-notices .wish-panel-header,.food-ballot .wish-panel-header { min-height:74px; }
-.meal-game { margin:0 0 16px; padding:12px 18px; background:#fff5db; border:1px solid #ddc48a; border-radius:12px; }
-.meal-game summary { cursor:pointer; font-weight:750; }
-.meal-game summary span { font-size:13px; color:#76580f; margin-left:8px; }
+.meal-launch { display:inline-flex; align-items:center; gap:10px; margin-top:12px; padding:6px 15px 6px 7px; background:#ffefbe; color:#243e36; border:1.5px solid #314a40; border-radius:99px; box-shadow:2px 3px #38564c; cursor:pointer; font:inherit; font-weight:800; }
+.meal-launch:hover { background:#ffe291; }
+.mini-dial { position:relative; width:30px; height:30px; border-radius:50%; border:2px solid #fffaf0; outline:1px solid #466252; background:conic-gradient(#efa540 0 72deg,#f6d877 72deg 144deg,#79b8ac 144deg 216deg,#de8868 216deg 288deg,#abc88e 288deg); }
+.mini-dial::after { content:""; position:absolute; left:10px; top:-2px; border-inline:3px solid transparent; border-top:7px solid #233a35; }
+.meal-popup { width:min(440px,calc(100vw - 32px)); margin:auto; padding:22px; max-height:85vh; overflow:auto; background:#fffaec; color:#203c36; border:2px solid #4d685b; border-radius:16px; box-shadow:0 12px 56px #142d3260; }
+.meal-popup::backdrop { background:#132e37a1; }
+.meal-popup header { display:flex; align-items:center; justify-content:space-between; border-bottom:1px dashed #c9b78f; padding-bottom:8px; }
+.meal-popup h2 { margin:0; font:900 24px/1.4 serif; }
+.meal-popup header button { cursor:pointer; border:1px solid #cec4a8; background:#fff; color:inherit; border-radius:50%; width:36px; height:36px; font-size:22px; }
 .meal-game-body { display:flex; align-items:center; gap:24px; flex-wrap:wrap; padding:18px 0 4px; }
 .meal-game-body ol { padding-left:24px; margin:0 0 10px; }
 .meal-dial-frame { position:relative; }
@@ -265,3 +271,26 @@
 .meal-dial { width:150px; height:150px; border:4px solid #fff; outline:2px solid #6e6350; position:relative; border-radius:50%; transition:transform 1.25s ease-out; }
 .meal-dial b { position:absolute; inset:50% auto auto 50%; margin:-10px 0 0 -10px; width:20px; text-align:center; }
 @media(prefers-reduced-motion:reduce) { .meal-dial { transition:none; } }
+.campus-calendar .compact-week { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:center; padding:12px 18px; }
+.compact-week .calendar-toolbar { gap:8px; }
+.compact-week .calendar-toolbar > div:first-child { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; }
+.compact-week .calendar-toolbar h2 { margin:0; font-size:17px; }
+.compact-week .section-overline { margin:0; }
+.compact-week .date-strip { margin-top:7px; }
+.compact-week .date-option { min-height:44px; flex-direction:row; gap:5px; }
+.compact-week .date-option small { margin:0; }
+.compact-week .date-option strong { font-size:18px; }
+.week-wheel { border-left:1px solid #dbd7bf; padding-left:18px; }
+.week-wheel .meal-launch { margin:0; white-space:nowrap; }
+.calendar-truck-photo.grill-truck-photo { background-image:url('/images/student/bento-2.webp'); }
+.calendar-truck-photo.garden-truck-photo { background-image:url('/images/student/bento-3.webp'); }
+@media(max-width:650px) {
+  .campus-calendar .compact-week { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:10px; }
+  .compact-week .week-dates { display:contents; }
+  .compact-week .week-wheel { grid-column:2; grid-row:1; border:0; padding:0; }
+  .compact-week .date-strip { grid-column:1/-1; margin:0; }
+  .compact-week .calendar-controls { gap:2px; }
+  .compact-week .round-button { width:25px; }
+  .compact-week .meal-launch { padding:5px 8px; gap:4px; font-size:12px; }
+  .compact-week .date-option span { position:static; }
+}
