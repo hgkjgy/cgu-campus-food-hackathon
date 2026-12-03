@@ -11,11 +11,11 @@ import { currentRound, findDuplicate, findWinners, previousRound, rankCandidates
 export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
   return (
     <StudentShell activePage="wishes" campusPreview>
-      <div className="wish-pool">
+      <div className="wish-pool" data-mode={mode}>
         <header className={mode === "categories" ? "wish-poster wish-poster-compact" : "wish-poster"}>
           <div>
             <h1>校園許願池</h1>
-            <p>{mode === "categories" ? "選出你想在校園吃到的餐點。" : "今天想吃什麼？有喜歡的餐車，也可以推薦到校園。"}</p>
+            {mode === "categories" && <p>選出你想在校園吃到的餐點。</p>}
           </div>
         </header>
         <nav className="wish-switch" aria-label="許願項目">
@@ -84,9 +84,10 @@ function TruckWishes() {
     <>
       <div className="wish-heading">
         <div><h2>{past ? previousRound.label + "結果" : "12 月，你想邀哪台餐車來長庚？"}</h2>
-          <p>{past ? "投票已截止" : "每人一票，可改投 · 截止 " + currentRound.deadline + "（臺北時間）"}</p>
-          {!past && <p role="status">{myChoice ? "我的一票：" + myChoice.name : "得票第一的餐車，由校方優先接洽。"}</p>}</div>
+          <p>{past ? "投票已截止" : "截止 " + currentRound.deadline + "（臺北時間）"}</p>
+          {!past && myChoice && <p role="status">我的一票：{myChoice.name}</p>}</div>
         <div className="ticket-tools"><button type="button" onClick={() => setPast(!past)}>{past ? "返回本期" : "上期結果"}</button>
+          {!past && <details className="ticket-rules"><summary>投票說明</summary><p>每人一票，截止前可改投或取消。得票第一的餐車由校方優先接洽。</p></details>}
           {!past && <button className="btn btn-primary" onClick={() => drawer.current?.showModal()}>＋ 提名餐車</button>}</div>
       </div>
       {past ? (

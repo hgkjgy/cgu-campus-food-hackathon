@@ -291,3 +291,29 @@
 .nomination-drawer h3 { padding-right:40px; }
 .drawer-close { float:right; cursor:pointer; width:36px; height:36px; border:1px solid #d2c3a5; border-radius:50%; background:white; font-size:22px; }
 @media(max-width:650px) { .nomination-drawer { width:100vw; } .candidate-grid { grid-template-columns:1fr; } }
+
+.wish-pool[data-mode="trucks"] .wish-poster { min-height:72px; padding:12px 22px; border-radius:10px; }
+.wish-pool[data-mode="trucks"] .wish-poster h1 { font-size:23px; margin:0; }
+.wish-pool[data-mode="trucks"] .wish-switch { margin:12px 0 20px; padding-bottom:10px; }
+.wish-pool[data-mode="trucks"] .wish-heading { align-items:flex-start; flex-wrap:wrap; gap:12px; margin:18px 0; }
+.wish-heading h2 { margin:0; font:900 clamp(29px,3.2vw,48px)/1.22 "Noto Serif TC",serif; text-wrap:balance; }
+.ticket-tools { flex-wrap:wrap; gap:12px; margin-left:auto; align-self:center; }
+.ticket-rules { position:relative; font-size:14px; }
+.ticket-rules summary { cursor:pointer; color:#46594e; }
+.ticket-rules p { position:absolute; z-index:2; right:0; width:min(230px,70vw); padding:12px; background:#fff9e8; border:1px solid #d5c296; border-radius:8px; }
+.candidate-card.ticket { grid-template-columns:41% minmax(0,1fr); }
+.ticket .candidate-photo,.ticket .ticket-fallback { min-height:clamp(185px,17vw,245px); }
+.ticket .candidate-body { justify-content:center; padding:clamp(14px,1.5vw,24px); }
+.ticket .candidate-body h3 { font-size:clamp(22px,1.9vw,30px); }
+.ticket .candidate-actions { padding:14px 18px; }
+.ticket .candidate-actions strong { font-size:30px; }
+.wish-pool[data-mode="trucks"] ~ .campus-footer { grid-template-columns:minmax(0,3fr) minmax(60px,1fr); margin-top:22px; border-radius:10px; }
+.wish-pool[data-mode="trucks"] ~ .campus-footer .campus-footer-info { flex-direction:row; align-items:center; justify-content:flex-start; gap:9px 18px; flex-wrap:wrap; padding:12px 16px; }
+.wish-pool[data-mode="trucks"] ~ .campus-footer strong { font-size:17px; }
+.wish-pool[data-mode="trucks"] ~ .campus-footer .campus-footer-art { aspect-ratio:auto; }
+@media(max-width:650px) {
+  .ticket-tools { margin-left:0; }
+  .ticket-rules p { right:auto; left:-50px; }
+  .ticket .candidate-photo,.ticket .ticket-fallback { min-height:155px; }
+}
+.wish-pool[data-mode="trucks"] .wish-poster::after { width:48px; bottom:7px; }
