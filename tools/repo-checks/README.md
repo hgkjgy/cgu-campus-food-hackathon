@@ -51,7 +51,7 @@
 判斷邏輯放在 Node 腳本，不寫在 shell 裡，這樣 Windows 與 Linux 的 CI 都能測。
 
 - `tools/hooks/`：`.githooks/pre-push` 只呼叫 `pre-push.mjs`，所以每次 push 都需要 PATH 裡有 `node`（找不到時 hook 會印說明並擋下）。`push-decision.mjs` 的 `decidePush` 是純函式，依 git 給的標準輸入回傳 `"block"`（推到 `main`，含刪除）、`"skip"`（只有 tag 或刪除分支）或 `"check"`（跑 `npm run check`）。
-- `tools/ci/`：`pr-only.mjs` 是 CI 的 `pr-only` job 呼叫的入口，查 `main` 上的 commit 是否來自已合併的 Pull Request；`merged-prs.mjs` 的 `countMergedPrs` 是純函式，負責計算符合的 PR 數。
+- `tools/ci/`：`pr-only.mjs` 是 CI 的 `pr-only` job 呼叫的入口，查 `main` 上的 commit 是否來自已合併的 Pull Request（合併後 GitHub 可能要一分鐘以上才查得到關聯，所以最多查 6 次、間隔 20 秒，查到就停）；`merged-prs.mjs` 的 `countMergedPrs` 是純函式，負責計算符合的 PR 數。
 - `tools/smoke.mjs`：`npm run verify` 建置後呼叫它，啟動 `next start` 抓首頁，確認回 200 且內容含「校園餐車平台」。它需要已建置的 `.next`，沒有自動測試，由 `npm run verify` 與 CI 實跑。
 
 測試：`npm run test -- tools/hooks tools/ci`（`npm run check` 也會跑）。入口的測試用 `process.execPath` 起子行程；`pr-only.mjs` 的測試開本機 HTTP 伺服器，以 `GITHUB_API_URL` 指向它，並用 `PR_ONLY_RETRY_MS` 縮短重試間隔。

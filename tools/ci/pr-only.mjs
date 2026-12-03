@@ -2,10 +2,11 @@ import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { countMergedPrs } from "./merged-prs.mjs";
 
-// commit 與 PR 的關聯可能比 push 事件晚建立，查不到時重試。PR_ONLY_RETRY_MS 只給測試縮短等待時間。
-const maxAttempts = 3;
+// commit 與 PR 的關聯比 push 事件晚建立：實際發生過，合併後一分鐘內查詢都還查不到，之後才查得到。
+// 所以最多查 6 次、間隔 20 秒（最多約等 100 秒），查到就立刻通過。PR_ONLY_RETRY_MS 只給測試縮短等待時間。
+const maxAttempts = 6;
 const retryOverride = Number.parseInt(process.env.PR_ONLY_RETRY_MS ?? "", 10);
-const retryMs = Number.isNaN(retryOverride) || retryOverride < 0 ? 10000 : retryOverride;
+const retryMs = Number.isNaN(retryOverride) || retryOverride < 0 ? 20000 : retryOverride;
 
 const apiUrl = process.env.GITHUB_API_URL || "https://api.github.com";
 const repository = process.env.GITHUB_REPOSITORY;

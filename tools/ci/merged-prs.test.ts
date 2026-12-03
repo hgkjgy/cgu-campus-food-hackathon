@@ -107,11 +107,11 @@ describe("pr-only 入口", { timeout: 30000 }, () => {
     expect(seen[0]?.headers.authorization).toBe("Bearer token-value");
   });
 
-  it("回空陣列離開碼 1，查了 3 次，印出錯誤", async () => {
+  it("回空陣列離開碼 1，查了 6 次，印出錯誤", async () => {
     const { url, seen } = await serve([json([])]);
     const result = await run({ GITHUB_API_URL: url });
     expect(result.code).toBe(1);
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(6);
     expect(result.stdout).toContain("::error::這個 commit 是直接推上 main");
   });
 
@@ -124,7 +124,7 @@ describe("pr-only 入口", { timeout: 30000 }, () => {
     const { url, seen } = await serve([{ status: 500, body: JSON.stringify([merged()]) }]);
     const result = await run({ GITHUB_API_URL: url });
     expect(result.code).toBe(1);
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(6);
   });
 
   it("回不是 JSON 的內容離開碼 1", async () => {
@@ -150,5 +150,13 @@ describe("pr-only 入口", { timeout: 30000 }, () => {
     const result = await run({ GITHUB_API_URL: url });
     expect(result.code).toBe(0);
     expect(seen).toHaveLength(2);
+  });
+
+  it("前 4 次回空陣列、第 5 次回已合併，離開碼 0，查到就停", async () => {
+    const empty = json([]);
+    const { url, seen } = await serve([empty, empty, empty, empty, json([merged()])]);
+    const result = await run({ GITHUB_API_URL: url });
+    expect(result.code).toBe(0);
+    expect(seen).toHaveLength(5);
   });
 });
