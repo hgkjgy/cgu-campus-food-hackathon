@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "next", "next/image-types/global"]
+  },
+  "include": ["contract", "tools", "backend", "frontend", "app", "*.ts"],
+  "exclude": ["node_modules", ".next", "next-env.d.ts"]
+}

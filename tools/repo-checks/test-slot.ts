@@ -3,7 +3,7 @@ import type { Violation } from "./tracked-files";
 const featureFile = /^backend\/features\/([^/]+)\/.+/;
 const testFile = /\.test\.ts$/;
 const forbiddenScript = /\.(?:js|jsx|mjs|cjs)$/;
-const typescriptOnlyRoots = ["backend/features/", "backend/shared/", "frontend/src/"];
+const typescriptOnlyRoots = ["backend/features/", "backend/shared/", "frontend/src/", "app/"];
 
 export function checkTestSlots(paths: string[]): Violation[] {
   const sourceByFeature = new Map<string, string>();

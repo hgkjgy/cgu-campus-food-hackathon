@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import nextPlugin from "@next/eslint-plugin-next";
 import tseslint from "typescript-eslint";
 
 const enumValues = ["pending", "approved", "rejected", "reserved", "collected", "draft", "published", "lunch", "dinner"]
@@ -34,10 +35,29 @@ const enumSyntax = [
 // 同一批檔案上，同名規則後面的設定會整個蓋掉前面的，所以每個範圍的規則都要完整列出
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/", "**/dist/", "**/build/", "**/coverage/", ".jocow", ".claude"],
+    ignores: ["**/node_modules/", "**/dist/", "**/build/", "**/coverage/", ".*/", "next-env.d.ts"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    ...nextPlugin.configs["core-web-vitals"],
+    files: ["app/**", "frontend/**"],
+  },
+  {
+    // app/ 是把前後端接起來的路由層，所以可以匯入 backend 與 frontend
+    files: ["app/**"],
+    rules: {
+      "no-restricted-syntax": ["error", ...enumSyntax],
+    },
+  },
+  {
+    files: ["app/**"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [demoDataImports] }],
+      "no-restricted-syntax": ["error", ...enumSyntax, dynamicDemoData],
+    },
+  },
   {
     files: ["frontend/**"],
     rules: {
