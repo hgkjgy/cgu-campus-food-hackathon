@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { studentLoginHref, useStudentDemo } from "./StudentDemo";
 
-export function StudentOrdersGate({ children }: { children: ReactNode }) {
+export function StudentOrdersGate({ children, returnTo }: { children: ReactNode; returnTo: string }) {
   const { student } = useStudentDemo();
   const router = useRouter();
-  const href = studentLoginHref("/student/orders");
+  const href = studentLoginHref(returnTo);
 
   useEffect(() => {
     if (!student) router.replace(href);

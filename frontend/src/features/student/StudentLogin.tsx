@@ -52,7 +52,7 @@ export function StudentLogin({ destination }: { destination: string }) {
           <div><h2>長庚校園餐車</h2><p>登入後即可預訂餐點、為餐車投票。</p></div>
         </div>
         <div className="login-content">
-          <Link className="profile-back" href={destination === "/student/orders" ? "/student/calendar" : destination}>← 返回瀏覽</Link>
+          <Link className="profile-back" href={destination.startsWith("/student/orders") ? "/student/calendar" : destination}>← 返回瀏覽</Link>
           {student ? (
             <>
               <h1>{verifiedNow ? "模擬驗證成功" : "已登入展示帳號"}</h1>
