@@ -13,12 +13,16 @@ export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
   return (
     <StudentShell activePage="wishes" campusPreview>
       <div className="wish-pool" data-mode={mode}>
-        <header className={mode === "categories" ? "wish-poster wish-poster-compact" : "wish-poster"}>
-          <div>
+        <header className={mode === "categories" ? "wish-poster wish-poster-compact" : "wish-poster truck-poster"}>
+          <div className="wish-poster-copy">
             <h1>校園許願池</h1>
-            {mode === "categories" && <p>選出你想在校園吃到的餐點。</p>}
+            {mode === "categories" ? <p>選出你想在校園吃到的餐點。</p> : (
+              <h2 className="wish-banner-question">
+                {past ? previousRound.label + "結果" : <><span>12 月，你想邀哪台</span><span>餐車來長庚？</span></>}
+              </h2>
+            )}
           </div>
-          {mode === "trucks" && <h2 className="wish-banner-question">{past ? previousRound.label + "結果" : "12 月，你想邀哪台餐車來長庚？"}</h2>}
+          {mode === "trucks" && <span className="poster-postmark" aria-hidden="true" />}
         </header>
         <nav className="wish-switch" aria-label="許願項目">
           <Link aria-current={mode === "categories" ? "page" : undefined} href="/student/wishes">餐點種類許願</Link>
@@ -84,7 +88,10 @@ function TruckWishes({past, onSwitch}: {past: boolean; onSwitch: () => void}) {
   return (
     <>
       <div className="wish-heading">
-        {!past && myChoice && <p role="status">我的一票：{myChoice.name}</p>}
+        {!past && <div>
+          <h3 id="candidate-heading">本期候選餐車</h3>
+          {myChoice && <p role="status">我的一票：{myChoice.name}</p>}
+        </div>}
         <div className="ticket-tools"><button type="button" onClick={onSwitch}>{past ? "返回本期" : "上期結果"}</button>
           {!past && <details className="ticket-rules"><summary>投票說明</summary><ul><li>截止時間為 {currentRound.deadline}（臺北時間）。</li><li>學生登入後每期可支持一台，截止前可改投或取消。</li><li>第一名及並列第一的餐車由校方優先接洽；全數零票則不選出餐車。</li><li>實際進駐日期以核准後的行事曆為準。</li></ul></details>}
           {!past && <button className="btn btn-primary" onClick={() => drawer.current?.showModal()}>＋ 提名餐車</button>}</div>
@@ -97,12 +104,16 @@ function TruckWishes({past, onSwitch}: {past: boolean; onSwitch: () => void}) {
         </section>
       ) : (
         <>
-          <section className="candidate-grid" aria-label="本期候選餐車">
+          <section className="candidate-grid" aria-labelledby="candidate-heading">
             {ranked.map(candidate => {
               const voted = truckVote === candidate.id;
               return (
                 <article id={candidate.id} className="candidate-card ticket" data-voted={voted} key={candidate.id}>
-                  {candidate.photo ? <Image className="candidate-photo" src={candidate.photo} width={700} height={365} alt={candidate.specialty + "示意圖"} /> : <span className="ticket-fallback" aria-hidden="true" />}
+                  <div className="ticket-medallion">
+                    {candidate.photo ? (
+                      <Image className="candidate-photo" src={candidate.photo} width={192} height={192} alt={candidate.specialty + "示意圖"} />
+                    ) : <span className="ticket-fallback" aria-hidden="true" />}
+                  </div>
                   <div className="candidate-body">
                     <h3>{candidate.name}</h3>
                     <span className="ticket-specialty">招牌｜{candidate.specialty}</span>
@@ -113,14 +124,14 @@ function TruckWishes({past, onSwitch}: {past: boolean; onSwitch: () => void}) {
                       {candidate.publicPhone && <span>公開營業電話 {candidate.publicPhone}</span>}
                     </p>}
                   </div>
-                    <div className="candidate-actions">
-                      <span aria-live="polite"><strong>{candidate.votes}</strong> 人想邀請</span>
-                      <button type="button" aria-pressed={voted} aria-label={candidate.name + (voted ? "取消支持" : "我也想吃")}
-                        className={voted ? "btn btn-wished" : "btn btn-primary"}
-                        onClick={() => requireStudent(`${nominationHref}#${candidate.id}`, () => changeTruck(candidate.id))}>
-                        {voted ? "取消支持" : truckVote ? "改投這台" : "投給這台"}
-                      </button>
-                    </div>
+                  <div className="candidate-actions">
+                    <span aria-live="polite"><strong>{candidate.votes}</strong> 票</span>
+                    <button type="button" aria-pressed={voted} aria-label={candidate.name + (voted ? "取消支持" : truckVote ? "改投這台" : "投給這台")}
+                      className={voted ? "btn btn-wished" : "btn btn-primary"}
+                      onClick={() => requireStudent(`${nominationHref}#${candidate.id}`, () => changeTruck(candidate.id))}>
+                      {voted ? "取消支持" : truckVote ? "改投這台" : "投給這台"}
+                    </button>
+                  </div>
                 </article>
               );
             })}
