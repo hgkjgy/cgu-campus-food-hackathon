@@ -9,6 +9,7 @@ import { useStudentAction, useStudentDemo } from "./StudentDemo";
 import { currentRound, findDuplicate, findWinners, previousRound, rankCandidates, validateNomination, wishCategories } from "./student-demo";
 
 export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
+  const [past, setPast] = useState(false);
   return (
     <StudentShell activePage="wishes" campusPreview>
       <div className="wish-pool" data-mode={mode}>
@@ -17,12 +18,13 @@ export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
             <h1>校園許願池</h1>
             {mode === "categories" && <p>選出你想在校園吃到的餐點。</p>}
           </div>
+          {mode === "trucks" && <h2 className="wish-banner-question">{past ? previousRound.label + "結果" : "12 月，你想邀哪台餐車來長庚？"}</h2>}
         </header>
         <nav className="wish-switch" aria-label="許願項目">
           <Link aria-current={mode === "categories" ? "page" : undefined} href="/student/wishes">餐點種類許願</Link>
           <Link aria-current={mode === "trucks" ? "page" : undefined} href="/student/wishes/trucks">餐車提名與投票</Link>
         </nav>
-        {mode === "categories" ? <CategoryWishes /> : <TruckWishes />}
+        {mode === "categories" ? <CategoryWishes /> : <TruckWishes past={past} onSwitch={() => setPast(!past)} />}
       </div>
     </StudentShell>
   );
@@ -68,10 +70,9 @@ function CategoryWishes() {
 
 const nominationHref = "/student/wishes/trucks";
 
-function TruckWishes() {
+function TruckWishes({past, onSwitch}: {past: boolean; onSwitch: () => void}) {
   const { truckVote, changeTruck, candidates } = useStudentDemo();
   const requireStudent = useStudentAction();
-  const [past, setPast] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (window.location.hash === "#nominate") drawer.current?.showModal();
@@ -83,11 +84,9 @@ function TruckWishes() {
   return (
     <>
       <div className="wish-heading">
-        <div><h2>{past ? previousRound.label + "結果" : "12 月，你想邀哪台餐車來長庚？"}</h2>
-          <p>{past ? "投票已截止" : "截止 " + currentRound.deadline + "（臺北時間）"}</p>
-          {!past && myChoice && <p role="status">我的一票：{myChoice.name}</p>}</div>
-        <div className="ticket-tools"><button type="button" onClick={() => setPast(!past)}>{past ? "返回本期" : "上期結果"}</button>
-          {!past && <details className="ticket-rules"><summary>投票說明</summary><p>每人一票，截止前可改投或取消。得票第一的餐車由校方優先接洽。</p></details>}
+        {!past && myChoice && <p role="status">我的一票：{myChoice.name}</p>}
+        <div className="ticket-tools"><button type="button" onClick={onSwitch}>{past ? "返回本期" : "上期結果"}</button>
+          {!past && <details className="ticket-rules"><summary>投票說明</summary><ul><li>截止時間為 {currentRound.deadline}（臺北時間）。</li><li>學生登入後每期可支持一台，截止前可改投或取消。</li><li>第一名及並列第一的餐車由校方優先接洽；全數零票則不選出餐車。</li><li>實際進駐日期以核准後的行事曆為準。</li></ul></details>}
           {!past && <button className="btn btn-primary" onClick={() => drawer.current?.showModal()}>＋ 提名餐車</button>}</div>
       </div>
       {past ? (

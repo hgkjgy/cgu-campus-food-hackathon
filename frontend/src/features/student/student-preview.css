@@ -243,8 +243,6 @@
 .dish-wall form img { object-fit:cover; vertical-align:middle; }
 .similar { grid-column:1/-1; }
 @media(prefers-reduced-motion:reduce) { .plate-face > svg { transition:none; } }
-.wish-poster:not(.wish-poster-compact) { position:relative; }
-.wish-poster:not(.wish-poster-compact)::after { content:""; position:absolute; right:5%; bottom:8%; width:clamp(54px,8vw,100px); aspect-ratio:1; border-radius:50%; border:4px solid #fff8df; transform:rotate(-7deg); background:url('/images/student/pasta-2.webp') center / cover; box-shadow:2px 3px 0 #73552c66; }
 .wish-dashboard { align-items:stretch; }
 .food-ballot,.wish-notices { display:flex; flex-direction:column; }
 .food-choices { flex:1; }
@@ -292,28 +290,37 @@
 .drawer-close { float:right; cursor:pointer; width:36px; height:36px; border:1px solid #d2c3a5; border-radius:50%; background:white; font-size:22px; }
 @media(max-width:650px) { .nomination-drawer { width:100vw; } .candidate-grid { grid-template-columns:1fr; } }
 
-.wish-pool[data-mode="trucks"] .wish-poster { min-height:72px; padding:12px 22px; border-radius:10px; }
-.wish-pool[data-mode="trucks"] .wish-poster h1 { font-size:23px; margin:0; }
 .wish-pool[data-mode="trucks"] .wish-switch { margin:12px 0 20px; padding-bottom:10px; }
 .wish-pool[data-mode="trucks"] .wish-heading { align-items:flex-start; flex-wrap:wrap; gap:12px; margin:18px 0; }
 .wish-heading h2 { margin:0; font:900 clamp(29px,3.2vw,48px)/1.22 "Noto Serif TC",serif; text-wrap:balance; }
 .ticket-tools { flex-wrap:wrap; gap:12px; margin-left:auto; align-self:center; }
 .ticket-rules { position:relative; font-size:14px; }
 .ticket-rules summary { cursor:pointer; color:#46594e; }
-.ticket-rules p { position:absolute; z-index:2; right:0; width:min(230px,70vw); padding:12px; background:#fff9e8; border:1px solid #d5c296; border-radius:8px; }
+.ticket-rules ul { position:absolute; z-index:2; right:0; width:min(300px,75vw); padding:14px 16px 14px 32px; line-height:1.65; box-shadow:0 6px 18px #24372720; background:#fff9e8; border:1px solid #d5c296; border-radius:8px; }
 .candidate-card.ticket { grid-template-columns:41% minmax(0,1fr); }
 .ticket .candidate-photo,.ticket .ticket-fallback { min-height:clamp(185px,17vw,245px); }
 .ticket .candidate-body { justify-content:center; padding:clamp(14px,1.5vw,24px); }
 .ticket .candidate-body h3 { font-size:clamp(22px,1.9vw,30px); }
 .ticket .candidate-actions { padding:14px 18px; }
 .ticket .candidate-actions strong { font-size:30px; }
-.wish-pool[data-mode="trucks"] ~ .campus-footer { grid-template-columns:minmax(0,3fr) minmax(60px,1fr); margin-top:22px; border-radius:10px; }
-.wish-pool[data-mode="trucks"] ~ .campus-footer .campus-footer-info { flex-direction:row; align-items:center; justify-content:flex-start; gap:9px 18px; flex-wrap:wrap; padding:12px 16px; }
-.wish-pool[data-mode="trucks"] ~ .campus-footer strong { font-size:17px; }
-.wish-pool[data-mode="trucks"] ~ .campus-footer .campus-footer-art { aspect-ratio:auto; }
 @media(max-width:650px) {
   .ticket-tools { margin-left:0; }
-  .ticket-rules p { right:auto; left:-50px; }
+  .ticket-rules ul { right:auto; left:-50px; }
   .ticket .candidate-photo,.ticket .ticket-fallback { min-height:155px; }
 }
-.wish-pool[data-mode="trucks"] .wish-poster::after { width:48px; bottom:7px; }
+
+.wish-pool .wish-poster { min-height:clamp(205px,18vw,260px); padding:clamp(18px,3vw,40px); }
+.wish-pool .wish-poster h1 { font-size:clamp(32px,3.4vw,50px); }
+.wish-pool[data-mode="trucks"] .wish-poster { justify-content:space-between; gap:16px; background-position:center,center 48%; background-size:cover,cover; }
+.wish-banner-question { max-width:11em; padding:14px 20px; border-left:4px solid #e6a32a; border-radius:4px; background:#203e34; color:#fff7df; font:900 clamp(25px,2.6vw,39px)/1.35 "Noto Serif TC",serif; text-wrap:balance; }
+.wish-pool ~ .campus-footer { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); min-height:clamp(120px,10vw,148px); margin-top:24px; }
+.wish-pool ~ .campus-footer .campus-footer-art { aspect-ratio:auto; }
+.wish-pool ~ .campus-footer .campus-footer-info { padding:14px 20px; gap:7px; }
+.wish-pool ~ .campus-footer strong { font-size:22px; }
+.ticket-rules li+li { margin-top:6px; }
+@media(max-width:650px) {
+  .wish-pool .wish-poster { min-height:185px; }
+  .wish-pool[data-mode="trucks"] .wish-poster { flex-wrap:wrap; align-content:space-between; }
+  .wish-banner-question { margin:0 0 0 auto; font-size:23px; }
+  .wish-pool ~ .campus-footer { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+}
