@@ -1,0 +1,46 @@
+/* 全站色彩與陰影。 */
+:root {
+  --navy: #183f63;
+  --navy-dark: #102e4a;
+  --blue: #eaf3fa;
+  --blue-deep: #c7ddec;
+  --orange: #ef724f;
+  --orange-soft: #fff0e9;
+  --yellow: #f4b553;
+  --green: #46a787;
+  --ink: #19344e;
+  --muted: #6e8191;
+  --line: #d9e6ee;
+  --paper: #f7fafc;
+  --white: #fff;
+  --cream: #fffaf0;
+  --shadow: 0 14px 35px rgba(26, 68, 101, .08);
+}
+
+/* 學生端字型堆疊。 */
+:root {
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-serif: "Noto Serif TC", "PMingLiU", serif;
+}
+
+/* 訂單頁專用色。 */
+:root {
+  --order-mint: #e6f5ed;
+  --order-green: #215e49;
+  --order-cream: #fff5db;
+  --order-amber-ink: #764611;
+}
+
+/* 行事曆範圍內的色彩覆寫。 */
+.campus-calendar {
+  --amber: #f5a623;
+  --navy: #233b64;
+  --navy-dark: #1d3155;
+  --ink: #21334a;
+  --muted: #586673;
+  --blue: #d9f4ec;
+  --line: #d6e1dc;
+  --paper: #fbfcf9;
+  --orange: #a54b13;
+  --shadow: 0 5px 18px rgb(81 51 16 / 6%);
+}

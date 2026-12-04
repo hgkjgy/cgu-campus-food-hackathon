@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { StudentDemoProvider } from "../frontend/src/features/student/StudentDemo";
+import "../frontend/src/shared/tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

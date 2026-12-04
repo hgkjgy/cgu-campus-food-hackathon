@@ -1,9 +1,5 @@
 .student-orders {
   container: student-orders / inline-size;
-  --order-mint: #e6f5ed;
-  --order-green: #215e49;
-  --order-cream: #fff5db;
-  --order-amber-ink: #764611;
 }
 
 .student-orders .student-orders-poster {
@@ -226,7 +222,7 @@
   padding: 21px;
   border: 1px solid #e4d5b1;
   border-radius: 15px;
-  background: #fffaf0;
+  background: var(--cream);
   color: var(--ink);
 }
 

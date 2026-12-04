@@ -22,10 +22,10 @@
 }
 .wish-poster div { width: 39%; }
 .wish-poster h1, .login-content h1, .login-art h2 {
-  font-family: "Noto Serif TC", "PMingLiU", serif;
+  font-family: var(--font-serif);
   font-weight: 900;
 }
-.wish-poster h1 { margin-bottom: 8px; text-shadow: 2px 2px #fffaf0; }
+.wish-poster h1 { margin-bottom: 8px; text-shadow: 2px 2px var(--cream); }
 .wish-poster p, .wish-heading p { margin-bottom: 0; line-height: 1.6; }
 .wish-switch, .round-switch {
   display: flex;
@@ -39,12 +39,12 @@
   padding: 9px 14px;
   border: 1px solid #c7dbd3;
   border-radius: 10px;
-  background: #fff;
+  background: var(--white);
   color: #254956;
   font: inherit;
   font-weight: 700;
 }
-.wish-switch a[aria-current="page"] { background: #203455; border-color: #203455; color: #fff; }
+.wish-switch a[aria-current="page"] { background: #203455; border-color: #203455; color: var(--white); }
 .round-switch button[aria-pressed="true"] { background: #d9f4ec; border-color: #8dbdad; color: #174e40; }
 .wish-heading, .round-line, .candidate-actions {
   display: flex;
@@ -88,7 +88,7 @@
   background: #edf7ee;
 }
 .round-result p:last-child { margin-bottom: 0; }
-.nomination-form { margin-top: 24px; background: #fff; scroll-margin-top: 14px; }
+.nomination-form { margin-top: 24px; background: var(--white); scroll-margin-top: 14px; }
 .nomination-form > p, .nomination-form fieldset p, .login-content p { line-height: 1.6; color: #4b625b; }
 .nomination-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .nomination-wide { grid-column: 1 / -1; }
@@ -116,7 +116,7 @@
   overflow: hidden;
   border: 1px solid #c9ded2;
   border-radius: 18px;
-  background: #fff;
+  background: var(--white);
 }
 .login-art {
   display: flex;
@@ -124,7 +124,7 @@
   min-height: 390px;
   background: #2a5142 url('/images/student/campus-lunch.webp') 67% center / cover no-repeat;
 }
-.login-art div { width: 100%; padding: 55px 26px 22px; color: #fff; background: linear-gradient(transparent, #152f27 78%); }
+.login-art div { width: 100%; padding: 55px 26px 22px; color: var(--white); background: linear-gradient(transparent, #152f27 78%); }
 .login-art h2 { color: inherit; font-size: clamp(22px, 3vw, 35px); }
 .login-art p { margin: 6px 0 0; }
 .login-content { padding: clamp(18px, 3vw, 38px); min-width: 0; }
@@ -198,7 +198,7 @@
 }
 
 .plate-panel { text-align:center; background: #fff4d9; border-color:#dec592; }
-.plate-face { position:relative; max-width:275px; margin:24px auto 14px; aspect-ratio:1; border-radius:50%; border:6px solid #fffaf0; outline:2px solid #32554b; box-shadow:0 4px #d7b683; }
+.plate-face { position:relative; max-width:275px; margin:24px auto 14px; aspect-ratio:1; border-radius:50%; border:6px solid var(--cream); outline:2px solid #32554b; box-shadow:0 4px #d7b683; }
 .plate-face > svg { width:100%; height:100%; transition:transform 1.4s cubic-bezier(.17,.75,.12,1); }
 .plate-face g { cursor:pointer; }
 .plate-face g:focus-visible path { stroke:#183b32; stroke-width:3px; }
@@ -236,8 +236,8 @@
 .dish-posts small { color:#72512c; font-weight:700; }
 .dish-posts p { font-size:14px; }
 .dish-posts button,.similar button { margin-top:auto; background:#fff7e4; border:1px solid #cabb99; border-radius:20px; padding:7px 12px; cursor:pointer; color:#314739; }
-.dish-wall button[aria-pressed=true] { background:#215c49; color:#fff; }
-.dish-wall form { background:#fffaf0; padding:16px; margin-bottom:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; align-items:end; }
+.dish-wall button[aria-pressed=true] { background:#215c49; color:var(--white); }
+.dish-wall form { background:var(--cream); padding:16px; margin-bottom:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; align-items:end; }
 .dish-wall label { display:grid; gap:4px; font-size:14px; font-weight:700; }
 .dish-wall input,.dish-wall select { width:100%; padding:9px; background:white; border:1px solid #acaa99; border-radius:6px; font:inherit; }
 .dish-wall form img { object-fit:cover; vertical-align:middle; }
@@ -255,18 +255,18 @@
 .wish-notices .wish-panel-header,.food-ballot .wish-panel-header { min-height:74px; }
 .meal-launch { display:inline-flex; align-items:center; gap:10px; margin-top:12px; padding:6px 15px 6px 7px; background:#ffefbe; color:#243e36; border:1.5px solid #314a40; border-radius:99px; box-shadow:2px 3px #38564c; cursor:pointer; font:inherit; font-weight:800; }
 .meal-launch:hover { background:#ffe291; }
-.mini-dial { position:relative; width:30px; height:30px; border-radius:50%; border:2px solid #fffaf0; outline:1px solid #466252; background:conic-gradient(#efa540 0 72deg,#f6d877 72deg 144deg,#79b8ac 144deg 216deg,#de8868 216deg 288deg,#abc88e 288deg); }
+.mini-dial { position:relative; width:30px; height:30px; border-radius:50%; border:2px solid var(--cream); outline:1px solid #466252; background:conic-gradient(#efa540 0 72deg,#f6d877 72deg 144deg,#79b8ac 144deg 216deg,#de8868 216deg 288deg,#abc88e 288deg); }
 .mini-dial::after { content:""; position:absolute; left:10px; top:-2px; border-inline:3px solid transparent; border-top:7px solid #233a35; }
 .meal-popup { width:min(440px,calc(100vw - 32px)); margin:auto; padding:22px; max-height:85vh; overflow:auto; background:#fffaec; color:#203c36; border:2px solid #4d685b; border-radius:16px; box-shadow:0 12px 56px #142d3260; }
 .meal-popup::backdrop { background:#132e37a1; }
 .meal-popup header { display:flex; align-items:center; justify-content:space-between; border-bottom:1px dashed #c9b78f; padding-bottom:8px; }
 .meal-popup h2 { margin:0; font:900 24px/1.4 serif; }
-.meal-popup header button { cursor:pointer; border:1px solid #cec4a8; background:#fff; color:inherit; border-radius:50%; width:36px; height:36px; font-size:22px; }
+.meal-popup header button { cursor:pointer; border:1px solid #cec4a8; background:var(--white); color:inherit; border-radius:50%; width:36px; height:36px; font-size:22px; }
 .meal-game-body { display:flex; align-items:center; gap:24px; flex-wrap:wrap; padding:18px 0 4px; }
 .meal-game-body ol { padding-left:24px; margin:0 0 10px; }
 .meal-dial-frame { position:relative; }
 .meal-dial-frame::after { content:"▼"; position:absolute; top:-13px; left:50%; transform:translateX(-50%); color:#233a35; }
-.meal-dial { width:150px; height:150px; border:4px solid #fff; outline:2px solid #6e6350; position:relative; border-radius:50%; transition:transform 1.25s ease-out; }
+.meal-dial { width:150px; height:150px; border:4px solid var(--white); outline:2px solid #6e6350; position:relative; border-radius:50%; transition:transform 1.25s ease-out; }
 .meal-dial b { position:absolute; inset:50% auto auto 50%; margin:-10px 0 0 -10px; width:20px; text-align:center; }
 @media(prefers-reduced-motion:reduce) { .meal-dial { transition:none; } }
 .calendar-truck-photo.grill-truck-photo { background-image:url('/images/student/bento-2.webp'); }
@@ -320,7 +320,7 @@
 .ticket[data-voted=true] { border-color:#39634e; }
 .ticket[data-voted=true] .candidate-actions { background:#e8f0e6; }
 .vote-stamp { color:#285b44; border:3px double currentColor; border-radius:50%; transform:rotate(-8deg); font-weight:800; padding:5px 9px; margin-bottom:8px; }
-.nomination-drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(500px,100vw); max-width:100vw; height:100dvh; max-height:100dvh; padding:24px; border:0; color:inherit; background:#fffaf0; }
+.nomination-drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(500px,100vw); max-width:100vw; height:100dvh; max-height:100dvh; padding:24px; border:0; color:inherit; background:var(--cream); }
 .nomination-drawer::backdrop { background:#152d3780; }
 .nomination-drawer .nomination-form { border:0; padding:0; margin:0; background:transparent; box-shadow:none; }
 .nomination-drawer h3 { padding-right:40px; }
