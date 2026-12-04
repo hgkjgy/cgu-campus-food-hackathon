@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { StudentDemoProvider } from "../frontend/src/features/student/StudentDemo";
+import "../frontend/src/shared/tokens.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "校園餐車",
+  title: "長庚校園餐車｜學生端展示稿",
+  description: "長庚大學校園餐車平台學生端介面展示稿",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-Hant">
-      <body>{children}</body>
+      <body className="app-body"><StudentDemoProvider>{children}</StudentDemoProvider></body>
     </html>
   );
 }
