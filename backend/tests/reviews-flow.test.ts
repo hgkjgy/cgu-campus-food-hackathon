@@ -88,7 +88,7 @@ describe("訂單、取餐與評論流程", () => {
     const summary = await GET_REVIEWS(request("reviews?vendor_id=vendor_001", otherStudent));
     expect(summary.status).toBe(200);
     const { data } = await summary.json();
-    expect(data).toMatchObject({ review_count: 2, rating_average: 4.5 });
+    expect(data).toMatchObject({ review_count: 3, rating_average: 13 / 3 });
     expect(data.items[0]).toEqual({ id: expect.any(String), rating: 4, comment: "餐點好吃", created_at: expect.any(String) });
   });
 });

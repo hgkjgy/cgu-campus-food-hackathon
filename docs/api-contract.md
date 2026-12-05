@@ -278,7 +278,7 @@ reserved 與 collected 都納入統計；確認取餐及新增評論不會改變
 `GET /api/reviews?vendor_id=vendor_001` 要求 vendor_id，提供已登入使用者查詢公開評論；廠商不存在回傳 404。結果包含該廠商所有場次的評論，依 created_at 遞減、同時間依 id 遞增：
 
 ```json
-{"data":{"vendor_id":"vendor_001","review_count":1,"rating_average":5,"items":[{"id":"review_001","rating":5,"comment":"取餐很順利，餐點份量剛好。","created_at":"2026-12-05T11:10:00+08:00"}]}}
+{"data":{"vendor_id":"vendor_001","review_count":2,"rating_average":4.5,"items":[{"id":"review_001","rating":5,"comment":"取餐很順利，餐點份量剛好。","created_at":"2026-12-05T11:10:00+08:00"},{"id":"review_003","rating":4,"comment":"取餐動線很清楚，餐盒份量剛好。","created_at":"2026-11-27T12:20:00+08:00"}]}}
 ```
 
 公開清單不得回傳 order_id、student_id 或學生姓名。rating_average 為實際評分算術平均，前端顯示一位小數。沒有評論時回傳 review_count=0、rating_average=null、items=[]，畫面顯示「尚無評論」。
