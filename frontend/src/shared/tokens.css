@@ -88,3 +88,13 @@
   --vendor-backdrop: rgb(29 49 85 / 45%);
   --vendor-modal-shadow: rgb(29 49 85 / 20%);
 }
+
+/* 學生開場動畫專用色。 */
+:root {
+  --intro-paper: #fff8eb;
+  --intro-sand: #dfc6a2;
+  --intro-shadow-tint: #56351a26;
+  --intro-skip-line: #c7a77b;
+  --intro-ink: #263b4d;
+  --intro-skip-hover: #f7e4c4;
+}
