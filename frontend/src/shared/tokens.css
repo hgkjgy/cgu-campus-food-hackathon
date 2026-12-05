@@ -98,3 +98,101 @@
   --intro-ink: #263b4d;
   --intro-skip-hover: #f7e4c4;
 }
+
+/* 校方頁沿用原版配色，這些覆寫只作用在校方工作區。 */
+.school-admin {
+  --navy: #203455;
+  --muted: #536572;
+  --teal: #226d60;
+  --amber: #ffbc46;
+  --cream: #fff5dc;
+  --admin-font-serif: "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  --admin-font-brand: Georgia, serif;
+
+  --admin-focus-outline: #137e95;
+  --admin-rail-line: #e4a238;
+  --admin-brand-line: #76613c;
+  --admin-brand-caption: #51452e;
+  --admin-rail-divider: #cb9036;
+  --admin-nav-hover: #ffd78a;
+  --admin-nav-active-icon: #ffd27a;
+  --admin-source-ink: #684719;
+  --admin-source-line: #e4c789;
+  --admin-source-shadow: #20345519;
+
+  --admin-hero-line: #9fc6b7;
+  --admin-hero-bg: #d0eee0;
+  --admin-hero-dot: #517c6529;
+  --admin-hero-date-line: #558774;
+  --admin-hero-date-ink: #284f46;
+  --admin-hero-title-shadow: #fffcdf;
+  --admin-hero-description: #2d5149;
+  --admin-button-line: #afc0bb;
+  --admin-button-hover: #f0f7f3;
+  --admin-primary-hover: #304d72;
+  --admin-metric-shadow: #273c2d05;
+  --admin-honey-bg: #fff0cb;
+  --admin-honey-ink: #8b5713;
+  --admin-mint-bg: #dff2e8;
+  --admin-rose-bg: #fbe6dc;
+  --admin-rose-ink: #934e38;
+  --admin-heading-marker: #bce9d7;
+  --admin-list-divider: #e6ece8;
+  --admin-truck-bg: #edf4ef;
+  --admin-truck-ink: #42705d;
+
+  --admin-pending-ink: #7a4c08;
+  --admin-pending-bg: #fff0ca;
+  --admin-approved-ink: #21624e;
+  --admin-approved-bg: #daefe3;
+  --admin-rejected-ink: #873d38;
+  --admin-rejected-bg: #f9e2dd;
+  --admin-notice-line: #bfcec7;
+  --admin-notice-bg: #f6f9f6;
+  --admin-input-line: #adbfba;
+  --admin-reject-button-ink: #863d36;
+  --admin-reject-button-line: #d8afa7;
+  --admin-reject-button-bg: #fff7f4;
+  --admin-table-header-bg: #f2f6f2;
+  --admin-row-divider: #e2e9e5;
+  --admin-feedback-ink: #215c4c;
+  --admin-feedback-bg: #e6f5ec;
+  --admin-dialog-line: #a8bfb4;
+  --admin-dialog-shadow: #122b3744;
+  --admin-dialog-backdrop: #15283e70;
+  --admin-warning-ink: #77461a;
+  --admin-warning-bg: #fff0d4;
+
+  --admin-calendar-line: #328879;
+  --admin-weekdays-bg: #eff5f1;
+  --admin-weekdays-ink: #455c56;
+  --admin-calendar-grid: #d5e0da;
+  --admin-calendar-hatch-bg: #f7f9f5;
+  --admin-calendar-hatch-stripe: #f2f5f0;
+  --admin-calendar-day-hover: #f2f8f4;
+  --admin-calendar-selection-bg: #fff2cf;
+  --admin-calendar-selection-outline: #b97b1f;
+  --admin-calendar-today-underline: #97701e;
+  --admin-calendar-caption: #455a64;
+
+  --admin-leader-bg: #e3f7ee;
+  --admin-deadline-ink: #526b62;
+  --admin-rank-ink: #5d6a70;
+  --admin-first-rank-ink: #845013;
+  --admin-bar-track: #edf2ed;
+  --admin-bar-fill: #388471;
+  --admin-first-rank-fill: #d7942c;
+  --admin-mobile-nav-bg: #fffdf7;
+  --admin-mobile-nav-line: #decda7;
+  --admin-round-nav-ink: #173b66;
+  --admin-ballot-detail: #536579;
+  --admin-winner-bg: #f4df91;
+  --admin-winner-ink: #4a3a08;
+}
+
+/* 月曆圖例、場次標記與日期內的色點共用場地配色。 */
+.school-admin .apricot { --tint: #fff0e1; --accent: #bc602b; --deep: #80401f; }
+.school-admin .jade { --tint: #dff3e8; --accent: #2c8468; --deep: #215e4d; }
+.school-admin .indigo { --tint: #e5edff; --accent: #526eaf; --deep: #384e86; }
+.school-admin .plum { --tint: #f5e5f4; --accent: #985d9c; --deep: #714277; }
+.school-admin .neutral { --tint: #edf1f1; --accent: #647780; --deep: #384c57; }
