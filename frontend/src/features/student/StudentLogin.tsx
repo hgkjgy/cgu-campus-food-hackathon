@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { StudentShell } from "./StudentShell";
 import { useStudentDemo } from "./StudentDemo";
 
 const demoEmail = "student@cgu.example";
 const demoPassword = "campus-demo";
+let replayedIntroAfterReload = false;
 
-export function StudentLogin({ destination }: { destination: string }) {
+export function StudentLogin({ destination, replayIntroOnReload }: { destination: string; replayIntroOnReload: boolean }) {
   const { student, pendingEmail, setPendingEmail, signIn } = useStudentDemo();
   const router = useRouter();
   const [register, setRegister] = useState(false);
@@ -17,8 +18,22 @@ export function StudentLogin({ destination }: { destination: string }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [verifiedNow, setVerifiedNow] = useState(false);
+  const [replayingIntro, setReplayingIntro] = useState(false);
   const password = useRef<HTMLInputElement>(null);
   const confirmation = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    if (!replayIntroOnReload || replayedIntroAfterReload || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (navigation?.type !== "reload") return;
+    const initialUrl = new URL(navigation.name);
+    if (initialUrl.pathname !== "/student/login" || initialUrl.searchParams.has("returnTo")) return;
+
+    // The navigation entry still reports a reload when the intro returns to login in this document.
+    replayedIntroAfterReload = true;
+    setReplayingIntro(true);
+    router.replace("/student/intro");
+  }, [replayIntroOnReload, router]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +59,8 @@ export function StudentLogin({ destination }: { destination: string }) {
       router.replace(destination);
     }
   }
+
+  if (replayingIntro) return null;
 
   return (
     <StudentShell activePage="account" campusPreview>
