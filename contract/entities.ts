@@ -60,6 +60,9 @@ export const menuItemSchema = z.strictObject({
   vendor_id: id,
   name: z.string().min(1),
   unit_price: money,
+  // 商品備註與圖片皆可為 null；圖片為站內路徑或 data:image URL
+  description: z.string().max(60).nullable(),
+  photo_url: z.string().min(1).nullable(),
 });
 
 export const draftItemSchema = z.strictObject({

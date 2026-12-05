@@ -46,10 +46,13 @@
     {"id": "event_005", "application_id": "application_007", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-15", "slot": "lunch"}
   ],
   "menu_items": [
-    {"id": "item_001", "vendor_id": "vendor_001", "name": "招牌餐盒", "unit_price": 80},
-    {"id": "item_002", "vendor_id": "vendor_001", "name": "特製餐盒", "unit_price": 100},
-    {"id": "item_003", "vendor_id": "vendor_002", "name": "義大利麵", "unit_price": 90},
-    {"id": "item_004", "vendor_id": "vendor_002", "name": "輕食餐盒", "unit_price": 60}
+    {"id": "item_001", "vendor_id": "vendor_001", "name": "招牌餐盒", "unit_price": 80, "description": "香酥切片雞排，搭配季節時蔬。", "photo_url": "/images/student/signature-bento.webp"},
+    {"id": "item_002", "vendor_id": "vendor_001", "name": "特製餐盒", "unit_price": 100, "description": "醬滷嫩雞與滷蛋，拌飯剛剛好。", "photo_url": "/images/student/bento-0.webp"},
+    {"id": "item_005", "vendor_id": "vendor_001", "name": "薑汁豬肉餐盒", "unit_price": 95, "description": "薑汁豬肉薄片，搭配清甜洋蔥。", "photo_url": "/images/student/bento-1.webp"},
+    {"id": "item_006", "vendor_id": "vendor_001", "name": "味噌烤魚餐盒", "unit_price": 110, "description": "味噌烤鯖魚，配南瓜與青菜。", "photo_url": "/images/student/bento-2.webp"},
+    {"id": "item_007", "vendor_id": "vendor_001", "name": "杏鮑菇蔬食餐盒", "unit_price": 85, "description": "乾煎杏鮑菇、豆腐與雙色花椰菜。", "photo_url": "/images/student/bento-3.webp"},
+    {"id": "item_003", "vendor_id": "vendor_002", "name": "義大利麵", "unit_price": 90, "description": null, "photo_url": null},
+    {"id": "item_004", "vendor_id": "vendor_002", "name": "輕食餐盒", "unit_price": 60, "description": null, "photo_url": null}
   ],
   "menu_imports": [
     {"id": "menu_import_001", "vendor_id": "vendor_001", "status": "draft", "draft_items": [{"name": "招牌餐盒", "unit_price": 80, "warnings": []}, {"name": "特製餐盒", "unit_price": null, "warnings": ["價格不清楚，請確認。"]}], "published_item_ids": [], "created_at": "2026-12-05T09:00:00+08:00"},

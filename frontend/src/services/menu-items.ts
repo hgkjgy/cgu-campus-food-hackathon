@@ -1,6 +1,7 @@
 import { menuItemSchema, type MenuItem } from "../../../contract";
 
-type MenuItemInput = Pick<MenuItem, "name" | "unit_price">;
+// 編輯時 photo_url 可省略（沿用原圖）；description 給 null 代表清除備註
+type MenuItemInput = Pick<MenuItem, "name" | "unit_price" | "description"> & { photo_url?: string | null };
 
 export async function saveMenuItem(input: MenuItemInput, id: string | undefined, signal: AbortSignal) {
   const fallbackMessage = "目前無法儲存商品，請稍後再試。";
