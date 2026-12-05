@@ -75,12 +75,17 @@ export async function readDirectory(demo: boolean, signal?: AbortSignal) {
 const names = { vendor_name: z.string().optional(), location_name: z.string().optional() };
 const application = z.object({ ...applicationSchema.shape, ...names });
 const event = z.object({ ...eventSchema.shape, ...names });
+export class ApplicationAlreadyReviewedError extends Error {
+  constructor() { super("這筆申請已審核過。"); }
+}
+
 async function request<T>(url: string, schema: z.ZodType<T>, init?: RequestInit): Promise<T> {
   const response = await fetch("/api/" + url, { credentials: "same-origin", cache: "no-store", ...init });
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401) throw new Error("請先登入校方帳號，再重新讀取。");
     if (response.status === 403) throw new Error("目前帳號沒有校方操作權限。");
+    if (response.status === 409 && body?.error?.code === "INVALID_STATUS") throw new ApplicationAlreadyReviewedError();
     throw new Error(typeof body?.error?.message === "string" ? body.error.message : "校方服務目前無法取得資料。");
   }
   const parsed = z.object({ data: schema }).safeParse(body);
@@ -117,7 +122,7 @@ export async function reviewApplication(item: ReviewItem, payload: ReviewPayload
     return;
   }
   const current = demoApplications.find(row => row.id === item.id);
-  if (current?.status !== "pending") throw new Error("這筆申請已審核過。");
+  if (current?.status !== "pending") throw new ApplicationAlreadyReviewedError();
   if (payload.status === "approved" && demoApplications.some(row => row.status === "approved" && overlapWindow(row, current, true))) {
     throw new Error("排程衝突，此場地在這段時間已有餐車。");
   }

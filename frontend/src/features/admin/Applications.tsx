@@ -47,7 +47,7 @@ export default function Applications({ demo }: { demo: boolean }) {
         </tr>;
       })}</tbody></table>
     {!rows.length && <p className="empty">沒有符合條件的申請。</p>}
-    {selected && <ReviewDialog key={selected.id} item={selected} directory={directory} demo={demo} close={() => setSelected(null)} saved={message => {
+    {selected && <ReviewDialog key={selected.id} item={selected} directory={directory} demo={demo} close={() => setSelected(null)} refreshList={message => {
       setSelected(null); setNotice(message); setRevision(n => n + 1);
     }} />}
   </section>;

@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ApplicationStatus } from "../../../../contract/enums";
 import { resolveVendorName, resolveLocationName, type CampusDirectory } from "./campus-directory";
-import { periodLabel, overlapWindow, readEvents, reviewApplication, type ReviewItem } from "./schedule-data";
+import { ApplicationAlreadyReviewedError, periodLabel, overlapWindow, readEvents, reviewApplication, type ReviewItem } from "./schedule-data";
 
 export const statusLabels: Record<ApplicationStatus, string> = { pending: "待審核", approved: "已核准", rejected: "已退回" };
-type Props = { item: ReviewItem; demo: boolean; directory: CampusDirectory; close: () => void; saved: (message: string) => void };
-export default function ReviewDialog({ item, demo, directory, close, saved }: Props) {
+type Props = { item: ReviewItem; demo: boolean; directory: CampusDirectory; close: () => void; refreshList: (message: string) => void };
+export default function ReviewDialog({ item, demo, directory, close, refreshList }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [schedule, setSchedule] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState(false);
@@ -37,8 +37,12 @@ export default function ReviewDialog({ item, demo, directory, close, saved }: Pr
     setSaving(true); setError("");
     try {
       await reviewApplication(item, rejecting ? { status: "rejected", reject_reason: reason.trim() } : { status: "approved" }, demo);
-      saved(rejecting ? name + "的申請已退回。" : name + "已核准並建立場次。");
+      refreshList(rejecting ? name + "的申請已退回。" : name + "已核准並建立場次。");
     } catch (cause) {
+      if (cause instanceof ApplicationAlreadyReviewedError) {
+        refreshList(name + "的申請已審核，清單已更新。");
+        return;
+      }
       setError(cause instanceof Error ? cause.message : "審核失敗，請再試一次。");
       setSaving(false);
     }

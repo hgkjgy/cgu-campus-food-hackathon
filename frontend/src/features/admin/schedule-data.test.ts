@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveVendorName } from "./campus-directory";
 
 beforeEach(() => vi.resetModules());
+afterEach(() => vi.unstubAllGlobals());
 
 describe("校方展示審核與排程", () => {
   it("上午與午餐在管院重疊一小時，核准不能更動狀態或場次", async () => {
@@ -20,7 +21,7 @@ describe("校方展示審核與排程", () => {
     const api = await import("./schedule-data");
     const pending = (await api.readApplications(true)).find(row => row.id === "application_006")!;
     await api.reviewApplication(pending, { status: "approved" }, true);
-    await expect(api.reviewApplication(pending, { status: "approved" }, true)).rejects.toThrow();
+    await expect(api.reviewApplication(pending, { status: "approved" }, true)).rejects.toBeInstanceOf(api.ApplicationAlreadyReviewedError);
     const events = await api.readEvents(pending.service_date, true);
     expect(events).toHaveLength(1);
     expect(await api.readMonthEvents("2026-12", true)).toEqual(expect.arrayContaining(events));
@@ -39,5 +40,23 @@ describe("校方展示審核與排程", () => {
     expect(new Set(api.demoVenues.map(v => v.tone)).size).toBe(4);
     expect(api.periodLabel("lunch", false)).toContain("14:00");
     expect(api.periodLabel("lunch", true)).toContain("13:00");
+  });
+});
+
+describe("正式審核的衝突回應", () => {
+  it("只有已被審核的申請回報 ApplicationAlreadyReviewedError", async () => {
+    const api = await import("./schedule-data");
+    const pending = (await api.readApplications(true)).find(row => row.id === "application_006")!;
+    const message = "本次審核無法完成。";
+    const conflict = (code: string) => Response.json({ error: { code, message } }, { status: 409 });
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(conflict("INVALID_STATUS"))
+      .mockResolvedValueOnce(conflict("SCHEDULE_CONFLICT")));
+
+    await expect(api.reviewApplication(pending, { status: "approved" }, false))
+      .rejects.toBeInstanceOf(api.ApplicationAlreadyReviewedError);
+    const scheduleConflict = api.reviewApplication(pending, { status: "approved" }, false);
+    await expect(scheduleConflict).rejects.toThrow(message);
+    await expect(scheduleConflict).rejects.not.toBeInstanceOf(api.ApplicationAlreadyReviewedError);
   });
 });
