@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
@@ -8,12 +9,14 @@ import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, URL } from "node:url";
 
-// 啟動已建置的應用，驗證首頁、校方路由與資料庫健康狀態。不論成功失敗都會關掉子行程。
+// 啟動已建置的應用，驗證首頁、公開頁、受保護頁面的登入導向、校方路由與資料庫健康狀態。不論成功失敗都會關掉子行程。
 const root = fileURLToPath(new URL("..", import.meta.url));
 const nextBin = join(root, "node_modules", "next", "dist", "bin", "next");
 const expectedText = "校園餐車平台";
 const pollMs = 500;
 const timeoutMs = 60000;
+// 只給這次啟動的暫存資料庫用的範例帳號密碼，每次執行都重新產生
+const seedPassword = randomBytes(24).toString("base64url");
 
 function write(text) {
   process.stdout.write(`${text}\n`);
@@ -41,7 +44,7 @@ async function fetchHome(url) {
 function startServer(port, databaseDir) {
   const child = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
     cwd: root,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", DATABASE_URL: databaseDir },
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", DATABASE_URL: databaseDir, SEED_ACCOUNT_PASSWORD: seedPassword },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const server = { child, output: "", ended: false, endReason: "" };
@@ -119,17 +122,80 @@ async function checkHealth(url) {
   }
 }
 
+function fetchPage(baseUrl, path, cookie) {
+  return globalThis.fetch(new URL(path, baseUrl), {
+    redirect: "manual", signal: globalThis.AbortSignal.timeout(10000), headers: cookie ? { cookie } : {},
+  });
+}
+
+// 公開頁未登入要回 200；受保護頁面未登入要 307 導向對應的登入頁（比對 Location 的路徑與查詢字串）
+async function checkAnonymousPages(baseUrl) {
+  for (const path of ["/login", "/admin/login", "/student/login", "/student/intro"]) {
+    try {
+      const response = await fetchPage(baseUrl, path);
+      if (response.status !== 200) return `公開頁 ${path} 未登入時回傳 ${response.status}，預期為 200。`;
+    } catch (error) {
+      return `${path} 驗證失敗：${error instanceof Error ? error.message : String(error)}`;
+    }
+  }
+  for (const [path, login] of [
+    ["/admin/applications", "/admin/login"],
+    ["/admin/events", "/admin/login"],
+    ["/admin/wishes", "/admin/login"],
+    ["/vendor/dashboard", "/login"],
+    ["/vendor/applications", "/login"],
+    ["/vendor/products", "/login"],
+    ["/vendor/orders", "/login"],
+    ["/student/orders", "/student/login?returnTo=%2Fstudent%2Forders"],
+    ["/student/orders/history", "/student/login?returnTo=%2Fstudent%2Forders%2Fhistory"],
+    ["/student/wishes", "/student/login?returnTo=%2Fstudent%2Fwishes"],
+    ["/student/calendar?date=2026-12-05", "/student/login?returnTo=%2Fstudent%2Fcalendar%3Fdate%3D2026-12-05"],
+  ]) {
+    try {
+      const response = await fetchPage(baseUrl, path);
+      if (response.status !== 307) return `受保護頁面 ${path} 未登入時回傳 ${response.status}，預期為 307。`;
+      const location = response.headers.get("location");
+      const target = location === null ? null : new URL(location, baseUrl);
+      if (target === null || target.origin !== new URL(baseUrl).origin || target.pathname + target.search !== login) {
+        return `受保護頁面 ${path} 未登入時導向 ${JSON.stringify(location)}，預期為 ${login}。`;
+      }
+    } catch (error) {
+      return `${path} 驗證失敗：${error instanceof Error ? error.message : String(error)}`;
+    }
+  }
+  return null;
+}
+
+// 以校方範例帳號登入，回傳 { cookie } 或 { problem }
+async function loginAsAdmin(baseUrl) {
+  try {
+    const response = await globalThis.fetch(new URL("/api/auth/login", baseUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: new URL(baseUrl).origin },
+      body: JSON.stringify({ user_id: "admin_001", password: seedPassword }),
+      signal: globalThis.AbortSignal.timeout(30000),
+    });
+    if (response.status !== 200) return { problem: `校方登入回傳 ${response.status}，預期為 200：${await response.text()}` };
+    const cookie = response.headers.getSetCookie().map((value) => value.split(";", 1)[0])
+      .find((value) => value.startsWith("campusfood_session="));
+    if (!cookie) return { problem: "校方登入成功但沒有設定 campusfood_session cookie。" };
+    return { cookie };
+  } catch (error) {
+    return { problem: `校方登入失敗：${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
 async function checkAdminPages(baseUrl) {
+  const { cookie, problem } = await loginAsAdmin(baseUrl);
+  if (problem) return problem;
   for (const [path, heading] of [
     ["/admin/applications", "進駐申請審核"],
     ["/admin/events", "場次排程"],
     ["/admin/wishes", "許願排行"],
   ]) {
     try {
-      const response = await globalThis.fetch(new URL(path, baseUrl), {
-        redirect: "manual", signal: globalThis.AbortSignal.timeout(10000),
-      });
-      if (response.status !== 200) return `${path} 回傳 ${response.status}，預期為 200。`;
+      const response = await fetchPage(baseUrl, path, cookie);
+      if (response.status !== 200) return `${path} 以校方登入後回傳 ${response.status}，預期為 200。`;
       if (!response.headers.get("content-type")?.startsWith("text/html")) return `${path} 沒有回傳 HTML。`;
       const markup = (await response.text())
         .replace(/<!--[\s\S]*?-->/g, "")
@@ -200,7 +266,8 @@ async function main() {
     const databaseDir = join(workDir, "pglite");
     // 第一次啟動：正常的資料庫，首頁與 /api/health 都要通過
     const problem = await runServer(databaseDir, async (server, url) => {
-      return (await waitForHome(server, url)) ?? (await checkHealth(`${url}api/health`)) ?? (await checkAdminPages(url));
+      return (await waitForHome(server, url)) ?? (await checkHealth(`${url}api/health`))
+        ?? (await checkAnonymousPages(url)) ?? (await checkAdminPages(url));
     });
     if (problem !== null) {
       write(`啟動驗證失敗：${problem}`);
@@ -219,7 +286,8 @@ async function main() {
     write(
       `啟動驗證通過：首頁回 200，內容含「${expectedText}」；/api/health 回 200，狀態為 ok；資料庫開不起來時 /api/health 回 500，error.code 為 INTERNAL_ERROR。`,
     );
-    write("校方路由驗證通過：進駐申請審核、場次排程及許願排行均回 200 並渲染對應的主標題。");
+    write("頁面保護驗證通過：公開頁未登入回 200；校方、廠商、學生的受保護頁面未登入時 307 導向對應的登入頁。");
+    write("校方路由驗證通過：以校方帳號登入後，進駐申請審核、場次排程及許願排行均回 200 並渲染對應的主標題。");
     return 0;
   } finally {
     await rm(workDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
