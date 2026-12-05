@@ -20,7 +20,7 @@ const roleOrder = Object.keys(roles) as Role[];
 
 const demoAccounts: Record<Role, string[]> = {
   student: ["student_001", "student_002"],
-  vendor: ["vendor_user_001", "vendor_user_002"],
+  vendor: ["vendor_user_001", "vendor_user_002", "vendor_user_003", "vendor_user_004", "vendor_user_005"],
   admin: ["admin_001"],
 };
 

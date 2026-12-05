@@ -63,6 +63,41 @@ describe("listStudentOrderCards", () => {
         service_date: "2026-12-05", slot: "lunch", start_time: "11:00", end_time: "14:00",
         pickup_number: "A001", stage: "collected", review: { rating: 5, comment: "取餐很順利，餐點份量剛好。" },
       },
+      {
+        order_id: "order_006", event_id: "event_009", vendor_name: "測試餐車甲", location_name: "工院",
+        service_date: "2026-12-04", slot: "lunch", start_time: "11:00", end_time: "14:00",
+        pickup_number: "A001", stage: "ready", review: null,
+      },
+      {
+        order_id: "order_007", event_id: "event_010", vendor_name: "羅勒義麵號", location_name: "管院",
+        service_date: "2026-12-04", slot: "lunch", start_time: "11:00", end_time: "14:00",
+        pickup_number: "A001", stage: "ready", review: null,
+      },
+      {
+        order_id: "order_008", event_id: "event_011", vendor_name: "炭火街角", location_name: "蘊德樓",
+        service_date: "2026-12-04", slot: "lunch", start_time: "11:00", end_time: "14:00",
+        pickup_number: "A001", stage: "collected", review: null,
+      },
+      {
+        order_id: "order_009", event_id: "event_008", vendor_name: "羅勒義麵號", location_name: "管院",
+        service_date: "2026-12-02", slot: "lunch", start_time: "11:00", end_time: "14:00",
+        pickup_number: "A001", stage: "collected", review: { rating: 5, comment: "取餐很快，青醬香氣很足。" },
+      },
+      {
+        order_id: "order_010", event_id: "event_012", vendor_name: "小田園蔬食車", location_name: "明德樓",
+        service_date: "2026-12-04", slot: "dinner", start_time: "17:00", end_time: "20:00",
+        pickup_number: "B001", stage: "ready", review: null,
+      },
+      {
+        order_id: "order_011", event_id: "event_007", vendor_name: "測試餐車甲", location_name: "工院",
+        service_date: "2026-11-27", slot: "lunch", start_time: "11:00", end_time: "14:00",
+        pickup_number: "A001", stage: "collected", review: { rating: 4, comment: "取餐動線很清楚，餐盒份量剛好。" },
+      },
+      {
+        order_id: "order_012", event_id: "event_006", vendor_name: "羅勒義麵號", location_name: "管院",
+        service_date: "2026-11-20", slot: "lunch", start_time: "11:00", end_time: "14:00",
+        pickup_number: "A001", stage: "collected", review: null,
+      },
     ]);
   });
 
@@ -73,9 +108,13 @@ describe("listStudentOrderCards", () => {
     }
     await expect(stages("2026-12-05T16:30:00+08:00")).resolves.toEqual({
       order_005: "accepted", order_003: "preparing", order_001: "collected",
+      order_006: "ready", order_007: "ready", order_008: "collected", order_009: "collected",
+      order_010: "ready", order_011: "collected", order_012: "collected",
     });
     await expect(stages("2026-12-05T17:00:00+08:00")).resolves.toEqual({
       order_005: "accepted", order_003: "ready", order_001: "collected",
+      order_006: "ready", order_007: "ready", order_008: "collected", order_009: "collected",
+      order_010: "ready", order_011: "collected", order_012: "collected",
     });
   });
 
@@ -91,7 +130,10 @@ describe("listStudentOrderCards", () => {
   it("never gives one student another student's orders, numbers or reviews", async () => {
     const ownIds = (await listStudentOrderCards(db, studentOne, morning)).map(card => card.order_id);
     const others = await listStudentOrderCards(db, studentTwo, morning);
-    expect(ownIds).toEqual(["order_005", "order_003", "order_001"]);
+    expect(ownIds).toEqual([
+      "order_005", "order_003", "order_001", "order_006", "order_007",
+      "order_008", "order_009", "order_010", "order_011", "order_012",
+    ]);
     expect(others.map(card => card.order_id)).toEqual(["order_004", "order_002"]);
     expect(others.some(card => ownIds.includes(card.order_id))).toBe(false);
     expect(others.every(card => card.review === null)).toBe(true);

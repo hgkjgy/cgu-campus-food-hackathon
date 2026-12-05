@@ -9,6 +9,9 @@
     {"id": "admin_001", "role": "admin", "name": "測試校方"},
     {"id": "vendor_user_001", "role": "vendor", "name": "測試廠商甲"},
     {"id": "vendor_user_002", "role": "vendor", "name": "測試廠商乙"},
+    {"id": "vendor_user_003", "role": "vendor", "name": "測試廠商丙"},
+    {"id": "vendor_user_004", "role": "vendor", "name": "測試廠商丁"},
+    {"id": "vendor_user_005", "role": "vendor", "name": "測試廠商戊"},
     {"id": "student_001", "role": "student", "name": "測試學生甲"},
     {"id": "student_002", "role": "student", "name": "測試學生乙"}
   ],
@@ -24,7 +27,10 @@
   ],
   "vendors": [
     {"id": "vendor_001", "user_id": "vendor_user_001", "name": "測試餐車甲"},
-    {"id": "vendor_002", "user_id": "vendor_user_002", "name": "測試餐車乙"}
+    {"id": "vendor_002", "user_id": "vendor_user_002", "name": "測試餐車乙"},
+    {"id": "vendor_003", "user_id": "vendor_user_003", "name": "羅勒義麵號"},
+    {"id": "vendor_004", "user_id": "vendor_user_004", "name": "炭火街角"},
+    {"id": "vendor_005", "user_id": "vendor_user_005", "name": "小田園蔬食車"}
   ],
   "applications": [
     {"id": "application_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch", "status": "approved", "reject_reason": null},
@@ -36,14 +42,28 @@
     {"id": "application_007", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-15", "slot": "lunch", "status": "approved", "reject_reason": null},
     {"id": "application_008", "vendor_id": "vendor_001", "location_id": "location_002", "service_date": "2026-12-07", "slot": "dinner", "status": "pending", "reject_reason": null},
     {"id": "application_009", "vendor_id": "vendor_001", "location_id": "location_004", "service_date": "2026-12-10", "slot": "lunch", "status": "rejected", "reject_reason": "進駐所需用電資料未齊。"},
-    {"id": "application_010", "vendor_id": "vendor_002", "location_id": "location_003", "service_date": "2026-12-09", "slot": "lunch", "status": "pending", "reject_reason": null}
+    {"id": "application_010", "vendor_id": "vendor_002", "location_id": "location_003", "service_date": "2026-12-09", "slot": "lunch", "status": "pending", "reject_reason": null},
+    {"id": "application_011", "vendor_id": "vendor_003", "location_id": "location_004", "service_date": "2026-11-20", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_012", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-11-27", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_013", "vendor_id": "vendor_003", "location_id": "location_004", "service_date": "2026-12-02", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_014", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-12-04", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_015", "vendor_id": "vendor_003", "location_id": "location_004", "service_date": "2026-12-04", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_016", "vendor_id": "vendor_004", "location_id": "location_002", "service_date": "2026-12-04", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_017", "vendor_id": "vendor_005", "location_id": "location_001", "service_date": "2026-12-04", "slot": "dinner", "status": "approved", "reject_reason": null}
   ],
   "events": [
     {"id": "event_001", "application_id": "application_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch"},
     {"id": "event_002", "application_id": "application_004", "vendor_id": "vendor_001", "location_id": "location_002", "service_date": "2026-12-05", "slot": "dinner"},
     {"id": "event_003", "application_id": "application_005", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-12-08", "slot": "lunch"},
     {"id": "event_004", "application_id": "application_006", "vendor_id": "vendor_002", "location_id": "location_004", "service_date": "2026-12-12", "slot": "dinner"},
-    {"id": "event_005", "application_id": "application_007", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-15", "slot": "lunch"}
+    {"id": "event_005", "application_id": "application_007", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-15", "slot": "lunch"},
+    {"id": "event_006", "application_id": "application_011", "vendor_id": "vendor_003", "location_id": "location_004", "service_date": "2026-11-20", "slot": "lunch"},
+    {"id": "event_007", "application_id": "application_012", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-11-27", "slot": "lunch"},
+    {"id": "event_008", "application_id": "application_013", "vendor_id": "vendor_003", "location_id": "location_004", "service_date": "2026-12-02", "slot": "lunch"},
+    {"id": "event_009", "application_id": "application_014", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-12-04", "slot": "lunch"},
+    {"id": "event_010", "application_id": "application_015", "vendor_id": "vendor_003", "location_id": "location_004", "service_date": "2026-12-04", "slot": "lunch"},
+    {"id": "event_011", "application_id": "application_016", "vendor_id": "vendor_004", "location_id": "location_002", "service_date": "2026-12-04", "slot": "lunch"},
+    {"id": "event_012", "application_id": "application_017", "vendor_id": "vendor_005", "location_id": "location_001", "service_date": "2026-12-04", "slot": "dinner"}
   ],
   "menu_items": [
     {"id": "item_001", "vendor_id": "vendor_001", "name": "招牌餐盒", "unit_price": 80, "description": "香酥切片雞排，搭配季節時蔬。", "photo_url": "/images/student/signature-bento.webp"},
@@ -52,7 +72,22 @@
     {"id": "item_006", "vendor_id": "vendor_001", "name": "味噌烤魚餐盒", "unit_price": 110, "description": "味噌烤鯖魚，配南瓜與青菜。", "photo_url": "/images/student/bento-2.webp"},
     {"id": "item_007", "vendor_id": "vendor_001", "name": "杏鮑菇蔬食餐盒", "unit_price": 85, "description": "乾煎杏鮑菇、豆腐與雙色花椰菜。", "photo_url": "/images/student/bento-3.webp"},
     {"id": "item_003", "vendor_id": "vendor_002", "name": "義大利麵", "unit_price": 90, "description": null, "photo_url": null},
-    {"id": "item_004", "vendor_id": "vendor_002", "name": "輕食餐盒", "unit_price": 60, "description": null, "photo_url": null}
+    {"id": "item_004", "vendor_id": "vendor_002", "name": "輕食餐盒", "unit_price": 60, "description": null, "photo_url": null},
+    {"id": "item_008", "vendor_id": "vendor_003", "name": "青醬義大利麵", "unit_price": 90, "description": "羅勒青醬拌細麵，撒上起司。", "photo_url": "/images/student/signature-pesto.webp"},
+    {"id": "item_009", "vendor_id": "vendor_003", "name": "番茄蔬菜麵", "unit_price": 85, "description": "番茄紅醬搭配花椰菜與甜椒。", "photo_url": "/images/student/pasta-0.webp"},
+    {"id": "item_010", "vendor_id": "vendor_003", "name": "蒜香菇菇麵", "unit_price": 90, "description": "炒香蘑菇與蒜片，拌入寬麵。", "photo_url": "/images/student/pasta-1.webp"},
+    {"id": "item_011", "vendor_id": "vendor_003", "name": "白醬雞肉麵", "unit_price": 100, "description": "炙烤雞肉與筆管麵裹上奶香白醬。", "photo_url": "/images/student/pasta-2.webp"},
+    {"id": "item_012", "vendor_id": "vendor_003", "name": "辣味茄汁筆管麵", "unit_price": 95, "description": "香辣茄汁與辣椒碎，拌入筆管麵。", "photo_url": "/images/student/pasta-3.webp"},
+    {"id": "item_013", "vendor_id": "vendor_004", "name": "炙烤鯖魚飯", "unit_price": 115, "description": "味噌醬慢烤鯖魚，搭配南瓜。", "photo_url": "/images/student/bento-2.webp"},
+    {"id": "item_014", "vendor_id": "vendor_004", "name": "薑燒豬肉飯", "unit_price": 95, "description": "薑片與洋蔥收汁，拌入肉片。", "photo_url": "/images/student/bento-1.webp"},
+    {"id": "item_015", "vendor_id": "vendor_004", "name": "香酥雞排飯", "unit_price": 90, "description": "酥炸雞排切片，配上當季時蔬。", "photo_url": "/images/student/signature-bento.webp"},
+    {"id": "item_016", "vendor_id": "vendor_004", "name": "滷香雞腿飯", "unit_price": 105, "description": "醬香雞腿配滷蛋。", "photo_url": "/images/student/bento-0.webp"},
+    {"id": "item_017", "vendor_id": "vendor_004", "name": "香煎杏鮑菇飯", "unit_price": 85, "description": "厚切菇片與嫩豆腐。", "photo_url": "/images/student/bento-3.webp"},
+    {"id": "item_018", "vendor_id": "vendor_005", "name": "田園豆腐餐盒", "unit_price": 85, "description": "嫩煎豆腐配杏鮑菇與綠花椰。", "photo_url": "/images/student/bento-3.webp"},
+    {"id": "item_019", "vendor_id": "vendor_005", "name": "羅勒青蔬麵", "unit_price": 95, "description": "羅勒青醬搭配細麵與起司。", "photo_url": "/images/student/signature-pesto.webp"},
+    {"id": "item_020", "vendor_id": "vendor_005", "name": "番茄彩蔬麵", "unit_price": 90, "description": "紅醬慢煮番茄與各色甜椒。", "photo_url": "/images/student/pasta-0.webp"},
+    {"id": "item_021", "vendor_id": "vendor_005", "name": "蒜香森林菇麵", "unit_price": 95, "description": "蒜香菇片與寬麵拌炒。", "photo_url": "/images/student/pasta-1.webp"},
+    {"id": "item_022", "vendor_id": "vendor_005", "name": "微辣茄汁筆管麵", "unit_price": 90, "description": "用辣椒帶出番茄的甜。", "photo_url": "/images/student/pasta-3.webp"}
   ],
   "menu_imports": [
     {"id": "menu_import_001", "vendor_id": "vendor_001", "status": "draft", "draft_items": [{"name": "招牌餐盒", "unit_price": 80, "warnings": []}, {"name": "特製餐盒", "unit_price": null, "warnings": ["價格不清楚，請確認。"]}], "published_item_ids": [], "created_at": "2026-12-05T09:00:00+08:00"},
@@ -76,7 +111,14 @@
     {"id": "order_002", "event_id": "event_001", "student_id": "student_002", "status": "reserved", "collected_at": null, "total_amount": 160, "created_at": "2026-12-05T10:05:00+08:00"},
     {"id": "order_003", "event_id": "event_002", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 280, "created_at": "2026-12-05T10:50:00+08:00"},
     {"id": "order_004", "event_id": "event_003", "student_id": "student_002", "status": "reserved", "collected_at": null, "total_amount": 240, "created_at": "2026-12-05T11:10:00+08:00"},
-    {"id": "order_005", "event_id": "event_004", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 240, "created_at": "2026-12-05T11:15:00+08:00"}
+    {"id": "order_005", "event_id": "event_004", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 240, "created_at": "2026-12-05T11:15:00+08:00"},
+    {"id": "order_006", "event_id": "event_009", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 180, "created_at": "2026-12-04T10:38:00+08:00"},
+    {"id": "order_007", "event_id": "event_010", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 180, "created_at": "2026-12-04T10:20:00+08:00"},
+    {"id": "order_008", "event_id": "event_011", "student_id": "student_001", "status": "collected", "collected_at": "2026-12-04T11:48:00+08:00", "total_amount": 115, "created_at": "2026-12-04T09:40:00+08:00"},
+    {"id": "order_009", "event_id": "event_008", "student_id": "student_001", "status": "collected", "collected_at": "2026-12-02T12:26:00+08:00", "total_amount": 90, "created_at": "2026-12-02T10:16:00+08:00"},
+    {"id": "order_010", "event_id": "event_012", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 85, "created_at": "2026-11-29T18:10:00+08:00"},
+    {"id": "order_011", "event_id": "event_007", "student_id": "student_001", "status": "collected", "collected_at": "2026-11-27T12:05:00+08:00", "total_amount": 80, "created_at": "2026-11-27T09:50:00+08:00"},
+    {"id": "order_012", "event_id": "event_006", "student_id": "student_001", "status": "collected", "collected_at": "2026-11-20T12:10:00+08:00", "total_amount": 170, "created_at": "2026-11-20T09:52:00+08:00"}
   ],
   "order_items": [
     {"id": "order_item_001", "order_id": "order_001", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1},
@@ -85,17 +127,34 @@
     {"id": "order_item_004", "order_id": "order_003", "menu_item_id": "item_002", "item_name": "特製餐盒", "unit_price": 100, "quantity": 2},
     {"id": "order_item_005", "order_id": "order_004", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3},
     {"id": "order_item_006", "order_id": "order_005", "menu_item_id": "item_003", "item_name": "義大利麵", "unit_price": 90, "quantity": 2},
-    {"id": "order_item_007", "order_id": "order_005", "menu_item_id": "item_004", "item_name": "輕食餐盒", "unit_price": 60, "quantity": 1}
+    {"id": "order_item_007", "order_id": "order_005", "menu_item_id": "item_004", "item_name": "輕食餐盒", "unit_price": 60, "quantity": 1},
+    {"id": "order_item_008", "order_id": "order_006", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1},
+    {"id": "order_item_009", "order_id": "order_006", "menu_item_id": "item_002", "item_name": "特製餐盒", "unit_price": 100, "quantity": 1},
+    {"id": "order_item_010", "order_id": "order_007", "menu_item_id": "item_008", "item_name": "青醬義大利麵", "unit_price": 90, "quantity": 2},
+    {"id": "order_item_011", "order_id": "order_008", "menu_item_id": "item_013", "item_name": "炙烤鯖魚飯", "unit_price": 115, "quantity": 1},
+    {"id": "order_item_012", "order_id": "order_009", "menu_item_id": "item_008", "item_name": "青醬義大利麵", "unit_price": 90, "quantity": 1},
+    {"id": "order_item_013", "order_id": "order_010", "menu_item_id": "item_018", "item_name": "田園豆腐餐盒", "unit_price": 85, "quantity": 1},
+    {"id": "order_item_014", "order_id": "order_011", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1},
+    {"id": "order_item_015", "order_id": "order_012", "menu_item_id": "item_009", "item_name": "番茄蔬菜麵", "unit_price": 85, "quantity": 2}
   ],
   "reviews": [
-    {"id": "review_001", "order_id": "order_001", "rating": 5, "comment": "取餐很順利，餐點份量剛好。", "created_at": "2026-12-05T11:10:00+08:00"}
+    {"id": "review_001", "order_id": "order_001", "rating": 5, "comment": "取餐很順利，餐點份量剛好。", "created_at": "2026-12-05T11:10:00+08:00"},
+    {"id": "review_002", "order_id": "order_009", "rating": 5, "comment": "取餐很快，青醬香氣很足。", "created_at": "2026-12-02T12:40:00+08:00"},
+    {"id": "review_003", "order_id": "order_011", "rating": 4, "comment": "取餐動線很清楚，餐盒份量剛好。", "created_at": "2026-11-27T12:20:00+08:00"}
   ],
   "expected_reports": [
     {"event_id": "event_001", "order_count": 2, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3, "total_amount": 240}]},
     {"event_id": "event_002", "order_count": 1, "portion_count": 3, "total_amount": 280, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1, "total_amount": 80}, {"menu_item_id": "item_002", "item_name": "特製餐盒", "unit_price": 100, "quantity": 2, "total_amount": 200}]},
     {"event_id": "event_003", "order_count": 1, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3, "total_amount": 240}]},
     {"event_id": "event_004", "order_count": 1, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_003", "item_name": "義大利麵", "unit_price": 90, "quantity": 2, "total_amount": 180}, {"menu_item_id": "item_004", "item_name": "輕食餐盒", "unit_price": 60, "quantity": 1, "total_amount": 60}]},
-    {"event_id": "event_005", "order_count": 0, "portion_count": 0, "total_amount": 0, "items": []}
+    {"event_id": "event_005", "order_count": 0, "portion_count": 0, "total_amount": 0, "items": []},
+    {"event_id": "event_006", "order_count": 1, "portion_count": 2, "total_amount": 170, "items": [{"menu_item_id": "item_009", "item_name": "番茄蔬菜麵", "unit_price": 85, "quantity": 2, "total_amount": 170}]},
+    {"event_id": "event_007", "order_count": 1, "portion_count": 1, "total_amount": 80, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1, "total_amount": 80}]},
+    {"event_id": "event_008", "order_count": 1, "portion_count": 1, "total_amount": 90, "items": [{"menu_item_id": "item_008", "item_name": "青醬義大利麵", "unit_price": 90, "quantity": 1, "total_amount": 90}]},
+    {"event_id": "event_009", "order_count": 1, "portion_count": 2, "total_amount": 180, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1, "total_amount": 80}, {"menu_item_id": "item_002", "item_name": "特製餐盒", "unit_price": 100, "quantity": 1, "total_amount": 100}]},
+    {"event_id": "event_010", "order_count": 1, "portion_count": 2, "total_amount": 180, "items": [{"menu_item_id": "item_008", "item_name": "青醬義大利麵", "unit_price": 90, "quantity": 2, "total_amount": 180}]},
+    {"event_id": "event_011", "order_count": 1, "portion_count": 1, "total_amount": 115, "items": [{"menu_item_id": "item_013", "item_name": "炙烤鯖魚飯", "unit_price": 115, "quantity": 1, "total_amount": 115}]},
+    {"event_id": "event_012", "order_count": 1, "portion_count": 1, "total_amount": 85, "items": [{"menu_item_id": "item_018", "item_name": "田園豆腐餐盒", "unit_price": 85, "quantity": 1, "total_amount": 85}]}
   ],
   "expected_wish_ranking": [
     {"category_id": "category_003", "vote_count": 2},
@@ -106,7 +165,10 @@
     {"category_id": "category_006", "vote_count": 0}
   ],
   "expected_review_summaries": [
-    {"vendor_id": "vendor_001", "review_count": 1, "rating_average": 5},
-    {"vendor_id": "vendor_002", "review_count": 0, "rating_average": null}
+    {"vendor_id": "vendor_001", "review_count": 2, "rating_average": 4.5},
+    {"vendor_id": "vendor_002", "review_count": 0, "rating_average": null},
+    {"vendor_id": "vendor_003", "review_count": 1, "rating_average": 5},
+    {"vendor_id": "vendor_004", "review_count": 0, "rating_average": null},
+    {"vendor_id": "vendor_005", "review_count": 0, "rating_average": null}
   ]
 }

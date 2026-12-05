@@ -17,8 +17,10 @@ const vendorOne = "vendor_session=vendor_session_001";
 const vendorTwo = "vendor_session=vendor_session_002";
 const reservation = { event_id: "event_001", items: [{ menu_item_id: "item_001", quantity: 2 }] };
 const firstEventStaffOrders = ["order_002", "order_001"].map(id => ({ id, can_review: false }));
-const allStaffOrders = ["order_005", "order_004", "order_003", "order_002", "order_001"]
-  .map(id => ({ id, can_review: false }));
+const allStaffOrders = [
+  "order_005", "order_004", "order_003", "order_002", "order_001", "order_006",
+  "order_007", "order_008", "order_009", "order_010", "order_011", "order_012",
+].map(id => ({ id, can_review: false }));
 // student_002 另一筆不相干的訂單（event_003），取餐流程不應動到它。
 const studentTwoOtherOrder = {
   id: "order_004", event_id: "event_003", student_id: "student_002", status: "reserved",
@@ -94,6 +96,44 @@ describe("order routes", () => {
         {
           id: "order_001", student_id: "student_001", review_id: "review_001", can_review: false,
           items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 }],
+        },
+        {
+          id: "order_006", student_id: "student_001", event_id: "event_009", status: "reserved", total_amount: 180,
+          review_id: null, can_review: false,
+          items: [
+            { menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 },
+            { menu_item_id: "item_002", item_name: "特製餐盒", unit_price: 100, quantity: 1 },
+          ],
+        },
+        {
+          id: "order_007", student_id: "student_001", event_id: "event_010", status: "reserved", total_amount: 180,
+          review_id: null, can_review: false,
+          items: [{ menu_item_id: "item_008", item_name: "青醬義大利麵", unit_price: 90, quantity: 2 }],
+        },
+        {
+          id: "order_008", student_id: "student_001", event_id: "event_011", status: "collected", total_amount: 115,
+          collected_at: "2026-12-04T11:48:00+08:00", review_id: null, can_review: true,
+          items: [{ menu_item_id: "item_013", item_name: "炙烤鯖魚飯", unit_price: 115, quantity: 1 }],
+        },
+        {
+          id: "order_009", student_id: "student_001", event_id: "event_008", status: "collected", total_amount: 90,
+          collected_at: "2026-12-02T12:26:00+08:00", review_id: "review_002", can_review: false,
+          items: [{ menu_item_id: "item_008", item_name: "青醬義大利麵", unit_price: 90, quantity: 1 }],
+        },
+        {
+          id: "order_010", student_id: "student_001", event_id: "event_012", status: "reserved", total_amount: 85,
+          created_at: "2026-11-29T18:10:00+08:00", collected_at: null, review_id: null, can_review: false,
+          items: [{ menu_item_id: "item_018", item_name: "田園豆腐餐盒", unit_price: 85, quantity: 1 }],
+        },
+        {
+          id: "order_011", student_id: "student_001", event_id: "event_007", status: "collected", total_amount: 80,
+          collected_at: "2026-11-27T12:05:00+08:00", review_id: "review_003", can_review: false,
+          items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 }],
+        },
+        {
+          id: "order_012", student_id: "student_001", event_id: "event_006", status: "collected", total_amount: 170,
+          collected_at: "2026-11-20T12:10:00+08:00", review_id: null, can_review: true,
+          items: [{ menu_item_id: "item_009", item_name: "番茄蔬菜麵", unit_price: 85, quantity: 2 }],
         },
       ],
     });
