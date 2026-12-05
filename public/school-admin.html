@@ -139,15 +139,35 @@
     .facts dd { font-weight: 700; overflow-wrap: anywhere; }
     .warning { color: #77461a; background: #fff0d4; padding: 9px 12px; border-radius: 8px; }
     .warning:empty { display: none; }
-    .calendar { border-top: 4px solid #328879; margin-bottom: 18px; }
-    .calendar .toolbar { justify-content: space-between; align-items: center; }
-    .calendar input { min-height: 41px; }
-    .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-    .week button { display: grid; gap: 3px; justify-items: center; align-content: center; min-height: 66px; padding: 4px 1px; background: white; color: var(--navy); border: 1px solid var(--line); border-radius: 11px; }
-    .week small { color: var(--muted); }
-    .week strong { font-size: 1.25rem; line-height: 1.3; }
-    .week button[aria-pressed="true"] { background: var(--amber); border-color: #d49935; }
-    .week button[aria-pressed="true"] small { color: #534227; }
+    .calendar { margin-bottom: 18px; border-top: 4px solid #328879; }
+    .month-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+    .month-toolbar h2 { font: 850 clamp(1.55rem, 2.3vw, 2.15rem)/1.2 var(--serif); }
+    .month-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .month-actions button { min-height: 36px; }
+    .month-actions input { padding: 4px 8px; min-height: 36px; max-width: 100%; }
+    .weekdays, .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .weekdays { margin-top: 16px; background: #eff5f1; color: #455c56; text-align: center; padding: 5px 0; font-size: .83rem; font-weight: 700; border-radius: 8px 8px 0 0; }
+    .month-grid { gap: 1px; padding: 1px; background: #d5e0da; border-radius: 0 0 8px 8px; overflow: hidden; }
+    .month-pad { background: repeating-linear-gradient(-45deg, #f7f9f5, #f7f9f5 4px, #f2f5f0 4px, #f2f5f0 5px); }
+    .month-day { width: 100%; min-width: 0; min-height: 64px; display: flex; align-items: start; flex-direction: column; gap: 3px; padding: 6px 9px; text-align: left; border: 0; color: var(--navy); background: #fff; line-height: 1.2; }
+    .month-day:hover { background: #f2f8f4; }
+    .month-day[aria-pressed="true"] { background: #fff2cf; box-shadow: inset 0 0 0 2px #b97b1f; }
+    .month-day:focus-visible { outline-offset: -3px; }
+    .day-num { font-size: .95rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .month-day[aria-current="date"] .day-num { text-decoration: underline 2px #97701e; text-underline-offset: 2px; }
+    .day-marks { display: flex; gap: 2px; flex-wrap: wrap; }
+    .day-marks i { width: 12px; height: 5px; border-radius: 3px; background: var(--accent); }
+    .day-caption { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .77rem; color: #455a64; }
+    .legend-head { margin: 15px 0 6px; display: flex; align-items: baseline; justify-content: space-between; }
+    .legend-head h3 { font-size: .95rem; }
+    .filter-all { color: var(--teal); border: 0; background: transparent; padding: 3px 5px; font-size: .85rem; }
+    .filter-all[aria-pressed="true"] { font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+    .venue-legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .venue-filter { display: flex; flex-direction: column; align-items: start; gap: 3px; padding: 7px 10px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--tint); color: var(--deep); text-align: left; }
+    .venue-filter strong { font-size: .95rem; }
+    .venue-filter small { font-size: .76rem; line-height: 1.35; }
+    .venue-filter[aria-pressed="true"] { outline: 2px solid var(--deep); outline-offset: -2px; }
+    .venue-filter:hover { border-color: var(--accent); }
     .schedule { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .schedule .venue-event { flex-direction: row-reverse; justify-content: space-between; border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 10px 13px; }
     .schedule .empty { grid-column: 1 / -1; }
@@ -170,8 +190,11 @@
       .wish-feature { display: flex; align-items: center; } .wish-feature .truck-mark { width: min(32%, 160px); }
       .wish-feature-copy { padding: 10px 15px; border: 0; } .wish-feature-copy strong { font-size: 1.4rem; }
     }
-    @media (max-width: 550px) {
-      .week { gap: 4px; } .week button { min-height: 56px; border-radius: 8px; }
+    @media (max-width: 650px) {
+      .venue-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .month-day { min-height: 46px; padding: 5px 4px; gap: 5px; }
+      .day-marks i { width: 6px; height: 5px; } .day-caption { display: none; }
+      .month-actions input { max-width: 146px; }
       .schedule { grid-template-columns: 1fr; }
       .calendar .button { padding: 5px 9px; }
     }
@@ -282,16 +305,23 @@
     </div>
   </template>
   <template id="events-template">
-    <header class="page-head"><h1>場次排程</h1><p class="muted">選擇日期，查看已核准的餐車與出攤位置。</p></header>
-    <section class="panel calendar" aria-label="場次日期">
-      <div class="toolbar"><label class="field">排程日期<input type="date" required></label>
-        <div class="inline"><button type="button" class="button" data-week="-7">上一週</button><button type="button" class="button" data-week="7">下一週</button></div>
+    <header class="page-head"><h1>場次排程</h1><p class="muted">點選日期看餐車，或用月曆下方的場地色塊篩選。</p></header>
+    <section class="panel calendar" aria-label="出攤月曆">
+      <div class="month-toolbar"><h2 data-month-title></h2>
+        <div class="month-actions">
+          <button type="button" class="button small" data-month="-1" aria-label="上一個月">上月</button>
+          <button type="button" class="button small" data-this-month>本月</button>
+          <button type="button" class="button small" data-month="1" aria-label="下一個月">下月</button>
+          <label class="field"><input type="date" aria-label="跳至日期" required></label>
+        </div>
       </div>
-      <div class="week" role="group" aria-label="本週日期"></div>
+      <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="month-grid" role="group" aria-label="月曆日期"></div>
+      <div class="legend-head"><h3>場地圖例</h3><button class="filter-all" type="button" aria-pressed="true">全部場地</button></div>
+      <div class="venue-legend" role="group" aria-label="依場地篩選"></div>
     </section>
-    <section class="panel"><div class="panel-head"><div><p class="meta" data-day></p><h2><span class="marked">出攤場次</span></h2></div>
-      <label class="field"><span id="event-site-label">場地</span><select data-site aria-labelledby="event-site-label"><option value="">全部場地</option></select></label></div>
-      <p class="meta" data-event-count aria-live="polite"></p><div class="schedule" data-schedule></div>
+    <section class="panel"><div class="panel-head"><div><p class="meta" data-day></p><h2><span class="marked">當日出攤餐車</span></h2></div>
+      <span class="meta" data-event-count aria-live="polite"></span></div><div class="schedule" data-schedule></div>
     </section>
   </template>
   <template id="applications-template">
@@ -391,7 +421,7 @@
     async function request(path, options = {}) {
       let response;
       try { response = await fetch("/api/" + path, { credentials: "same-origin", cache: "no-store", ...options }); }
-      catch { throw new Error("無法連線到校方服務，請檢查網路後重試。"); }
+      catch (error) { if (options.signal?.aborted) throw error; throw new Error("無法連線到校方服務，請檢查網路後重試。"); }
       const body = await response.json().catch(() => null);
       if (!response.ok) {
         const messages = { 401: "請先登入校方帳號，再重新讀取。", 403: "目前的帳號沒有校方操作權限。" };
@@ -402,13 +432,13 @@
       if (body?.data == null) throw new Error("校方服務回傳的資料格式有誤。");
       return body.data;
     }
-    async function readList(path) {
-      const list = await request(path);
+    async function readList(path, signal) {
+      const list = await request(path, { signal });
       if (!Array.isArray(list)) throw new Error("校方服務回傳的清單格式有誤。");
       return list;
     }
     const getApplications = () => live ? readList("applications") : sampleApplications;
-    const getEvents = date => live ? readList("events?" + new URLSearchParams({ service_date: date })) : sampleEvents.filter(item => item.service_date === date);
+    const getEvents = (date, signal) => live ? readList("events?" + new URLSearchParams({ service_date: date }), signal) : sampleEvents.filter(item => item.service_date === date);
     const getWishes = () => live ? readList("wish-categories") : sampleWishes;
     function overlaps(a, b) {
       if (a.service_date !== b.service_date || a.location_id !== b.location_id) return false;
@@ -620,52 +650,118 @@
       search.oninput = () => { applicationSearch = search.value; updateList(); };
       updateList(); return view;
     }
-    let scheduleDay = today;
+    let scheduleDay = today, scheduleSite = "";
     function shiftDay(date, amount) {
       const day = new Date(date + "T00:00:00Z");
       day.setUTCDate(day.getUTCDate() + amount);
       return day.toISOString().slice(0, 10);
     }
-    async function eventsPage() {
-      const date = scheduleDay;
-      const events = await getEvents(date);
+    function monthDays(date) {
+      const last = new Date(date.slice(0, 7) + "-01T00:00:00Z");
+      last.setUTCMonth(last.getUTCMonth() + 1, 0);
+      return last.getUTCDate();
+    }
+    function shiftMonth(date, amount) {
+      const first = new Date(date.slice(0, 7) + "-01T00:00:00Z");
+      first.setUTCMonth(first.getUTCMonth() + amount);
+      const month = first.toISOString().slice(0, 10);
+      return shiftDay(month, Math.min(Number(date.slice(-2)), monthDays(month)) - 1);
+    }
+    async function getMonthEvents(month, signal) {
+      if (!live) return sampleEvents.filter(item => item.service_date.startsWith(month + "-"));
+      // 核准與建場是同一交易。用申請找出有出攤的日期，月曆上的餐車一律來自 events。
+      const approved = await readList("applications?status=approved", signal);
+      const dates = [...new Set(approved.filter(item => item.status === "approved" && item.service_date.startsWith(month + "-")).map(item => item.service_date))];
+      const events = [];
+      for (let offset = 0; offset < dates.length; offset += 4) {
+        const days = await Promise.all(dates.slice(offset, offset + 4).map(day => getEvents(day, signal)));
+        events.push(...days.flat());
+      }
+      return events;
+    }
+    async function eventsPage(signal) {
+      const month = scheduleDay.slice(0, 7);
+      const first = month + "-01", countDays = monthDays(first);
+      const events = await getMonthEvents(month, signal);
       const view = document.querySelector("#events-template").content.cloneNode(true);
       const dateField = view.querySelector('input[type="date"]');
-      const strip = view.querySelector(".week"), site = view.querySelector("[data-site]");
+      const grid = view.querySelector(".month-grid"), legend = view.querySelector(".venue-legend");
+      const all = view.querySelector(".filter-all"), dayHeading = view.querySelector("[data-day]");
       const schedule = view.querySelector("[data-schedule]"), count = view.querySelector("[data-event-count]");
-      async function chooseDate(value, focusSelector) {
-        scheduleDay = value;
-        await renderPage();
-        content.querySelector(focusSelector)?.focus({ preventScroll: true });
+      const siteOptions = live ? [...new Map(events.map(item => [item.location_id, {
+        id: item.location_id, name: siteName(item), tone: venueFor(item)?.tone || "neutral"
+      }])).values()] : venues;
+      if (!siteOptions.some(option => option.id === scheduleSite)) scheduleSite = "";
+      const byDate = new Map();
+      for (const event of events) {
+        if (!byDate.has(event.service_date)) byDate.set(event.service_date, []);
+        byDate.get(event.service_date).push(event);
       }
-      dateField.value = date;
+      const activeEvents = day => (byDate.get(day) || []).filter(event => !scheduleSite || event.location_id === scheduleSite);
+      view.querySelector("[data-month-title]").textContent = formatDay(first, { year: "numeric", month: "long" });
+      async function chooseDate(value, focus = ".month-day[aria-pressed=true]") {
+        scheduleDay = value;
+        if (value.slice(0, 7) !== month) await renderPage();
+        else paint();
+        content.querySelector(focus)?.focus({ preventScroll: true });
+      }
       dateField.onchange = () => {
         if (dateField.value && dateField.validity.valid) chooseDate(dateField.value, 'input[type="date"]');
       };
-      for (const button of view.querySelectorAll("[data-week]")) {
-        button.onclick = () => chooseDate(shiftDay(date, Number(button.dataset.week)), '[data-week="' + button.dataset.week + '"]');
+      for (const button of view.querySelectorAll("[data-month]")) {
+        button.onclick = () => chooseDate(shiftMonth(scheduleDay, Number(button.dataset.month)), '[data-month="' + button.dataset.month + '"]');
       }
-      const weekday = new Date(date + "T00:00:00Z").getUTCDay();
-      const monday = shiftDay(date, -((weekday + 6) % 7));
-      for (let offset = 0; offset < 7; offset++) {
-        const day = shiftDay(monday, offset);
-        const button = el("button");
-        button.setAttribute("aria-label", formatDay(day));
-        button.setAttribute("aria-pressed", String(day === date)); button.type = "button";
-        button.append(el("small", "", "一二三四五六日"[offset]), el("strong", "", Number(day.slice(-2))));
-        button.onclick = () => chooseDate(day, '.week [aria-pressed="true"]');
-        strip.append(button);
+      view.querySelector("[data-this-month]").onclick = () => chooseDate(today, "[data-this-month]");
+      grid.onclick = event => {
+        const button = event.target.closest("button[data-date]");
+        if (button) chooseDate(button.dataset.date);
+      };
+      const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      grid.onkeydown = event => {
+        if (Object.hasOwn(moves, event.key)) {
+          event.preventDefault();
+          chooseDate(shiftDay(scheduleDay, moves[event.key]));
+        }
+      };
+      for (const venue of siteOptions) {
+        const button = el("button", "venue-filter " + venue.tone);
+        button.type = "button"; button.dataset.site = venue.id;
+        button.append(el("strong", "", venue.name));
+        for (const slot of venue.slots || []) button.append(el("small", "", periodText(periods[slot])));
+        button.onclick = () => { scheduleSite = scheduleSite === venue.id ? "" : venue.id; paint(); };
+        legend.append(button);
       }
-      const sites = new Map(events.map(event => [event.location_id, siteName(event)]));
-      for (const [id, name] of sites) site.add(new Option(name, id));
-      view.querySelector("[data-day]").textContent = formatDay(date);
-      function showEvents() {
-        const filtered = events.filter(item => !site.value || item.location_id === site.value);
-        count.textContent = filtered.length + " 場";
-        schedule.replaceChildren(renderAgenda(filtered));
+      all.onclick = () => { scheduleSite = ""; paint(); };
+      const offset = (new Date(first + "T00:00:00Z").getUTCDay() + 6) % 7;
+      function paint() {
+        const cells = document.createDocumentFragment();
+        for (let index = 0; index < Math.ceil((offset + countDays) / 7) * 7; index++) {
+          const number = index - offset + 1;
+          if (number < 1 || number > countDays) { cells.append(el("span", "month-pad")); continue; }
+          const day = month + "-" + String(number).padStart(2, "0"), items = activeEvents(day);
+          const button = el("button", "month-day");
+          button.type = "button"; button.dataset.date = day; button.tabIndex = day === scheduleDay ? 0 : -1;
+          button.setAttribute("aria-pressed", String(day === scheduleDay));
+          if (day === today) button.setAttribute("aria-current", "date");
+          const summary = items.map(item => siteName(item) + " · " + vendorName(item)).join("、");
+          button.setAttribute("aria-label", formatDay(day) + "，" + items.length + " 場" + (summary ? "，" + summary : ""));
+          button.append(el("span", "day-num", number));
+          if (items.length) {
+            button.title = summary;
+            const marks = el("span", "day-marks"); marks.setAttribute("aria-hidden", "true");
+            for (const item of items) marks.append(el("i", venueFor(item)?.tone || "neutral"));
+            button.append(marks, el("small", "day-caption", items.length === 1 ? vendorName(items[0]) : items.length + " 場餐車"));
+          }
+          cells.append(button);
+        }
+        grid.replaceChildren(cells);
+        for (const button of legend.children) button.setAttribute("aria-pressed", String(button.dataset.site === scheduleSite));
+        all.setAttribute("aria-pressed", String(!scheduleSite));
+        dateField.value = scheduleDay; dayHeading.textContent = formatDay(scheduleDay);
+        const items = activeEvents(scheduleDay);
+        count.textContent = items.length + " 場"; schedule.replaceChildren(renderAgenda(items));
       }
-      site.onchange = showEvents;
-      showEvents(); return view;
+      paint(); return view;
     }
     async function wishesPage() {
       const ranked = [...await getWishes()].sort((a, b) => b.vote_count - a.vote_count || a.id.localeCompare(b.id));
@@ -706,12 +802,14 @@
       wishes: { title: "許願排行", draw: wishesPage }
     };
     const content = document.querySelector("#content");
-    let renderVersion = 0;
+    let renderVersion = 0, pageController;
     async function renderPage(focus = false) {
       const requested = location.hash.slice(1);
       const key = Object.hasOwn(pages, requested) ? requested : "overview";
       const page = pages[key];
       const version = ++renderVersion;
+      pageController?.abort();
+      pageController = new AbortController();
       document.title = page.title + "｜長庚校園餐車";
       document.querySelector("#crumb").textContent = page.title;
       for (const link of document.querySelectorAll(".menu a")) {
@@ -721,7 +819,7 @@
       content.setAttribute("aria-busy", "true");
       content.replaceChildren(el("p", "notice", "正在讀取資料…"));
       try {
-        const view = await page.draw();
+        const view = await page.draw(pageController.signal);
         if (version !== renderVersion) return;
         content.replaceChildren(view);
       } catch (error) {
