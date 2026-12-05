@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requirePageRole } from "../../../../backend/shared/page-auth";
 import { StudentShell } from "../../../../frontend/src/features/student/StudentShell";
 import { averageRating, trucks } from "../../../../frontend/src/features/student/truck-profiles";
 import { MenuOrder } from "../../../../frontend/src/features/student/MenuOrder";
@@ -9,6 +10,7 @@ import "./profile.css";
 
 export default async function TruckPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await requirePageRole("student", "/student/login");
   const truck = trucks.find(item => item.slug === slug);
   if (!truck) notFound();
   const signature = truck.menu.find(item => item.name === truck.signature);

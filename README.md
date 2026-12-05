@@ -77,7 +77,7 @@ docs/                              規格、分工、驗收與開發紀錄
 
 ## 校方帳號登入
 
-使用 Node.js 24 安裝依賴。在本機的 `.env` 將 `SEED_ACCOUNT_PASSWORD` 設為至少 12 字元的初始化密碼，再執行 `npm run dev`。啟動時，資料庫裡還沒有 `admin_001` 的密碼就會建立；既有密碼不會被蓋掉。登入資料與業務資料都存在同一個 PGlite（`DATABASE_URL` 指定資料夾），不需要另外安裝 PostgreSQL。
+使用 Node.js 24 安裝依賴。在本機的 `.env` 將 `SEED_ACCOUNT_PASSWORD` 設為至少 12 字元的初始化密碼，再執行 `npm run dev`。啟動時，範例帳號（`admin_001`、`vendor_user_001`、`vendor_user_002`、`student_001`、`student_002`）還沒有密碼的就會以這個密碼建立；既有密碼不會被蓋掉。三種角色都從 `/login` 以帳號識別碼登入。登入資料與業務資料都存在同一個 PGlite（`DATABASE_URL` 指定資料夾），不需要另外安裝 PostgreSQL。
 
 從 `/login` 選擇校方，使用預建帳號登入。伺服器會驗證校方身分並設定 HttpOnly session cookie。正式環境請使用 HTTPS。
 

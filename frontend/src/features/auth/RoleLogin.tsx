@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { useStudentDemo } from "../student/StudentDemo";
+import { loginWithPassword, roleHomes } from "../../services/session";
 import "./role-login.css";
 
 type Role = "student" | "vendor" | "admin";
@@ -18,13 +17,19 @@ const roles: Record<Role, RoleCopy> = {
 const locations = ["明德樓", "蘊德樓", "工院", "管院"];
 const roleOrder = Object.keys(roles) as Role[];
 
-export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEntryHref?: string }) {
-  const router = useRouter();
-  const { signIn: signInStudent, signOut: signOutStudent } = useStudentDemo();
+const demoAccounts: Record<Role, string[]> = {
+  student: ["student_001", "student_002"],
+  vendor: ["vendor_user_001", "vendor_user_002"],
+  admin: ["admin_001"],
+};
+
+export function RoleLogin() {
   const [role, setRole] = useState<Role>("vendor");
   const [register, setRegister] = useState(false);
-  const [email, setEmail] = useState("vendor@cgu.example");
-  const [password, setPassword] = useState("campus-demo");
+  const [account, setAccount] = useState(demoAccounts.vendor[0] ?? "");
+  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [truckName, setTruckName] = useState("");
   const [contactName, setContactName] = useState("");
@@ -38,8 +43,8 @@ export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEnt
     setRegister(false);
     setError("");
     setNotice("");
-    setEmail(nextRole === "vendor" ? "vendor@cgu.example" : nextRole === "admin" ? "" : "student@cgu.example");
-    setPassword(nextRole === "admin" ? "" : "campus-demo");
+    setAccount(demoAccounts[nextRole][0] ?? "");
+    setPassword("");
   }
 
   function navigateRoles(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -56,9 +61,9 @@ export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEnt
     document.getElementById("role-tab-" + next)?.focus();
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (role === "admin") return;
+    if (busy) return;
     setError("");
     setNotice("");
     const address = email.trim().toLowerCase();
@@ -72,26 +77,19 @@ export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEnt
         return;
       }
       setRegister(false);
-      setNotice("註冊資料已保存為展示草稿，請用帳號密碼登入。正式帳號建立待身分服務接通。");
-      setEmail(address);
+      setNotice("註冊流程僅供展示，不會建立帳號；請用範例餐車帳號登入。");
       setPassword("");
       setConfirmPassword("");
       return;
     }
-    if (password !== "campus-demo") {
-      setError("展示環境請使用密碼 campus-demo。");
-      return;
-    }
-    if (role === "vendor") {
-      signOutStudent();
-      document.cookie = `vendor_session=${address.includes("002") ? "vendor_session_002" : "vendor_session_001"}; Path=/; SameSite=Lax`;
-      router.replace("/vendor/dashboard");
-      return;
-    }
-    if (role === "student") {
-      signInStudent(address);
-      router.replace("/student/calendar");
-      return;
+    setBusy(true);
+    try {
+      const user = await loginWithPassword(account.trim(), password);
+      // 以後端回傳的角色決定首頁；整頁重新載入，讓各區塊以新的登入身分重新取資料。
+      window.location.replace(roleHomes[user.role]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "登入失敗，請再試一次。");
+      setBusy(false);
     }
   }
 
@@ -114,17 +112,12 @@ export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEnt
         </div>
         <div id="role-login-content" role="tabpanel" aria-labelledby={"role-tab-" + role}>
           <div className="role-login-context"><span className="role-context-icon">{copy.icon}</span><div><strong>{copy.title}</strong><p>{copy.description}</p></div></div>
-          {role === "admin" ? (
-            <div className="role-login-form">
-              <Link className="btn role-primary-button" href={adminEntryHref}>{adminEntryHref === "/admin/login" ? "前往校方登入" : "前往校方審核"}</Link>
-              {adminEntryHref === "/admin/applications" && <Link className="role-text-button" href="/admin/applications?demo=1">查看校方展示</Link>}
-            </div>
-          ) : register && role === "vendor" ? (
+          {register && role === "vendor" ? (
             <form className="role-login-form" onSubmit={submit}><div className="role-form-grid"><label>餐車名稱<input value={truckName} onChange={(event) => setTruckName(event.target.value)} placeholder="例如：長庚好食餐車" required /></label><label>聯絡人<input value={contactName} onChange={(event) => setContactName(event.target.value)} placeholder="姓名" required /></label></div><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>密碼<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label><label>確認密碼<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required /></label><p className="role-form-hint">註冊後可再補充營業資訊與菜單。正式資格審核會由校方處理。</p>{error && <p className="role-login-error" role="alert">{error}</p>}<button className="role-primary-button" type="submit">建立餐車帳號</button><button className="role-text-button" type="button" onClick={() => { setRegister(false); setError(""); }}>已有帳號，回到登入</button></form>
           ) : (
-            <form className="role-login-form" onSubmit={submit}><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>密碼<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{error && <p className="role-login-error" role="alert">{error}</p>}{notice && <p className="role-login-notice" role="status">{notice}</p>}<button className="role-primary-button" type="submit">登入</button>{role === "vendor" && <button className="role-text-button" type="button" onClick={() => { setRegister(true); setError(""); setNotice(""); }}>第一次使用？註冊餐車帳號</button>}{role === "student" && <Link className="role-text-button" href="/student/intro">使用學生展示登入頁</Link>}</form>
+            <form className="role-login-form" onSubmit={submit}><label>帳號<input autoComplete="username" value={account} onChange={(event) => setAccount(event.target.value)} required /></label><label>密碼<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{error && <p className="role-login-error" role="alert">{error}</p>}{notice && <p className="role-login-notice" role="status">{notice}</p>}<button className="role-primary-button" type="submit" disabled={busy}>{busy ? "登入中…" : "登入"}</button>{role === "vendor" && <button className="role-text-button" type="button" onClick={() => { setRegister(true); setError(""); setNotice(""); }}>第一次使用？註冊餐車帳號</button>}{role === "student" && <Link className="role-text-button" href="/student/intro">使用學生展示登入頁</Link>}</form>
           )}
-          {role !== "admin" && <div className="role-login-demo"><strong>展示帳號</strong><span>{role === "vendor" ? "vendor@cgu.example" : "student@cgu.example"}</span><small>密碼：campus-demo</small></div>}
+          <div className="role-login-demo"><strong>範例帳號</strong><span>{demoAccounts[role].join("、")}</span><small>密碼為環境設定的範例帳號密碼</small></div>
         </div>
         <div className="role-login-locations"><span>可申請進駐場地</span><div>{locations.map((location) => <b key={location}>{location}</b>)}</div></div>
       </section>

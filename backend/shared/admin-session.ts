@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import type { NextRequest } from "next/server";
 import { getDb } from "./db/client";
 import { HttpError } from "./http";
 import type { User } from "../../contract/entities";
@@ -15,7 +16,14 @@ function tokenHash(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function createSession(userId: string): Promise<void> {
+// secure 依請求實際是否走 HTTPS 決定：區網 IP 走 HTTP 展示時，帶 Secure 的 cookie 瀏覽器不會存。
+export function isSecureRequest(request: Pick<NextRequest, "headers" | "url">): boolean {
+  const forwarded = request.headers.get("x-forwarded-proto")?.split(",", 1)[0]?.trim().toLowerCase();
+  if (forwarded) return forwarded === "https";
+  return new URL(request.url).protocol === "https:";
+}
+
+export async function createSession(userId: string, secure: boolean): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   await (await getDb()).query(
     "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '7 days')",
@@ -24,7 +32,7 @@ export async function createSession(userId: string): Promise<void> {
   (await cookies()).set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: SESSION_SECONDS,
   });
@@ -39,7 +47,10 @@ export async function clearSession(): Promise<void> {
 
 export async function currentUser(): Promise<AuthUser | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
-  if (!token) return null;
+  return token ? userForToken(token) : null;
+}
+
+export async function userForToken(token: string): Promise<AuthUser | null> {
   const result = await (await getDb()).query<AuthUser>(
     `SELECT u.id, u.role, u.name, v.id AS vendor_id
        FROM sessions s JOIN users u ON u.id = s.user_id

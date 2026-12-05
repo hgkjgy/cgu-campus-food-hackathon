@@ -1,8 +1,8 @@
 ﻿"use client";
 
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { AppSidebar, UserAvatar, type SidebarNavGroup } from "../../shared/AppSidebar";
+import { logoutSession } from "../../services/session";
 import { getVendorProfile, updateVendorProfile, type VendorProfile } from "../../services/vendor-profile";
 import "./vendor.css";
 
@@ -21,7 +21,6 @@ const navGroups: SidebarNavGroup[] = [
 
 type VendorShellProps = { children: ReactNode; activePage?: VendorPage };
 export function VendorShell({ children, activePage = "applications" }: VendorShellProps) {
-  const router = useRouter();
   const [profile, setProfile] = useState<VendorProfile | null>(null);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(true);
@@ -49,12 +48,12 @@ export function VendorShell({ children, activePage = "applications" }: VendorShe
   const account = <div className="vendor-account-wrap">
     <button className="vendor-account-button" type="button" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen(open => !open)}>
       <UserAvatar />
-      <span className="vendor-account-copy"><strong>{loading ? "讀取中…" : profile?.name ?? "尚未登入"}</strong><small>{profile ? "vendor@cgu.example" : "請先登入"}</small></span>
+      <span className="vendor-account-copy"><strong>{loading ? "讀取中…" : profile?.name ?? "尚未登入"}</strong><small>{profile ? "餐車帳號" : "請先登入"}</small></span>
       <span className="vendor-account-chevron" aria-hidden="true">⌄</span>
     </button>
     {accountMenuOpen && <div className="vendor-account-menu" role="menu">
       <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); setNotice(""); setEditing(true); }} disabled={!profile}><span aria-hidden="true">設</span>設定</button>
-      <button type="button" role="menuitem" onClick={() => { document.cookie = "vendor_session=; Max-Age=0; Path=/"; router.replace("/login"); }}><span aria-hidden="true">出</span>登出</button>
+      <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); void logoutSession().then(() => window.location.replace("/login"), () => setError("登出失敗，請再試一次。")); }}><span aria-hidden="true">出</span>登出</button>
     </div>}
   </div>;
 

@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { listMenuItems } from "../../../backend/features/menu/service";
-import { developmentAuthProvider } from "../../../backend/shared/auth";
 import { getDb } from "../../../backend/shared/db";
+import { getPageUser } from "../../../backend/shared/page-auth";
 import { VendorProducts } from "../../../frontend/src/features/vendor/VendorProducts";
 import { VendorShell } from "../../../frontend/src/features/vendor/VendorShell";
 
 export default async function VendorProductsPage() {
-  const user = await developmentAuthProvider.getCurrentUser({ cookies: await cookies() });
+  const user = await getPageUser();
   const isVendor = user?.role === "vendor";
   const items = isVendor ? await getDb().then(db => listMenuItems(db, user, null)).catch(() => null) : null;
 

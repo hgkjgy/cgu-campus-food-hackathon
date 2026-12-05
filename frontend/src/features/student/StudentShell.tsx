@@ -29,13 +29,13 @@ export function StudentShell({ activePage, children, campusPreview = false }: St
     <div className={campusPreview ? "app-shell campus-calendar" : "app-shell"}>
       <AppSidebar brandHref="/" brandSubtitle="學生端" navGroups={navGroups} activePage={activePage}
         notice={<div className="campus-note"><span className="note-icon" aria-hidden="true">✦</span><div><strong>長庚校園限定</strong><p>餐車資訊與預訂集中在這裡</p></div></div>}
-        account={<div className="student-profile"><UserAvatar /><span><strong>{student ? "展示學生" : "學生帳號"}</strong><small>{student ? "模擬已驗證" : "尚未登入"}</small></span></div>} />
+        account={<div className="student-profile"><UserAvatar /><span><strong>{student ? "學生帳號" : "尚未登入"}</strong><small>{student || "請先登入"}</small></span></div>} />
       <main className="main-content">
         <header className="topbar">
           <div className="breadcrumb"><span>長庚校園餐車</span><span aria-hidden="true">/</span><strong>學生端</strong></div>
           <div className="topbar-actions">
             <span className="demo-badge">C 部分 UI 展示稿</span>
-            {student ? <button className="student-account-link" type="button" onClick={() => { signOut(); router.replace("/student/calendar"); }}>登出</button>
+            {student ? <button className="student-account-link" type="button" onClick={() => { void signOut().then(() => router.replace("/student/login"), () => window.alert("登出失敗，請再試一次。")); }}>登出</button>
               : <Link className="student-account-link" href={activePage === "account" ? "/student/login" : "/student/intro"}>學生登入</Link>}
           </div>
         </header>
