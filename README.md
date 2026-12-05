@@ -65,11 +65,11 @@ docs/                              規格、分工、驗收與開發紀錄
 | --- | --- |
 | 前端框架與版本 | Next.js 16.4.6（App Router）、React 19.3.1、TypeScript 6.0.3 |
 | 後端框架與版本 | Next.js 16.4.6 的路由處理（`app/api`），邏輯放在 `backend/` |
-| 資料庫及版本 | PostgreSQL（待確認） |
+| 資料庫及版本 | PGlite（行程內的 PostgreSQL，隨 `npm ci` 安裝，不用另外安裝資料庫） |
 | 安裝依賴指令 | `npm ci`（需要 Node.js 24；版本不符時安裝會直接失敗；Windows 不需要 WSL） |
 | 啟動前端指令 | `npm run dev`（同一個 Next.js 服務，`http://localhost:3000`） |
 | 啟動後端指令 | `npm run dev`（同一個 Next.js 服務，`http://localhost:3000`） |
-| 匯入範例資料指令 | 待資料庫實作 |
+| 匯入範例資料指令 | 第一次啟動自動匯入；重置用 `npm run db:reset` |
 | 測試指令 | `npm run check`（ESLint、型別檢查、測試；CI 跑同一條） |
 | 驗證指令 | `npm run verify`（建置後啟動並抓首頁；CI 也會跑） |
 

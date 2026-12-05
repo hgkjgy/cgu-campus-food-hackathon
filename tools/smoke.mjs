@@ -1,12 +1,14 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, URL } from "node:url";
 
-// 啟動已建置的應用，抓首頁，確認回 200 且內容正確。不論成功失敗都會關掉子行程。
+// 啟動已建置的應用，抓首頁與 /api/health，確認都回 200 且內容正確。不論成功失敗都會關掉子行程。
 const root = fileURLToPath(new URL("..", import.meta.url));
 const nextBin = join(root, "node_modules", "next", "dist", "bin", "next");
 const expectedText = "校園餐車平台";
@@ -36,10 +38,10 @@ async function fetchHome(url) {
 }
 
 // 直接用 node 執行 next，不經過 shell 或 npx：Windows 上才關得掉子行程
-function startServer(port) {
+function startServer(port, databaseDir) {
   const child = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
     cwd: root,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", DATABASE_URL: databaseDir },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const server = { child, output: "", ended: false, endReason: "" };
@@ -103,25 +105,98 @@ async function waitForHome(server, url) {
   }
 }
 
+// 回傳 null 代表通過，否則回傳失敗原因
+async function checkHealth(url) {
+  try {
+    const response = await globalThis.fetch(url, { signal: globalThis.AbortSignal.timeout(30000) });
+    const text = await response.text();
+    if (response.status !== 200) return `/api/health 狀態碼是 ${response.status}，不是 200：${text}`;
+    const status = JSON.parse(text)?.data?.status;
+    if (status !== "ok") return `/api/health 的 data.status 是 ${JSON.stringify(status)}，不是 "ok"：${text}`;
+    return null;
+  } catch (error) {
+    return `/api/health 連線或解析失敗：${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+// 等到 /api/health 有回應（不論狀態碼）。回傳 { problem, status, text }，problem 為 null 代表拿到回應
+async function waitForHealthResponse(server, url) {
+  const deadline = Date.now() + timeoutMs;
+  let lastProblem;
+  while (true) {
+    if (server.ended) return { problem: `伺服器在回應 /api/health 前就結束了（${server.endReason}）` };
+    try {
+      const response = await globalThis.fetch(url, { signal: globalThis.AbortSignal.timeout(30000) });
+      const text = await response.text();
+      if (server.ended) return { problem: `回應來自別的服務：本次啟動的伺服器已經結束（${server.endReason}）` };
+      return { problem: null, status: response.status, text };
+    } catch (error) {
+      lastProblem = `連線失敗：${error instanceof Error ? error.message : String(error)}`;
+    }
+    if (Date.now() >= deadline) return { problem: `逾時：${timeoutMs / 1000} 秒內 /api/health 沒有回應。最後一次：${lastProblem}` };
+    await sleep(pollMs);
+  }
+}
+
+// 回傳 null 代表通過，否則回傳失敗原因
+function checkUnhealthy({ problem, status, text }) {
+  if (problem !== null) return problem;
+  if (status !== 500) return `資料庫開不起來時，/api/health 狀態碼是 ${status}，不是 500：${text}`;
+  let code;
+  try {
+    code = JSON.parse(text)?.error?.code;
+  } catch {
+    return `資料庫開不起來時，/api/health 回的不是 JSON：${text}`;
+  }
+  if (code !== "INTERNAL_ERROR") return `資料庫開不起來時，error.code 是 ${JSON.stringify(code)}，不是 "INTERNAL_ERROR"：${text}`;
+  return null;
+}
+
+// 啟動一次服務、執行檢查、關掉服務。回傳 null 代表通過，否則回傳失敗原因（附伺服器輸出）
+async function runServer(databaseDir, check) {
+  const port = await findFreePort();
+  const server = startServer(port, databaseDir);
+  try {
+    const problem = await check(server, `http://127.0.0.1:${port}/`);
+    return problem === null ? null : `${problem}\n伺服器輸出：\n${server.output}`;
+  } finally {
+    await stopServer(server);
+  }
+}
+
 async function main() {
   if (!existsSync(join(root, ".next"))) {
     write("找不到 .next：請先執行 npm run build，再執行這個驗證。");
     return 1;
   }
-  const port = await findFreePort();
-  const url = `http://127.0.0.1:${port}/`;
-  const server = startServer(port);
+  // 用暫存資料夾當資料庫，不和正在跑 npm run dev 的開發者搶 work/pglite
+  const workDir = await mkdtemp(join(tmpdir(), "campusbus-smoke-"));
   try {
-    const problem = await waitForHome(server, url);
-    if (problem === null) {
-      write(`啟動驗證通過：${url} 回 200，內容含「${expectedText}」。`);
-      return 0;
+    const databaseDir = join(workDir, "pglite");
+    // 第一次啟動：正常的資料庫，首頁與 /api/health 都要通過
+    const problem = await runServer(databaseDir, async (server, url) => {
+      return (await waitForHome(server, url)) ?? (await checkHealth(`${url}api/health`));
+    });
+    if (problem !== null) {
+      write(`啟動驗證失敗：${problem}`);
+      return 1;
     }
-    write(`啟動驗證失敗：${problem}`);
-    write(`伺服器輸出：\n${server.output}`);
-    return 1;
+    // 第二次啟動：DATABASE_URL 指到一般檔案底下的子資料夾，建立資料夾必定失敗，/api/health 要回 500
+    const blockerFile = join(workDir, "一般檔案");
+    await writeFile(blockerFile, "不是資料夾");
+    const brokenProblem = await runServer(join(blockerFile, "pglite"), async (server, url) => {
+      return checkUnhealthy(await waitForHealthResponse(server, `${url}api/health`));
+    });
+    if (brokenProblem !== null) {
+      write(`啟動驗證失敗：${brokenProblem}`);
+      return 1;
+    }
+    write(
+      `啟動驗證通過：首頁回 200，內容含「${expectedText}」；/api/health 回 200，狀態為 ok；資料庫開不起來時 /api/health 回 500，error.code 為 INTERNAL_ERROR。`,
+    );
+    return 0;
   } finally {
-    await stopServer(server);
+    await rm(workDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }
 
