@@ -171,11 +171,27 @@
     .schedule { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .schedule .venue-event { flex-direction: row-reverse; justify-content: space-between; border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 10px 13px; }
     .schedule .empty { grid-column: 1 / -1; }
-    .wish-layout { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.2fr); align-items: start; gap: 18px; }
-    .wish-feature { overflow: hidden; padding: 0; background: #fff4d6; border-color: #dac99e; }
-    .wish-feature .truck-mark { width: 100%; height: auto; aspect-ratio: 1.65; border-radius: 0; background-color: #f7eac6; }
-    .wish-feature-copy { padding: 16px 20px; border-top: 1px dashed #b9a570; }
-    .wish-feature-copy strong { display: block; margin: 3px 0; color: var(--navy); font: 850 1.85rem/1.35 var(--serif); }
+    .wish-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .5rem;
+    }
+    .wish-feature:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      background: #e3f7ee;
+      padding: .65rem .8rem;
+      gap: .4rem .7rem;
+      border-radius: .5rem;
+    }
+    .wish-feature:not([hidden]) .truck-mark { width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; }
+    [data-leader] { font-weight: 700; }
+    [data-truck-body] [data-round-nav] { margin-block-end: .65rem; }
+    [data-round-title] { font-weight: 700; }
+    [data-deadline] { color: #526b62; margin-block-end: .65rem; }
     .ranks { list-style: none; padding: 0; counter-reset: place; }
     .rank-row { counter-increment: place; display: grid; grid-template-columns: 25px 50px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #e2e9e5; }
     .rank-row::before { content: counter(place); color: #5d6a70; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -185,11 +201,6 @@
     .bar { display: block; height: 7px; margin-top: 5px; border-radius: 7px; background: #edf2ed; overflow: hidden; }
     .bar i { display: block; height: 100%; background: #388471; border-radius: inherit; }
     .rank-row:first-child .bar i { background: #d7942c; }
-    @media (max-width: 820px) {
-      .wish-layout { grid-template-columns: minmax(0, 1fr); }
-      .wish-feature { display: flex; align-items: center; } .wish-feature .truck-mark { width: min(32%, 160px); }
-      .wish-feature-copy { padding: 10px 15px; border: 0; } .wish-feature-copy strong { font-size: 1.4rem; }
-    }
     @media (max-width: 650px) {
       .venue-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .month-day { min-height: 46px; padding: 5px 4px; gap: 5px; }
@@ -241,21 +252,12 @@
       .hero-art { position: static; order: 2; width: 100%; height: 106px; object-position: 65% 53%; clip-path: none; }
       .hero h1 { margin: 8px 0 5px; }
     }
-    .page-head:has([data-ballot-nav]) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: end;
-      justify-content: space-between;
-      gap: 0.75rem 1rem;
-    }
-    .ballot-tabs,
     [data-round-nav] {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.4rem;
     }
-    .ballot-tabs a,
     [data-round-nav] a {
       border-radius: 999px;
       padding: 0.4rem 0.75rem;
@@ -263,23 +265,9 @@
       text-decoration: none;
       line-height: 1.2;
     }
-    .ballot-tabs a[aria-current="page"],
     [data-round-nav] a[aria-current="page"] {
       background: #173b66;
       color: #fff;
-    }
-    [data-round] > header,
-    [data-round] > footer {
-      display: flex;
-      align-items: center;
-      gap: .75rem;
-      flex-wrap: wrap;
-    }
-    [data-round] > header h2 {
-      margin-inline-end: auto;
-    }
-    [data-round] > footer {
-      justify-content: space-between;
     }
     .ballot-list .rank-row::before {
       content: attr(data-rank);
@@ -361,12 +349,15 @@
     </div>
   </template>
   <template id="wishes-template">
-    <header class="page-head"><h1>餐點種類排行</h1><p class="muted">全校學生累計票選的餐車種類，供規劃進駐參考。</p></header>
     <div class="wish-layout">
-      <aside class="panel wish-feature" aria-label="最多人許願的餐車種類" hidden><div class="wish-feature-copy"><p class="meta" data-lead-label></p><strong data-leader></strong><span data-lead-votes></span></div></aside>
-      <section class="panel"><div class="panel-head"><h2><span class="marked">餐車種類排行</span></h2><span class="meta" data-ballots></span></div>
-        <p class="empty" data-wish-empty hidden></p><ol class="ranks" aria-label="種類票數，依票數由高至低"></ol>
-      </section>
+      <p class="meta" data-ballots>累計票數</p>
+      <div class="wish-feature" hidden>
+        <span data-lead-label></span>
+        <span data-leader></span>
+        <span data-lead-votes></span>
+      </div>
+      <p class="empty" data-wish-empty hidden></p>
+      <ol class="ranks" aria-label="食物種類提名排行"></ol>
     </div>
   </template>
   <template id="events-template">
@@ -418,28 +409,26 @@
     </div>
   </dialog>
   <template id="named-ballot-page">
-    <header class="page-head">
-      <h1>餐車提名排行</h1>
-      <nav class="ballot-tabs" data-ballot-nav aria-label="票選排行">
-        <a href="#wishes/trucks">餐車提名排行</a>
-        <a href="#wishes/categories">餐點種類排行</a>
-      </nav>
-    </header>
-    <section class="panel" data-round hidden>
-      <header>
-        <h2 data-round-title></h2>
-        <nav data-round-nav aria-label="提名期別">
-          <a href="#wishes/trucks">本期提名</a>
-          <a href="#wishes/trucks/previous">上期結果</a>
-        </nav>
-      </header>
-      <p class="meta" data-deadline></p>
-      <ol class="ranks ballot-list" data-list></ol>
-      <p class="muted" data-empty hidden></p>
-      <footer>
-        <span class="meta">展示票數</span>
-      </footer>
-    </section>
+    <header class="page-head"><h1>許願排行</h1></header>
+    <div class="columns" data-wish-boards>
+      <section class="panel" data-round data-period="current" aria-labelledby="truck-rank-heading">
+        <div class="panel-head"><h2 id="truck-rank-heading" class="marked">餐車提名排行</h2></div>
+        <div data-truck-body>
+          <nav data-round-nav aria-label="餐車提名期別">
+            <a href="#wishes/trucks">本期提名</a>
+            <a href="#wishes/trucks/previous">上期結果</a>
+          </nav>
+          <p class="meta" data-round-title></p>
+          <p class="meta" data-deadline></p>
+          <ol class="ranks ballot-list" data-list></ol>
+          <p class="empty" data-empty hidden></p>
+        </div>
+      </section>
+      <section class="panel" data-food-board aria-labelledby="food-rank-heading">
+        <div class="panel-head"><h2 id="food-rank-heading" class="marked">食物種類提名排行</h2></div>
+        <div data-food-body></div>
+      </section>
+    </div>
   </template>
 
   <template id="named-ballot-row">
@@ -478,12 +467,6 @@
       });
     }
 
-    function setBallotNavigation(page, hash) {
-      page.querySelectorAll("[data-ballot-nav] a").forEach(link => {
-        if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
-      });
-    }
-
     function setRoundNavigation(section, hash) {
       section.querySelectorAll("[data-round-nav] a").forEach(link => {
         if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
@@ -519,68 +502,60 @@
       empty.textContent = highest > 0 ? "" : rows.length ? "尚無得票" : "目前沒有提名資料。";
     }
 
-    function renderNamedPage(hash) {
-      const page = ballotPageTemplate.content.cloneNode(true);
-      setBallotNavigation(page, "#wishes/trucks");
-      const section = page.querySelector("[data-round]");
+    function renderBallotPage(signal) {
+      const page = document.importNode(ballotPageTemplate.content, true);
+      const truck = page.querySelector('[data-round]');
+      const truckBody = page.querySelector('[data-truck-body]');
+      const foodBody = page.querySelector('[data-food-body]');
+      if (location.hash === '#wishes/categories') {
+        const wishBoards = page.querySelector('[data-wish-boards]');
+        const foodBoard = wishBoards?.querySelector('[data-food-board]');
+        if (wishBoards && foodBoard) wishBoards.prepend(foodBoard);
+      }
+      const previous = location.hash === '#wishes/trucks/previous';
+      const round = previous ? ballotSnapshot.previous : ballotSnapshot.current;
+      const roundHash = previous ? '#wishes/trucks/previous' : '#wishes/trucks';
 
+      truck.dataset.period = previous ? 'previous' : 'current';
+      setRoundNavigation(truck, roundHash);
       if (live) {
-        const notice = document.createElement("p");
-        notice.className = "notice";
-        notice.textContent = "校方尚未接通餐車提名票數。";
-        section.replaceWith(notice);
-        return page;
+        truckBody.replaceChildren(el('p', 'notice', '校方尚未接通餐車提名票數。'));
+      } else {
+        truck.querySelector('[data-round-title]').textContent = round.label;
+        const deadline = truck.querySelector('[data-deadline]');
+        if (previous || !round.deadline) {
+          deadline.hidden = true;
+        } else {
+          deadline.hidden = false;
+          deadline.textContent = `截止：${round.deadline}（臺北時間）`;
+        }
+        drawBallotRows(truck, round.candidates, previous);
       }
 
-      const previous = hash === "#wishes/trucks/previous";
-      const candidates = previous ? ballotSnapshot.previous.candidates : ballotSnapshot.current.candidates;
-      section.dataset.period = previous ? "previous" : "current";
-      section.hidden = false;
-      section.querySelector("[data-round-title]").textContent = previous
-        ? ballotSnapshot.previous.label
-        : ballotSnapshot.current.label;
-      section.querySelector("[data-deadline]").textContent = previous
-        ? ""
-        : `截止：${ballotSnapshot.current.deadline}（臺北時間）`;
-      setRoundNavigation(section, previous ? "#wishes/trucks/previous" : "#wishes/trucks");
-      drawBallotRows(section, candidates, previous);
+      async function loadFood() {
+        if (signal?.aborted) return;
+        const loading = el('p', 'meta', '正在讀取種類票數…');
+        loading.setAttribute('role', 'status');
+        foodBody.replaceChildren(loading);
+        try {
+          const rendered = await wishesPage(signal);
+          if (signal?.aborted) return;
+          foodBody.replaceChildren(rendered);
+        } catch (error) {
+          if (signal?.aborted) return;
+          const message = error instanceof Error ? error.message : String(error);
+          const failure = el('p', 'empty', message);
+          failure.setAttribute('role', 'alert');
+          const retry = el('button', 'button', '重新讀取');
+          retry.type = 'button';
+          retry.addEventListener('click', () => { void loadFood(); });
+          foodBody.replaceChildren(failure, retry);
+        }
+      }
+
+      void loadFood();
       return page;
     }
-
-    function renderCategoryPage() {
-      const navigation = ballotPageTemplate.content.querySelector("[data-ballot-nav]").cloneNode(true);
-      navigation.querySelector('a[href="#wishes/categories"]')?.setAttribute("aria-current", "page");
-      return wishesPage().then(fragment => {
-        const header = fragment.querySelector("header.page-head");
-        if (!header) throw new Error("找不到餐點種類頁標題。");
-        header.querySelector("[data-ballot-nav]")?.remove();
-        header.append(navigation);
-        const title = header.querySelector("h1");
-        if (title) title.textContent = "餐點種類排行";
-        return fragment;
-      }).catch(error => {
-        const page = ballotPageTemplate.content.cloneNode(true);
-        setBallotNavigation(page, "#wishes/categories");
-        const header = page.querySelector("header.page-head");
-        header.querySelector("h1").textContent = "餐點種類排行";
-        const section = page.querySelector("[data-round]");
-        const message = document.createElement("p");
-        message.className = "notice";
-        message.textContent = error instanceof Error ? error.message : String(error);
-        const retry = el("button", "button", "再試一次");
-        retry.type = "button";
-        retry.addEventListener("click", () => renderPage(true));
-        section.replaceWith(message, retry);
-        return page;
-      });
-    }
-
-    function renderBallotPage() {
-      const hash = location.hash;
-      if (hash === "#wishes/categories") return renderCategoryPage();
-      return Promise.resolve(renderNamedPage(hash));
-    }
-
 
     window.schoolBallots = {
       categories: ballotSnapshot.categories,
@@ -670,7 +645,7 @@
     }
     const getApplications = () => live ? readList("applications") : sampleApplications;
     const getEvents = (date, signal) => live ? readList("events?" + new URLSearchParams({ service_date: date }), signal) : sampleEvents.filter(item => item.service_date === date);
-    const getWishes = () => live ? readList("wish-categories") : window.schoolBallots.categories;
+    const getWishes = (signal) => live ? readList("wish-categories", signal) : window.schoolBallots.categories;
     function overlaps(a, b) {
       if (a.service_date !== b.service_date || a.location_id !== b.location_id) return false;
       const first = periodFor(a), second = periodFor(b);
@@ -994,8 +969,8 @@
       }
       paint(); return view;
     }
-    async function wishesPage() {
-      const ranked = [...await getWishes()].sort((a, b) => b.vote_count - a.vote_count || a.id.localeCompare(b.id));
+    async function wishesPage(signal) {
+      const ranked = [...await getWishes(signal)].sort((a, b) => b.vote_count - a.vote_count || a.id.localeCompare(b.id));
       const view = document.querySelector("#wishes-template").content.cloneNode(true);
       const max = ranked[0]?.vote_count || 0;
       const total = ranked.reduce((sum, item) => sum + item.vote_count, 0);
@@ -1009,10 +984,9 @@
         view.querySelector("[data-leader]").textContent = leaders.map(item => item.name).join("、");
         view.querySelector("[data-lead-votes]").textContent = (leaders.length === 1 ? "" : "各 ") + formatNumber(max) + " 票";
       } else {
-        view.querySelector(".wish-layout").style.display = "block";
         const empty = view.querySelector("[data-wish-empty]");
         empty.hidden = false;
-        empty.textContent = ranked.length ? "尚未收到學生許願，各種類目前均為 0 票。" : "目前沒有可顯示的餐車種類。";
+        empty.textContent = ranked.length ? "尚未收到學生許願，各種類目前均為 0 票。" : "目前沒有食物種類提名。";
       }
       const list = view.querySelector(".ranks");
       for (const item of ranked) {
