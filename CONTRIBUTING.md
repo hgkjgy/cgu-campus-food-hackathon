@@ -9,6 +9,22 @@
 3. 進入專案，閱讀 README、開發規則、API 約定及團隊分工。
 4. 依 README 環境表安裝 Node.js 24 並執行 `npm ci`。
 
+## 用比賽的 AIR 金鑰執行 Codex 任務
+
+先在 Astra 對話討論需求與計畫。確認要實作的工作後，用專案的啟動器把任務交給 AIR 的 `gpt-6.2-sol`。每次啟動都有獨立的 Codex 設定目錄，只有這個程序使用比賽金鑰與 `https://air.cgu.edu.tw/mercuryapi/v1`。
+
+在 macOS 或 Linux 安裝 Python 3 與 Codex CLI，然後從專案根目錄操作。
+
+1. 在長庚 AIR 領取個人金鑰，執行 `tools/air-codex/air-codex --setup`，看到終端提示再貼上。輸入時畫面不顯示金鑰。啟動器會建立權限為 `600`、已由 Git 忽略的 `.env.air.local`。已有這個檔案就從下一步開始。[長庚 AIR 金鑰與連線說明](https://air.cgu.edu.tw/mercuryapi/)
+2. 執行 `tools/air-codex/air-codex --check`。啟動器會在空目錄請模型算一道加法。看到「Codex CLI 回答正確」就代表模型可用。
+3. 把已確認的任務寫在引號中。
+
+```sh
+tools/air-codex/air-codex "閱讀 docs/api-contract.md 和 docs/team-tasks.md，列出廠商從菜單辨識到確認上架會呼叫的 API，以及各自的負責人。"
+```
+
+[專案的 Codex 設定](tools/air-codex/air-codex.toml) 預設要求 Fast。比賽時的實測送出 `service_tier: "priority"`，AIR 回報 `"default"`，該次使用標準速度。`--check` 只驗證模型能回答。比賽結束後，刪除 `.env.air.local` 即可移除專案內的金鑰副本。
+
 ## 開始工作
 
 確認目前沒有未處理的修改後，更新主分支：
