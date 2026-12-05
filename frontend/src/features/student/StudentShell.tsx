@@ -12,6 +12,7 @@ type StudentPage = "calendar" | "wishes" | "orders" | "account";
 type StudentShellProps = {
   activePage: StudentPage;
   campusPreview?: boolean;
+  usesSharedSession?: boolean;
   children: ReactNode;
 };
 
@@ -22,21 +23,21 @@ const navItems = [
 ] as const;
 const navGroups: SidebarNavGroup[] = [{ label: "學生功能", items: navItems }];
 
-export function StudentShell({ activePage, children, campusPreview = false }: StudentShellProps) {
+export function StudentShell({ activePage, children, campusPreview = false, usesSharedSession = false }: StudentShellProps) {
   const { student, signOut } = useStudentDemo();
   const router = useRouter();
   return (
     <div className={campusPreview ? "app-shell campus-calendar" : "app-shell"}>
       <AppSidebar brandHref="/" brandSubtitle="學生端" navGroups={navGroups} activePage={activePage}
         notice={<div className="campus-note"><span className="note-icon" aria-hidden="true">✦</span><div><strong>長庚校園限定</strong><p>餐車資訊與預訂集中在這裡</p></div></div>}
-        account={<div className="student-profile"><UserAvatar /><span><strong>{student ? "展示學生" : "學生帳號"}</strong><small>{student ? "模擬已驗證" : "尚未登入"}</small></span></div>} />
+        account={!usesSharedSession && <div className="student-profile"><UserAvatar /><span><strong>{student ? "展示學生" : "學生帳號"}</strong><small>{student ? "模擬已驗證" : "尚未登入"}</small></span></div>} />
       <main className="main-content">
         <header className="topbar">
           <div className="breadcrumb"><span>長庚校園餐車</span><span aria-hidden="true">/</span><strong>學生端</strong></div>
           <div className="topbar-actions">
-            <span className="demo-badge">C 部分 UI 展示稿</span>
-            {student ? <button className="student-account-link" type="button" onClick={() => { signOut(); router.replace("/student/calendar"); }}>登出</button>
-              : <Link className="student-account-link" href={activePage === "account" ? "/student/login" : "/student/intro"}>學生登入</Link>}
+            <span className="demo-badge">{usesSharedSession ? "API 共測模式" : "C 部分 UI 展示稿"}</span>
+            {!usesSharedSession && (student ? <button className="student-account-link" type="button" onClick={() => { signOut(); router.replace("/student/calendar"); }}>登出</button>
+              : <Link className="student-account-link" href={activePage === "account" ? "/student/login" : "/student/intro"}>學生登入</Link>)}
           </div>
         </header>
         {children}

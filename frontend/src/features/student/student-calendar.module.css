@@ -1,0 +1,35 @@
+.weekGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 1rem;
+}
+.weekGrid button {
+  min-height: 64px;
+  min-width: 0;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.weekGrid button small {
+  margin-bottom: 2px;
+}
+.weekGrid button[aria-current="date"] {
+  border: 2px solid var(--navy);
+}
+.weekArrows button {
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .weekGrid button {
+    border-radius: 10px;
+  }
+  .weekGrid button strong {
+    font-size: 18px;
+  }
+}
+.results {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}

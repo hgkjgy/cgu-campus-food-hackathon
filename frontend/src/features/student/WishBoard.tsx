@@ -5,13 +5,15 @@ import { useState, useRef, type FormEvent } from "react";
 import { wishCategories } from "./student-demo";
 import { useStudentAction, useStudentDemo } from "./StudentDemo";
 
-export function WishRanking({ choices }: { choices: typeof wishCategories }) {
+type WishRankChoice = { id: string; name: string; count: number; illustration?: string };
+
+export function WishRanking({ choices }: { choices: readonly WishRankChoice[] }) {
   const ranked = [...choices].sort((a,b) => b.count - a.count || a.id.localeCompare(b.id));
   const total = choices.reduce((sum, item) => sum + item.count, 0);
   return <section className="wish-notices" id="wish-ranking">
     <header className="wish-panel-header"><h2>校園人氣佈告欄</h2><p>餐點類別排行 · 累計 {total} 票</p></header>
     <ol aria-label="餐點類別依票數排名">{ranked.map((item,i) =>
-      <li key={item.id}><small>第 {i+1} 名</small><span aria-hidden="true" className={"food-choice-icon food-icon-"+item.illustration}/>
+      <li key={item.id}><small>第 {i+1} 名</small><span aria-hidden="true" className={item.illustration ? `food-choice-icon food-icon-${item.illustration}` : undefined} />
         <strong>{item.name}</strong><b>{item.count} 票</b></li>)}</ol>
   </section>;
 }

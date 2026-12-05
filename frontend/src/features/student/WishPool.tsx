@@ -4,14 +4,15 @@ import { DishWall, WishRanking } from "./WishBoard";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useEffect, useState, type FormEvent } from "react";
+import { StudentCategoryWishes } from "./StudentCategoryWishes";
 import { StudentShell } from "./StudentShell";
 import { useStudentAction, useStudentDemo } from "./StudentDemo";
 import { currentRound, findDuplicate, findWinners, previousRound, rankCandidates, validateNomination, wishCategories } from "./student-demo";
 
-export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
+export function WishPool({ mode, useWishesApi = false }: { mode: "categories" | "trucks"; useWishesApi?: boolean }) {
   const [past, setPast] = useState(false);
   return (
-    <StudentShell activePage="wishes" campusPreview>
+    <StudentShell activePage="wishes" campusPreview usesSharedSession={useWishesApi}>
       <div className="wish-pool" data-mode={mode}>
         <header className={mode === "categories" ? "wish-poster wish-poster-compact" : "wish-poster truck-poster"}>
           <div className="wish-poster-copy">
@@ -28,7 +29,9 @@ export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
           <Link aria-current={mode === "categories" ? "page" : undefined} href="/student/wishes">餐點種類許願</Link>
           <Link aria-current={mode === "trucks" ? "page" : undefined} href="/student/wishes/trucks">餐車提名與投票</Link>
         </nav>
-        {mode === "categories" ? <CategoryWishes /> : <TruckWishes past={past} onSwitch={() => setPast(!past)} />}
+        {mode === "categories"
+          ? useWishesApi ? <StudentCategoryWishes /> : <CategoryWishes />
+          : <TruckWishes past={past} onSwitch={() => setPast(!past)} />}
       </div>
     </StudentShell>
   );
