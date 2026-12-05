@@ -1,9 +1,9 @@
 # 專案開發指引
 
 - 一律以繁體中文向使用者回覆。
-- 修改前先閱讀 `docs/development-rules.md`、`docs/api-contract.md` 與 `docs/team-tasks.md`。
+- 修改前先閱讀 `docs/development-rules.md`、`docs/api-contract.md`、`docs/team-tasks.md` 與 `docs/ui-style.md`。
 - 這是六小時黑客松專案；範圍包含申請、核准、場次、拍菜單確認上架、餐車種類許願、預訂取餐、評論及統計。
-- 畫面與互動以 `docs/ui-spec.md` 為準；不得遺漏商品上架、學生許願、校方許願排行與取餐後評論。
+- 畫面與互動以 `docs/ui-spec.md` 為準，色調與按鈕以 `docs/ui-style.md` 為準；不得遺漏商品上架、學生許願、校方許願排行與取餐後評論。
 - 目前只有協作骨架，框架尚未確認；不要假設已經有可執行服務，也不要自行加入整套技術框架。
 - 僅修改本次任務所需檔案，不整理無關程式。
 - 先列出非顯而易見的假設；只有無法由現有規格安全解決的歧義才需要詢問。

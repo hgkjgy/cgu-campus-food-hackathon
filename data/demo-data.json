@@ -13,7 +13,10 @@
     {"id": "student_002", "role": "student", "name": "測試學生乙"}
   ],
   "locations": [
-    {"id": "location_001", "name": "測試餐車場地"}
+    {"id": "location_001", "name": "明德樓"},
+    {"id": "location_002", "name": "蘊德樓"},
+    {"id": "location_003", "name": "工院"},
+    {"id": "location_004", "name": "管院"}
   ],
   "slots": [
     {"id": "lunch", "start_time": "11:00", "end_time": "14:00"},

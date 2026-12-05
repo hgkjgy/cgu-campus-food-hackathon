@@ -14,6 +14,8 @@ button { font: inherit; }
 .nav-label, .section-overline, .eyebrow { letter-spacing: .12em; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0; }
 .nav-label { color: #91adbf; padding: 0 12px 10px; }
 .side-nav { display: grid; gap: 6px; }
+.side-nav-group { display: grid; gap: 6px; }
+.side-nav-group + .side-nav-group { margin-top: 12px; }
 .side-link { color: #b1c5d2; padding: 13px 12px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; position: relative; transition: background .2s; }
 .side-link:hover, .side-link.is-active { color: var(--white); background: rgba(255,255,255,.1); }
 .side-link.is-active { box-shadow: inset 3px 0 var(--yellow); }
@@ -26,7 +28,8 @@ button { font: inherit; }
 .campus-note strong { font-size: 12px; }
 .campus-note p { color: #9db5c2; font-size: 11px; line-height: 1.5; margin: 4px 0 0; }
 .student-profile { border-top: 1px solid rgba(255,255,255,.12); padding: 18px 4px 0; display: flex; align-items: center; gap: 10px; }
-.avatar { width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center; background: #d9edf4; color: var(--navy); font-size: 13px; font-weight: 800; }
+.avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #e4e6eb; color: #65676b; }
+.avatar svg { width: 23px; height: 23px; fill: currentColor; }
 .student-profile strong, .student-profile small { display: block; }
 .student-profile strong { font-size: 12px; }
 .student-profile small { color: #9db5c2; margin-top: 3px; font-size: 11px; }
@@ -94,6 +97,14 @@ h3 { color: var(--navy-dark); font-size: 20px; letter-spacing: -.03em; margin-bo
 .sidebar .side-link.is-active { background: #203455; color: var(--white); box-shadow: none; }
 .sidebar .side-link-dot { background: #ffd77d; }
 .sidebar a:focus-visible { outline: 3px solid #203455; outline-offset: 3px; }
+.sidebar .side-link-disabled { opacity: .7; }
+.sidebar .side-link-disabled:hover { background: transparent; }
+.side-link-disabled small { margin-left: auto; font-size: 10px; }
+@media (max-width: 760px) {
+  .side-nav-group { display: contents; }
+  .side-nav .side-link { white-space: nowrap; }
+  .sidebar .student-profile { display: flex; margin-top: 12px; padding-top: 12px; }
+}
 .campus-calendar .btn-primary,
 .campus-calendar .date-option.is-selected {
   color: #382a19;
