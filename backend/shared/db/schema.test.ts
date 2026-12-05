@@ -139,6 +139,8 @@ describe("限制清單", () => {
         "orders:event_id->events",
         "orders:student_id->users",
         "reviews:order_id->orders",
+        "sessions:user_id->users",
+        "user_credentials:user_id->users",
         "vendors:user_id->users",
         "wishes:category_id->wish_categories",
         "wishes:student_id->users",
@@ -166,6 +168,7 @@ describe("限制清單", () => {
         "slots:end_time",
         "slots:id",
         "slots:start_time",
+        "user_credentials:password_hash",
         "users:name",
         "users:role",
         "vendors:name",
@@ -469,6 +472,11 @@ describe("CHECK 限制", () => {
       },
     },
     {
+      name: "密碼雜湊為空字串",
+      table: "user_credentials",
+      row: { user_id: "student_001", password_hash: "" },
+    },
+    {
       name: "不在契約內的時段代號",
       table: "slots",
       row: { id: "midnight", start_time: "23:00", end_time: "23:30" },
@@ -609,6 +617,16 @@ describe("外鍵", () => {
         vendor_id: "vendor_002",
         location_id: "location_missing",
       },
+    },
+    {
+      name: "不存在的 user_id（密碼）",
+      table: "user_credentials",
+      row: { user_id: "user_missing", password_hash: "hash" },
+    },
+    {
+      name: "不存在的 user_id（session）",
+      table: "sessions",
+      row: { token_hash: "token_new", user_id: "user_missing", expires_at: "2026-12-12T10:00:00+08:00" },
     },
   ];
 

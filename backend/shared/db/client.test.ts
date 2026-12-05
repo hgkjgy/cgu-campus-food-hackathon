@@ -4,9 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { reviewSchema } from "../../../contract";
+import { demoDataSchema, reviewSchema } from "../../../contract";
+import demoDataJson from "../../../data/demo-data.json";
 import { globalDbKey } from "./client";
-import { createDb, dbMarkerFile, getDb, isUniqueViolation, schemaSql, type Db } from "./index";
+import { createDb, dbMarkerFile, getDb, isUniqueViolation, schemaSql, seedDemoData, type Db } from "./index";
 
 // Windows 的 CI 上開存檔模式的 PGlite 要好幾秒，預設的 5 秒上限太緊。
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -257,6 +258,39 @@ describe("getDb", () => {
     await getDb();
 
     expect(existsSync(join(dataDir, dbMarkerFile))).toBe(false);
+  });
+
+  async function credentialUserIds(db: Db): Promise<string[]> {
+    const { rows } = await db.query<{ user_id: string }>("SELECT user_id FROM user_credentials");
+    return rows.map((row) => row.user_id);
+  }
+
+  it("新的資料夾：getDb 為 admin_001 建立密碼", async () => {
+    vi.stubEnv("SEED_ACCOUNT_PASSWORD", "seed-password-123");
+    try {
+      process.env.DATABASE_URL = join(tempRoot, "seed-new");
+
+      expect(await credentialUserIds(await getDb())).toEqual(["admin_001"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("既有資料庫升級：getDb 補上 admin_001 的密碼", async () => {
+    const dataDir = join(tempRoot, "seed-upgrade");
+    const prepared = await createDb(dataDir);
+    await seedDemoData(prepared, demoDataSchema.parse(demoDataJson));
+    expect(await credentialUserIds(prepared)).toEqual([]);
+    await prepared.close();
+
+    vi.stubEnv("SEED_ACCOUNT_PASSWORD", "seed-password-123");
+    try {
+      process.env.DATABASE_URL = dataDir;
+
+      expect(await credentialUserIds(await getDb())).toEqual(["admin_001"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("DATABASE_URL 的連線網址帶密碼時，錯誤訊息不含密碼", async () => {
