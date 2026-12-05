@@ -1,0 +1,90 @@
+.student-entry-intro {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  overflow: clip;
+  background: var(--intro-paper);
+}
+
+.student-pickup-scene {
+  position: relative;
+  width: min(91vw, 139dvh, 820px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  visibility: hidden;
+  border-radius: clamp(10px, 2vw, 20px);
+  background: var(--intro-scene);
+  box-shadow: 0 18px 50px var(--intro-shadow);
+}
+
+.student-pickup-art {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+
+.student-pickup-scene[data-shot] {
+  visibility: visible;
+  animation: pickup-reveal 180ms ease-out both;
+}
+
+.student-pickup-scene[data-shot] .student-pickup-art {
+  animation: pickup-camera 3s ease-out both;
+  background-image: url("/images/student/pickup-poses.webp");
+  background-size: 200% 200%;
+}
+
+.student-pickup-scene[data-shot="order"] .student-pickup-art {
+  background-image: url("/images/student/pickup-order-check.webp");
+  background-size: cover;
+  background-position: center;
+}
+
+[data-shot="ready"] .student-pickup-art { background-position: left top; }
+[data-shot="handoff"] .student-pickup-art { background-position: right top; }
+[data-shot="wave"] .student-pickup-art { background-position: left bottom; }
+[data-shot="farewell"] .student-pickup-art { background-position: right bottom; }
+
+.student-pickup-scene[data-shot="farewell"] {
+  animation: pickup-fade 180ms ease-in 650ms both;
+}
+
+.entry-intro-skip {
+  position: absolute;
+  inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto auto;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--intro-line);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--intro-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.entry-intro-skip:hover { background: var(--intro-hover); }
+.entry-intro-skip:focus-visible { outline: 2px solid var(--intro-ink); outline-offset: 3px; }
+
+@keyframes pickup-reveal {
+  from { opacity: 0; }
+}
+
+@keyframes pickup-camera {
+  from { transform: scale(1); }
+  to { transform: scale(1.025); }
+}
+
+@keyframes pickup-fade {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-entry-intro .student-pickup-scene[data-shot],
+  .student-entry-intro .student-pickup-scene[data-shot] .student-pickup-art { animation: none; }
+}
