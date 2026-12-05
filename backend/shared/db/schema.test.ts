@@ -182,7 +182,7 @@ describe("唯一限制", () => {
       insert("events", { ...newEvent, service_date: "2026-12-05", slot: slotSchema.enum.lunch }),
     );
     expect(isUniqueViolation(error)).toBe(true);
-    expect(await count("events")).toBe(1);
+    expect(await count("events")).toBe(data.events.length);
   });
 
   it("同一申請的第二個場次被擋", async () => {
@@ -195,7 +195,7 @@ describe("唯一限制", () => {
       }),
     );
     expect(isUniqueViolation(error)).toBe(true);
-    expect(await count("events")).toBe(1);
+    expect(await count("events")).toBe(data.events.length);
   });
 
   it("同學生同種類的第二票被擋，不同種類可以", async () => {
@@ -263,7 +263,7 @@ describe("交易", () => {
       "SELECT status FROM applications WHERE id = 'application_002'",
     );
     expect(rows[0]?.status).toBe(applicationStatusSchema.enum.pending);
-    expect(await count("events")).toBe(1);
+    expect(await count("events")).toBe(data.events.length);
   });
 
   it("同時核准兩筆同時段申請各兩次：場次只有 1 筆、恰好一個成功", async () => {

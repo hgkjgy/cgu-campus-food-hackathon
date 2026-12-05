@@ -54,7 +54,18 @@ describe("data/demo-data.json", () => {
         total_amount: entry.unit_price * entry.quantity,
       })),
     };
-    expect(data.expected_reports).toEqual([report]);
+    expect(data.expected_reports.find((entry) => entry.event_id === eventId)).toEqual(report);
+  });
+
+  it("提供同日不同時段、跨日和無訂單場次的展示資料", () => {
+    const orderEventIds = new Set(data.orders.map((order) => order.event_id));
+    for (const vendor of data.vendors) {
+      expect(data.events.some((event) => event.vendor_id === vendor.id && orderEventIds.has(event.id))).toBe(true);
+    }
+    const vendorEvents = data.events.filter((event) => event.vendor_id === "vendor_001" && orderEventIds.has(event.id));
+    expect(new Set(vendorEvents.map((event) => event.service_date)).size).toBeGreaterThan(1);
+    expect(new Set(vendorEvents.filter((event) => event.service_date === "2026-12-05").map((event) => event.slot)).size).toBe(2);
+    expect(data.events.some((event) => !orderEventIds.has(event.id))).toBe(true);
   });
 
   it("每筆訂單 total_amount 等於明細加總", () => {
