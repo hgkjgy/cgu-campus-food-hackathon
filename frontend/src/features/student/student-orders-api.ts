@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { orderItemSchema, orderSchema, reviewSchema, type OrderItem } from "../../../../contract";
+import { menuItemSchema, orderItemSchema, orderSchema, reviewSchema, type OrderItem } from "../../../../contract";
 
 const studentOrderSchema = orderSchema.extend({
   review_id: orderSchema.shape.id.nullable(),
@@ -24,6 +24,13 @@ export async function fetchStudentOrders(signal: AbortSignal): Promise<StudentAp
   return requestOrderData("/api/orders", z.array(studentOrderSchema), { signal });
 }
 
+export function fetchEventMenu(eventId: string, signal: AbortSignal) {
+  return requestOrderData(`/api/menu-items?event_id=${encodeURIComponent(eventId)}`, z.array(menuItemSchema), {
+    signal,
+    service: "菜單",
+  });
+}
+
 export function fetchVendorOrders(eventId: string, signal: AbortSignal) {
   return requestOrderData(`/api/orders?event_id=${encodeURIComponent(eventId)}`, z.array(studentOrderSchema), { signal });
 }
@@ -41,8 +48,8 @@ export function submitOrderReview(orderId: string, rating: number, comment: stri
 }
 
 async function requestOrderData<T>(url: string, schema: z.ZodType<T>, {
-  signal, method = "GET", body,
-}: { signal?: AbortSignal; method?: "GET" | "POST" | "PATCH"; body?: object }): Promise<T> {
+  signal, method = "GET", body, service = "訂單",
+}: { signal?: AbortSignal; method?: "GET" | "POST" | "PATCH"; body?: object; service?: string }): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -54,18 +61,18 @@ async function requestOrderData<T>(url: string, schema: z.ZodType<T>, {
       signal,
     });
   } catch {
-    throw new StudentOrdersApiError("訂單服務目前無法連線。", 0, "NETWORK_ERROR");
+    throw new StudentOrdersApiError(`${service}服務目前無法連線。`, 0, "NETWORK_ERROR");
   }
 
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const envelope = errorResponseSchema.safeParse(payload);
     const error = envelope.success ? envelope.data.error : undefined;
-    throw new StudentOrdersApiError(error?.message || "訂單操作失敗，請重試。", response.status, error?.code);
+    throw new StudentOrdersApiError(error?.message || `${service}操作失敗，請重試。`, response.status, error?.code);
   }
 
   const parsed = z.strictObject({ data: schema }).safeParse(payload);
-  if (!parsed.success) throw new StudentOrdersApiError("訂單服務回傳格式不符合約定。", response.status, "INVALID_RESPONSE");
+  if (!parsed.success) throw new StudentOrdersApiError(`${service}服務回傳格式不符合約定。`, response.status, "INVALID_RESPONSE");
   return parsed.data.data;
 }
 

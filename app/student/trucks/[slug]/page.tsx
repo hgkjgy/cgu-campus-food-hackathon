@@ -27,7 +27,7 @@ export default async function TruckPage({ params }: { params: Promise<{ slug: st
             <p>{truck.location}</p>
             <ReviewScore truck={truck} variant="profile" />
             <div className="profile-actions">
-              <a className="btn btn-primary" href="#menu">選餐與預訂 ↓</a>
+              <a className="btn btn-primary" href="#menu">查看展示菜單 ↓</a>
             </div>
           </div>
           <figure className="profile-photo">

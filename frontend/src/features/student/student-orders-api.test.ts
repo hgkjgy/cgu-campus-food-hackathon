@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchStudentOrders, groupStudentOrders, type StudentApiOrder } from "./student-orders-api";
+import { fetchEventMenu, fetchStudentOrders, groupStudentOrders, type StudentApiOrder } from "./student-orders-api";
 
 const order = {
   id: "order_003",
@@ -60,6 +60,40 @@ describe("fetchStudentOrders", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ data: [{ ...order, total_amount: "160" }] }), { status: 200 }));
 
     await expect(fetchStudentOrders(new AbortController().signal)).rejects.toMatchObject({ code: "INVALID_RESPONSE", status: 200 });
+  });
+});
+
+describe("fetchEventMenu", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("依場次查詢正式菜單並解析清單", async () => {
+    const item = { id: "item_001", vendor_id: "vendor_001", name: "招牌餐盒", unit_price: 80 };
+    const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ data: [item] }));
+    const signal = new AbortController().signal;
+
+    await expect(fetchEventMenu("event/001", signal)).resolves.toEqual([item]);
+    expect(fetcher).toHaveBeenCalledWith("/api/menu-items?event_id=event%2F001", expect.objectContaining({
+      credentials: "same-origin",
+      cache: "no-store",
+      signal,
+    }));
+  });
+
+  it("保留菜單端點的權限錯誤", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(
+      { error: { code: "FORBIDDEN", message: "沒有權限。" } }, { status: 403 },
+    ));
+
+    await expect(fetchEventMenu("event_001", new AbortController().signal)).rejects.toMatchObject({
+      status: 403,
+      message: "沒有權限。",
+    });
+  });
+
+  it("接受尚未上架任何餐點的空菜單", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ data: [] }));
+
+    await expect(fetchEventMenu("event_001", new AbortController().signal)).resolves.toEqual([]);
   });
 });
 
