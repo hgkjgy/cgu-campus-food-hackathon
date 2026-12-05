@@ -9,6 +9,7 @@
   --yellow: #f4b553;
   --amber: #f5a623;
   --green: #46a787;
+  --danger: #9c4540;
   --ink: #21334a;
   --muted: #586673;
   --line: #d6e1dc;
@@ -30,4 +31,60 @@
   --order-green: #215e49;
   --order-cream: #fff5db;
   --order-amber-ink: #764611;
+}
+
+/* 登入頁與廠商頁共用色。 */
+:root {
+  --role-paper: #faf9f5;
+  --role-cream-glow: #fff7dd;
+  --role-amber-ink: #382a19;
+  --role-gold-ink: #7a5a12;
+  --role-sand: #f5f3ec;
+  --role-honey: #fff3d4;
+  --role-steel: #3d6a91;
+  --role-steel-soft: #eaf2f8;
+}
+
+/* 登入頁專用色。 */
+:root {
+  --login-ink: #27332d;
+  --login-muted: #66716b;
+  --login-mist: #edf3ea;
+  --login-border: #e7e6df;
+  --login-sun: #f4d88c;
+  --login-glass: rgb(255 255 255 / 72%);
+  --login-shadow-tint: rgb(39 51 45 / 7%);
+  --login-input-border: #d6d4ca;
+  --login-focus: #8a6a1c;
+  --login-button: #eabf52;
+  --login-button-hover: #d9ad3c;
+  --login-error-ink: #9e3f3f;
+  --login-error-bg: #fceded;
+  --login-error-line: #edc6c6;
+  --login-notice-ink: #3a6a4c;
+  --login-notice-bg: #eaf4ec;
+  --login-notice-line: #c9e1cf;
+}
+
+/* 廠商頁專用色。 */
+:root {
+  --vendor-amber-hover: #ffc35b;
+  --vendor-line-on-navy: rgba(255,255,255,.12);
+  --vendor-hover-on-navy: rgb(255 255 255 / 10%);
+  --vendor-sidebar-muted: #9db5c2;
+  --vendor-menu-shadow: rgb(29 49 85 / 18%);
+  --vendor-welcome-line: #efe6c8;
+  --vendor-welcome-mist: #eef3eb;
+  --vendor-card-shadow-hover: rgb(81 51 16 / 10%);
+  --vendor-mint-soft: #e7f7f1;
+  --vendor-mint-line: #bce3d4;
+  --vendor-mint-wash: #f3fbf7;
+  --vendor-peach-line: #f1d6ae;
+  --vendor-peach-wash: #fffaf2;
+  --vendor-dot-empty: #bdc8c3;
+  --vendor-empty-ink: #a7b2ad;
+  --vendor-arrow: #9eb1bc;
+  --vendor-alert-line: #ffd8cb;
+  --vendor-backdrop: rgb(29 49 85 / 45%);
+  --vendor-modal-shadow: rgb(29 49 85 / 20%);
 }

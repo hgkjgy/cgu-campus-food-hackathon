@@ -15,7 +15,7 @@
 | 等待、需要注意的數字 | `--orange`、`--orange-soft` |
 | 拒絕、刪除 | `--danger` `#9c4540`，淡底 `--danger-soft` `#f8ebe8` |
 
-`--danger` 還沒寫進 `tokens.css`。新畫面不要自己寫死紅色，等共用按鈕 class 補上再用。
+`--danger` 已經在 `tokens.css`。`--danger-soft` 與共用按鈕 class（`btn-danger`）還沒補上；新畫面不要自己寫死紅色。
 
 側欄維持 `app/globals.css` 現有的亮琥珀底。內容區不要再鋪大面積亮黃或靛藍。卡片圓角約 16px，按鈕 12px；只有狀態膠囊用全圓。內文用 `--font-sans`，海報式標題才用 `--font-serif`。
 

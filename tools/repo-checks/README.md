@@ -31,6 +31,11 @@
 | `.github/workflows/` 不寫死 `node-version:`（鍵名帶引號也算），`node-version-file` 必須是 `.nvmrc`，用了 `actions/setup-node` 就必須有 `node-version-file` | `versions.ts` | 無對應條文：Node 版本只有一個來源 |
 | `.github/workflows/` 的 `run: node <路徑>` 指到的腳本必須是已追蹤的檔案 | `versions.ts` | 無對應條文：刪了腳本卻忘了改 workflow，CI 才會發現 |
 | 只有根目錄一份 `package.json` 與 `package-lock.json`，子目錄不准有 | `versions.ts` | 無對應條文：子目錄不吃根目錄的 `.npmrc`，會寫入範圍版本 |
+| 設計變數（自訂屬性 `--*`）只能定義在 `frontend/src/shared/tokens.css`（`token-definition`，舊檔也要遵守） | `design-tokens.ts` | 無對應條文：全組共用同一套設計變數 |
+| 新 CSS 檔的宣告不寫死色碼（`#rgb`、`#rrggbb` 含透明度寫法、`rgb(`、`rgba(`、`hsl(`、`hsla(`、`oklch(`、`oklab(`、`lab(`、`lch(`、`hwb(`、`color(`；`color-mix(` 本身不算，但裡面的色碼照樣回報；`raw-color`） | `design-tokens.ts` | 無對應條文：全組共用同一套設計變數 |
+| 新 CSS 檔的 `font-family` 要用 `var(...)`（`inherit`、`initial`、`unset`、`revert`、`revert-layer` 例外；`@font-face` 區塊裡的 `font-family` 是在命名字型，不檢查；`raw-font`） | `design-tokens.ts` | 無對應條文：全組共用同一套設計變數 |
+
+`design-tokens.ts` 的 `legacyStyleFiles` 是色碼與字型尚未收斂的舊檔清單，這些檔免除 `raw-color` 與 `raw-font`。清單只能減少：舊檔的色碼收斂完，就把它從清單移除（檔案刪除或改名時，`repo.test.ts` 會提醒同步清單）。不檢查的範圍：顏色關鍵字（`white`、`red`）、`font:` 縮寫、`.scss` 等其他副檔名、TSX 裡的 `<style>` 與行內樣式；`font-family` 的值只要含 `var(` 就放行（例如 `var(--a), serif` 裡的 `serif` 不會被抓）。註解、引號字串與 `url(...)` 裡的內容會先略過，ID 選擇器（`#add`）不會被當成色碼。
 
 `scope.ts` 與 `versions.ts` 對真正的 repo 的案例放在各自的 `*.test.ts`（需要 `package-lock.json` 與 `.github/workflows/` 的內容）。
 
@@ -58,7 +63,7 @@
 
 ## 怎麼新增規則
 
-1. 在對應的檔案（`hygiene.ts`、`links.ts`、`test-slot.ts`）加一個純函式或樣式，訊息用繁體中文，說明違反哪條規矩與怎麼修。
+1. 在對應的檔案（`hygiene.ts`、`links.ts`、`test-slot.ts`、`design-tokens.ts`）加一個純函式或樣式，訊息用繁體中文，說明違反哪條規矩與怎麼修。
 2. 在同名的 `*.test.ts` 加一個會紅的壞樣本，和一個不該誤判的好樣本。測試裡的金鑰、絕對路徑樣本要用字串拼接組出來，原始碼本身才不會被自己的掃描抓到。
 3. 在 `repo.test.ts` 接上新檢查，確認真正的 repo 仍是 0 違規。
 4. ESLint 類規則加在 `eslint.config.js`，並在 `eslint-rules.test.ts` 用 ESLint Node API 加壞樣本。注意同一批檔案上相同的規則名稱，後面的設定會整個蓋掉前面的，要合併成同一份。
