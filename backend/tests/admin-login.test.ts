@@ -106,13 +106,55 @@ describe("登入失敗路徑", () => {
   });
 
   it("沒有密碼的帳號與不存在的帳號和密碼錯誤一樣回 401", async () => {
-    for (const userId of ["vendor_user_001", "student_001", "nobody"]) {
-      const response = await login(request("login", { user_id: userId, password }));
-      expect(response.status, userId).toBe(401);
-      expect(await response.json()).toMatchObject({ error: { code: "INVALID_CREDENTIALS" } });
+    const saved = await db.query<{ password_hash: string }>(
+      "DELETE FROM user_credentials WHERE user_id = 'student_002' RETURNING password_hash",
+    );
+    try {
+      for (const userId of ["student_002", "nobody"]) {
+        const response = await login(request("login", { user_id: userId, password }));
+        expect(response.status, userId).toBe(401);
+        expect(await response.json()).toMatchObject({ error: { code: "INVALID_CREDENTIALS" } });
+      }
+    } finally {
+      await db.query("INSERT INTO user_credentials (user_id, password_hash) VALUES ('student_002', $1)",
+        [saved.rows[0]?.password_hash]);
     }
     expect(await sessionCount()).toBe(0);
     expect(cookieJar.set).not.toHaveBeenCalled();
+  });
+});
+
+describe("三種角色共用登入", () => {
+  it.each([
+    ["admin_001", "admin", null],
+    ["vendor_user_001", "vendor", "vendor_001"],
+    ["vendor_user_002", "vendor", "vendor_002"],
+    ["student_001", "student", null],
+    ["student_002", "student", null],
+  ] as const)("範例帳號 %s 有密碼、能登入，共用身分來源認得它的 session", async (userId, role, vendorId) => {
+    const response = await login(request("login", { user_id: userId, password }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ data: { id: userId, role, vendor_id: vendorId } });
+    const incoming = new NextRequest("http://localhost/api/orders", {
+      headers: { cookie: cookieName + "=" + values.get(cookieName) },
+    });
+    expect(await developmentAuthProvider.getCurrentUser(incoming)).toEqual({ id: userId, role });
+  });
+
+  it("session cookie 的 Secure 依請求是否為 HTTPS 決定，不看 NODE_ENV", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      await login(request("login", { user_id: "student_001", password }));
+      expect(cookieJar.set).toHaveBeenLastCalledWith(cookieName, expect.any(String),
+        expect.objectContaining({ secure: false }));
+      const forwarded = request("login", { user_id: "student_001", password });
+      forwarded.headers.set("x-forwarded-proto", "https");
+      await login(forwarded);
+      expect(cookieJar.set).toHaveBeenLastCalledWith(cookieName, expect.any(String),
+        expect.objectContaining({ secure: true }));
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

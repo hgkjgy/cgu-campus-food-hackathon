@@ -1,14 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requirePageRole } from "../../../../backend/shared/page-auth";
 import { StudentShell } from "../../../../frontend/src/features/student/StudentShell";
 import { averageRating, trucks } from "../../../../frontend/src/features/student/truck-profiles";
 import { MenuOrder } from "../../../../frontend/src/features/student/MenuOrder";
-import { ReviewDigest } from "../../../../frontend/src/features/student/ReviewDigest";
+import { ReviewDigest, ReviewScore } from "../../../../frontend/src/features/student/ReviewDigest";
 import "./profile.css";
 
 export default async function TruckPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await requirePageRole("student", "/student/login");
   const truck = trucks.find(item => item.slug === slug);
   if (!truck) notFound();
   const signature = truck.menu.find(item => item.name === truck.signature);
@@ -23,7 +25,7 @@ export default async function TruckPage({ params }: { params: Promise<{ slug: st
             <span className="profile-category">{truck.category}</span>
             <h1>{truck.name}</h1>
             <p>{truck.location}</p>
-            <a className="profile-score" href="#reviews">★ {average} <span> · {truck.reviews.length} 則取餐後評論</span></a>
+            <ReviewScore truck={truck} variant="profile" />
             <div className="profile-actions">
               <a className="btn btn-primary" href="#menu">選餐與預訂 ↓</a>
             </div>
@@ -34,7 +36,7 @@ export default async function TruckPage({ params }: { params: Promise<{ slug: st
           </figure>
         </header>
         <MenuOrder key={slug} slug={slug} menu={truck.menu}>
-          <ReviewDigest reviews={truck.reviews} average={average} />
+          <ReviewDigest reviews={truck.reviews} average={average} slug={slug} />
         </MenuOrder>
       </div>
     </StudentShell>

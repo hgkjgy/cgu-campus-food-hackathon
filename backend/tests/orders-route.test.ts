@@ -78,9 +78,6 @@ describe("order routes", () => {
     expect((await get()).status).toBe(401);
     expect((await get("vendor_session=constructor")).status).toBe(401);
     expect((await post("")).status).toBe(401);
-    vi.stubEnv("STUDENT_ORDERS_API_ENABLED", "0");
-    expect((await get(studentTwo)).status).toBe(401);
-    vi.stubEnv("STUDENT_ORDERS_API_ENABLED", "1");
     vi.stubEnv("NODE_ENV", "production");
     expect((await get(studentOne)).status).toBe(401);
     expect((await post(studentOne)).status).toBe(401);

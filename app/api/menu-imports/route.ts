@@ -6,11 +6,13 @@ import {
   saveMenuImportDraft,
   withMenuImportVendor,
 } from "../../../backend/features/menu/menu-imports";
+import { requireTrustedOrigin } from "../../../backend/shared/http";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   return withMenuImportVendor(request, async (db, vendorId) => {
+    requireTrustedOrigin(request);
     const image = await readMenuImage(request);
     const items = await recognizeMenuImage(image).catch(() => {
       throw new MenuImportError(502, "MENU_RECOGNITION_FAILED", "菜單辨識失敗，請重試或改用手動新增。");

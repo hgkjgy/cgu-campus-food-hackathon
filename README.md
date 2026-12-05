@@ -77,7 +77,7 @@ docs/                              規格、分工、驗收與開發紀錄
 
 ## 校方帳號登入
 
-校方帳密、登入狀態和進駐申請都存在同一個 PGlite。用 Node.js 24 執行 `npm ci` 後，可依下列步驟測試。
+帳密、登入狀態和業務資料都存在同一個 PGlite（`DATABASE_URL` 指定資料夾）。範例帳號（`admin_001`、`vendor_user_001`、`vendor_user_002`、`student_001`、`student_002`）共用 `SEED_ACCOUNT_PASSWORD`（至少 12 字元）：開啟資料庫時，還沒有密碼的帳號會以它建立，既有密碼不會被蓋掉。三種角色都從 `/login` 登入，學生與餐車輸入帳號識別碼，校方可輸入展示 Email 或帳號 ID。用 Node.js 24 執行 `npm ci` 後，可依下列步驟測試。
 
 1. 停止開發伺服器，執行 `npm run db:reset`。指令會清除 `DATABASE_URL` 指定的本機專案資料庫（預設 `work/pglite`），並重建校方帳號與範例資料。
 2. 執行 `npm run dev`，在本機開啟 `/login` 並選「校方」，或直接開啟 `/admin/login`。首次重設會為 `admin@cgu.example`（對應 `admin_001`）產生測試密碼，保存在 Git 忽略的 `.env.development.local`。在 localhost 按「帶入校方測試帳密」後按「登入」即可。若已自行設定 `SEED_ACCOUNT_PASSWORD`，請手動輸入該密碼（至少 12 字元）。

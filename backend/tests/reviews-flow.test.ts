@@ -31,7 +31,6 @@ describe("訂單、取餐與評論流程", () => {
   });
   beforeEach(() => {
     vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("STUDENT_ORDERS_API_ENABLED", "1");
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-05T11:20:00+08:00"));
   });

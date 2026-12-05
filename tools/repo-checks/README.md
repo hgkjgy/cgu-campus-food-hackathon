@@ -57,7 +57,7 @@
 判斷邏輯放在 Node 腳本，不寫在 shell 裡，這樣 Windows 與 Linux 的 CI 都能測。
 
 - `tools/hooks/`：`.githooks/pre-push` 只呼叫 `pre-push.mjs`，所以每次 push 都需要 PATH 裡有 `node`（找不到時 hook 會印說明並擋下）。`push-decision.mjs` 的 `decidePush` 是純函式，依 git 給的標準輸入回傳 `"block"`（推到 `main`，含刪除）、`"skip"`（只有 tag 或刪除分支）或 `"check"`（跑 `npm run check`）。
-- `tools/smoke.mjs`：`npm run verify` 建置後呼叫它，啟動 `next start` 抓首頁，確認回 200 且內容含「校園餐車平台」。它需要已建置的 `.next`，沒有自動測試，由 `npm run verify` 與 CI 實跑。
+- `tools/smoke.mjs`：`npm run verify` 建置後呼叫它，啟動 `next start` 抓首頁，確認回 200 且內容含「校園餐車平台」；另外確認公開頁未登入回 200、受保護頁面未登入時 307 導向登入頁、校方登入後三個校方頁面渲染主標題。它需要已建置的 `.next`，沒有自動測試，由 `npm run verify` 與 CI 實跑。
 
 測試：`npm run test -- tools/hooks`（`npm run check` 也會跑）。入口的測試用 `process.execPath` 起子行程。`main` 禁止直推由 GitHub 分支保護強制，本機 pre-push 也會擋。
 

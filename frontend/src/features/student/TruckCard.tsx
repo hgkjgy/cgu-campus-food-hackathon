@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { averageRating, type TruckProfile } from "./truck-profiles";
+import { ReviewScore } from "./ReviewDigest";
+import type { TruckProfile } from "./truck-profiles";
 
 export function TruckCard({ truck }: { truck: TruckProfile }) {
-  const { name, photoDescription, photoClass, category, location, signature, reviews, eventId } = truck;
+  const { name, photoDescription, photoClass, category, location, signature, eventId } = truck;
   const href = `/student/trucks/${truck.slug}`;
   return (
     <article className="event-card truck-card" aria-label={name}>
@@ -15,8 +16,7 @@ export function TruckCard({ truck }: { truck: TruckProfile }) {
         <h3>{name}</h3>
         <p className="event-location">{location}</p>
         <div className="event-meta">
-          <span className="rating"><span aria-hidden="true">★</span> {averageRating(truck)}</span>
-          <span>{reviews.length} 則評論</span>
+          <ReviewScore truck={truck} variant="card" />
         </div>
         <p className="truck-signature"><strong>招牌菜色</strong>{signature}</p>
         <div className="card-actions">

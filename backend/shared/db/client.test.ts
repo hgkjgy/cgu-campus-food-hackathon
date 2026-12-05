@@ -267,33 +267,41 @@ describe("getDb", () => {
   });
 
   async function credentialUserIds(db: Db): Promise<string[]> {
-    const { rows } = await db.query<{ user_id: string }>("SELECT user_id FROM user_credentials");
+    const { rows } = await db.query<{ user_id: string }>("SELECT user_id FROM user_credentials ORDER BY user_id");
     return rows.map((row) => row.user_id);
   }
 
-  it("新的資料夾：getDb 為 admin_001 建立密碼", async () => {
+  const seedUserIds = ["admin_001", "student_001", "student_002", "vendor_user_001", "vendor_user_002"];
+
+  it("新的資料夾：getDb 為所有範例帳號建立密碼", async () => {
     vi.stubEnv("SEED_ACCOUNT_PASSWORD", "seed-password-123");
     try {
       process.env.DATABASE_URL = join(tempRoot, "seed-new");
 
-      expect(await credentialUserIds(await getDb())).toEqual(["admin_001"]);
+      expect(await credentialUserIds(await getDb())).toEqual(seedUserIds);
     } finally {
       vi.unstubAllEnvs();
     }
   });
 
-  it("既有資料庫升級：getDb 補上 admin_001 的密碼", async () => {
+  it("既有資料庫升級：只有 admin_001 有密碼的舊資料庫，getDb 補上其餘範例帳號且不動舊密碼", async () => {
     const dataDir = join(tempRoot, "seed-upgrade");
     const prepared = await createDb(dataDir);
     await seedDemoData(prepared, demoDataSchema.parse(demoDataJson));
-    expect(await credentialUserIds(prepared)).toEqual([]);
+    await prepared.query("INSERT INTO user_credentials (user_id, password_hash) VALUES ('admin_001', 'old-hash')");
+    expect(await credentialUserIds(prepared)).toEqual(["admin_001"]);
     await prepared.close();
 
     vi.stubEnv("SEED_ACCOUNT_PASSWORD", "seed-password-123");
     try {
       process.env.DATABASE_URL = dataDir;
 
-      expect(await credentialUserIds(await getDb())).toEqual(["admin_001"]);
+      const db = await getDb();
+      expect(await credentialUserIds(db)).toEqual(seedUserIds);
+      const { rows } = await db.query<{ password_hash: string }>(
+        "SELECT password_hash FROM user_credentials WHERE user_id = 'admin_001'",
+      );
+      expect(rows[0]?.password_hash).toBe("old-hash");
     } finally {
       vi.unstubAllEnvs();
     }
