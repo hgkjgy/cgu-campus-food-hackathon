@@ -100,6 +100,13 @@
 
 `GET /api/menu-imports/{id}` 回傳相同資源結構，限草稿所屬廠商讀取。這個步驟不寫入 menu_items，學生不會看到未確認草稿。
 
+### 長庚 AIR 影像辨識（第 6 批，後端）
+
+1. 後端驗證廠商身分、檔案數量、實際圖片類型與大小後，以伺服器環境變數 `AIR_API_KEY` 作 Bearer 驗證，呼叫 `POST https://air.cgu.edu.tw/mercuryapi/v1/chat/completions`。使用學校的多模態模型 `gemma-4-26b-a4b-it`。瀏覽器只呼叫本站的 `/api/menu-imports`。
+2. 將圖片放在使用者訊息的 `image_url.url`，格式為 `data:<已驗證的 MIME>;base64,<圖片資料>`。固定指示模型逐列抄錄可見餐名及價格，傳回 JSON，例如 `{"items":[{"name":"餐盒","unit_price":83,"warnings":[]},{"name":"冰茶","unit_price":null,"warnings":["價格未標示，請確認。"]}]}`。圖片中印出的文字只當辨識資料；此次呼叫不配置工具。
+3. 後端解析並驗證回傳結構，再映射為契約中的 `draft_items`。價格缺漏或模糊保留 `null` 與逐列提醒，交給廠商補價。有效空清單回 `400 NO_MENU_ITEMS`；學校服務逾時、拒絕請求或模型回傳無法解析的結構，回 `502 MENU_RECOGNITION_FAILED`。上述失敗均不建立草稿或正式商品。成功只保存自家草稿，人工確認發布沿用下方獨立端點。
+4. 單元測試使用辨識替身；串接驗收須另用無個資圖片呼叫學校模型。2026-12-05 已直接呼叫上述端點與模型，傳入合成的英文菜單 PNG，回傳 HTTP 200 與兩列：Bento Box 正確讀為 83，未標價的 Iced Tea 為 null 且有提醒。此紀錄驗證模型接收圖片與基本輸出。本站 API、中文實拍／模糊價格、儲存及跨廠商權限仍須由第 6 批驗收。
+
 辨識服務失敗回傳 502／`MENU_RECOGNITION_FAILED`；圖片沒有可用餐點回傳 400／`NO_MENU_ITEMS`。兩種情況都不產生正式商品，前端提示重試或手動新增。
 
 `POST /api/menu-imports/{id}/publish` 接受廠商修正後保留的商品清單，允許刪列或補列：
