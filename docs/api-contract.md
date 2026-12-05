@@ -22,6 +22,16 @@
 
 除健康檢查外，所有端點需有可辨識的登入身分。身分由後端機制取得，不信任客戶端自行傳入的角色、廠商或學生識別碼。登入端點及 session／token 方式在框架選定後由 D 補入。
 
+## 校方帳號驗證
+
+共用 `/login` 的校方選項連到 `/admin/login`。三支驗證 API 的回應均使用 `Cache-Control: no-store`。
+
+| 方法及端點 | 輸入與回應 |
+| --- | --- |
+| `POST /api/auth/login` | 傳送 `user_id` 與 `password` 的 JSON。成功回傳 `data`，包含 `id`、`name`、`role`、`vendor_id`，並設定 HttpOnly session cookie。帳密錯誤回 401。 |
+| `GET /api/auth/session` | 使用 cookie 查詢目前身分。缺少有效 session 時回 401。 |
+| `POST /api/auth/logout` | 傳送空 JSON 物件。成功時撤銷 session、清除 cookie，回傳 `data.logged_out`。 |
+
 ## 端點總表
 
 | 方法 | 路徑 | 權限與範圍 | 負責人 |

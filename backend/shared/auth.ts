@@ -29,6 +29,11 @@ export const orderTestAccounts = [
  */
 export const developmentAuthProvider: AuthProvider = {
   async getCurrentUser(request) {
+    if (request.cookies.has("campusfood_session")) {
+      const { currentUser } = await import("./admin-session");
+      const verified = await currentUser();
+      if (verified) return { id: verified.id, role: verified.role };
+    }
     return getDevelopmentUser(request.cookies);
   },
 };

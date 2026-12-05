@@ -75,6 +75,12 @@ docs/                              規格、分工、驗收與開發紀錄
 
 `data/demo-data.json` 是規格與驗收用範例，尚未自動匯入任何資料庫。當中的使用者資料也不是可直接登入的帳號；帳號建立方式須由選定的身分驗證機制實作。
 
+## 校方帳號登入
+
+使用 Node.js 24 安裝依賴。在本機的 `.env` 設定 `ADMIN_DATABASE_URL` 為校方帳號服務的 PostgreSQL 連線網址，並將 `SEED_ACCOUNT_PASSWORD` 設為至少 12 字元的初始化密碼。執行 `node tools/init-admin-auth.mjs` 建立 `admin_001`。重跑會保留既有帳號密碼。共用業務資料的 PGlite 使用 `DATABASE_URL` 指定資料夾。
+
+執行 `npm run dev`，從 `/login` 選擇校方，使用預建帳號登入。伺服器會驗證校方身分並設定 HttpOnly session cookie。正式環境請使用 HTTPS。
+
 ## 共同開發
 
 主分支為 `main`，已設定 GitHub 分支保護。每人從最新 `main` 建立功能分支，透過 Pull Request 合併，至少需 1 位具寫入權限的其他成員核准；新增提交會使舊核准失效，合併前須解決討論。禁止直接推送、強制推送及刪除 `main`，規則也套用管理者。每個 Pull Request 會在 Linux 與 Windows 跑 CI（`npm run check` 與 `npm run verify`）。
