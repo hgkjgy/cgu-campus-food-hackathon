@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { applicationSchema, applicationStatusSchema, eventSchema } from "../../../contract";
+import { applicationSchema, applicationStatusSchema, eventSchema, locationSchema, slotDefinitionSchema, slotSchema } from "../../../contract";
 import type { AuthUser } from "../../shared/school-access";
 import { getDb, isUniqueViolation } from "../../shared/db";
 import { HttpError } from "../../shared/http";
@@ -8,6 +8,8 @@ import { HttpError } from "../../shared/http";
 const reviewSchema = z.strictObject({
   status: applicationStatusSchema.extract(["approved", "rejected"]), reject_reason: z.string().trim().optional(),
 });
+const createSchema = z.strictObject({ location_id: z.string().min(1), service_date: z.iso.date(), slot: slotSchema });
+const taipeiToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
 const columns = "id, vendor_id, location_id, service_date, slot, status, reject_reason";
 
 export async function listApplications(user: AuthUser, status?: string) {
@@ -52,4 +54,40 @@ export async function reviewApplication(id: string, input: Record<string, unknow
     if (isUniqueViolation(error)) throw new HttpError(409, "SCHEDULE_CONFLICT", "場地與時段已有其他餐車。");
     throw error;
   }
+}
+
+// vendor_id 只取自登入身分；請求帶入 vendor_id 等多餘欄位會被 strictObject 拒絕。
+export async function createApplication(user: AuthUser, input: Record<string, unknown>) {
+  if (user.role !== "vendor" || !user.vendor_id) throw new HttpError(403, "FORBIDDEN", "只有餐車廠商可以送出進駐申請。");
+  const parsed = createSchema.safeParse(input);
+  if (!parsed.success) throw new HttpError(400, "VALIDATION_ERROR", "請提供場地、有效日期，以及午餐或晚餐時段。");
+  const { location_id, service_date, slot } = parsed.data;
+  if (service_date < taipeiToday()) throw new HttpError(400, "VALIDATION_ERROR", "申請日期不得早於今天。");
+  const vendorId = user.vendor_id;
+  const db = await getDb();
+  return db.transaction(async tx => {
+    const location = await tx.query("SELECT id FROM locations WHERE id=$1 FOR SHARE", [location_id]);
+    if (!location.rows.length) throw new HttpError(400, "VALIDATION_ERROR", "找不到這個場地。");
+    // 鎖住廠商列，讓同一廠商同時送出的相同申請依序檢查。
+    await tx.query("SELECT id FROM vendors WHERE id=$1 FOR UPDATE", [vendorId]);
+    const duplicate = await tx.query(
+      "SELECT id FROM applications WHERE vendor_id=$1 AND location_id=$2 AND service_date=$3 AND slot=$4 AND status='pending'",
+      [vendorId, location_id, service_date, slot],
+    );
+    if (duplicate.rows.length) throw new HttpError(409, "DUPLICATE_APPLICATION", "這個場地與時段已有待審核的申請。");
+    const created = await tx.query(
+      `INSERT INTO applications (id,vendor_id,location_id,service_date,slot,status,reject_reason)
+       VALUES ($1,$2,$3,$4,$5,'pending',NULL) RETURNING ${columns}`,
+      ["application_" + randomUUID(), vendorId, location_id, service_date, slot],
+    );
+    return applicationSchema.parse(created.rows[0]);
+  });
+}
+
+// 申請表單的場地與時段選項，與排程使用同一份資料庫來源。
+export async function getApplicationOptions() {
+  const db = await getDb();
+  const locations = await db.query("SELECT id, name FROM locations ORDER BY id");
+  const slots = await db.query("SELECT id, start_time, end_time FROM slots ORDER BY start_time");
+  return { locations: locationSchema.array().parse(locations.rows), slots: slotDefinitionSchema.array().parse(slots.rows) };
 }

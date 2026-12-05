@@ -1,38 +1,35 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { getApplicationOptions } from "../../../backend/features/applications/service";
 import { getVendorDemoData } from "../../../backend/features/vendors/demo-workspace";
 import { VendorApplications } from "../../../frontend/src/features/vendor/VendorApplications";
 import { VendorShell } from "../../../frontend/src/features/vendor/VendorShell";
 import "../../../frontend/src/features/vendor/vendor-applications.css";
 
+export const dynamic = "force-dynamic";
+
 export default async function VendorApplicationsPage({
   searchParams,
 }: { searchParams: Promise<{ date?: string | string[] }> }) {
-  const [workspace, { date }] = await Promise.all([
-    getVendorDemoData({ cookies: await cookies() }),
-    searchParams,
-  ]);
-  const requestedDay = workspace?.calendar.find((day) => day.service_date === date);
-  const eventIds = new Map(workspace?.events.map(({ application_id, id }) => [application_id, id]));
+  const { date } = await searchParams;
+  // 登入檢查與唯讀的校方邀請沿用展示工作區；場地、時段與申請清單來自資料庫與 API。
+  const workspace = await getVendorDemoData({ cookies: await cookies() });
+  const options = workspace ? await getApplicationOptions() : null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
   return (
     <VendorShell activePage="applications">
       <div className="page-intro">
         <div>
           <h1>進駐行事曆</h1>
-          <p className="page-lead">查看自家進駐、申請進度及午晚餐空位。</p>
+          <p className="page-lead">送出進駐申請，查看自家申請的審核進度。</p>
         </div>
-        <span className="status-pill"><span className="status-dot" />展示資料</span>
       </div>
-      {workspace ? (
+      {workspace && options ? (
         <VendorApplications
-          key={requestedDay?.service_date}
-          initialDate={requestedDay?.service_date ?? workspace.reference_date}
-          referenceDate={workspace.reference_date}
-          calendar={workspace.calendar}
-          applications={workspace.applications.map((application) => ({
-            ...application,
-            event_id: eventIds.get(application.id),
-          }))}
+          today={today}
+          initialDate={typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today ? date : today}
+          locations={options.locations}
+          slots={options.slots}
           invitations={workspace.invitations}
         />
       ) : (
