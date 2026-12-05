@@ -1,0 +1,151 @@
+.vendor-applications-content {
+  display: grid;
+  gap: 18px;
+}
+
+.vendor-application-week {
+  margin: 18px 0 22px;
+  padding: 3px;
+}
+
+.vendor-application-day {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-height: 108px;
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--muted);
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vendor-application-day[aria-pressed="true"],
+.vendor-application-day:hover {
+  border-color: var(--amber);
+  background: var(--role-cream-glow);
+}
+
+.vendor-application-day:focus-visible,
+.vendor-week-controls .vendor-icon-button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+}
+
+.vendor-application-day time {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.vendor-week-controls .vendor-icon-button:disabled {
+  opacity: .5;
+  pointer-events: none;
+}
+
+.vendor-availability-title {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.vendor-availability {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vendor-availability-group {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.vendor-availability-group h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.vendor-availability-group h4 small,
+.vendor-availability-group p,
+.vendor-application-records p,
+.vendor-app-empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.vendor-availability-group h4 small {
+  margin-left: 4px;
+  font-weight: 500;
+}
+
+.vendor-availability-group ul,
+.vendor-application-records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vendor-application-records {
+  margin-top: 10px;
+}
+
+.vendor-availability-group li,
+.vendor-application-records li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.vendor-availability-group li:last-child,
+.vendor-application-records li:last-child {
+  border-bottom: 0;
+}
+
+.vendor-availability-group li > span:first-child,
+.vendor-application-records li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.vendor-availability-group .btn,
+.vendor-application-records .btn {
+  min-height: 32px;
+  padding: 5px 9px;
+}
+
+.vendor-application-records p {
+  margin: 4px 0 0;
+}
+
+.vendor-app-status {
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vendor-app-status.is-approved { color: var(--green); background: var(--vendor-mint-soft); }
+.vendor-app-status.is-pending { color: var(--orange); background: var(--orange-soft); }
+.vendor-app-status.is-rejected { color: var(--danger); background: var(--orange-soft); }
+.vendor-app-status.is-invited { color: var(--navy); background: var(--role-steel-soft); }
+
+@media (max-width: 760px) {
+  .vendor-week-grid.vendor-application-week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vendor-application-day { min-height: 84px; padding: 7px 5px; overflow-wrap: anywhere; }
+  .vendor-application-day .vendor-app-status { white-space: normal; }
+}
+
+@media (max-width: 600px) {
+  .vendor-availability { grid-template-columns: 1fr; }
+}

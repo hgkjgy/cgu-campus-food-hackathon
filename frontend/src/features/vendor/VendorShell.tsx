@@ -12,12 +12,9 @@ const navGroups: SidebarNavGroup[] = [
   { label: "營運", items: [
     { href: "/vendor/dashboard", page: "dashboard", label: "總覽", icon: "總" },
     { href: "/vendor/applications", page: "applications", label: "進駐行事曆", icon: "日" },
-    { label: "我的進駐申請", icon: "申", disabled: true },
-    { label: "校方邀請", icon: "邀", disabled: true },
   ] },
   { label: "商品與訂單", items: [
     { href: "/vendor/products", page: "products", label: "商品管理", icon: "菜" },
-    { label: "AI 菜單辨識", icon: "AI", disabled: true },
     { href: "/vendor/orders", page: "orders", label: "訂單管理", icon: "單" },
   ] },
 ];

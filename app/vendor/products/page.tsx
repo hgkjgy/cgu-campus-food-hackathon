@@ -1,5 +1,30 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { getVendorDemoData } from "../../../backend/features/vendors/demo-workspace";
+import { VendorProducts } from "../../../frontend/src/features/vendor/VendorProducts";
 import { VendorShell } from "../../../frontend/src/features/vendor/VendorShell";
 
-export default function VendorProductsPage() {
-  return <VendorShell activePage="products"><div className="page-intro"><div><p className="eyebrow">商品與菜單 / 02</p><h1>商品上架</h1><p className="page-lead">管理正式餐點，或上傳菜單產生待確認草稿。</p></div><span className="status-pill"><span className="status-dot" />展示資料</span></div><section className="vendor-product-demo-grid"><article className="vendor-dashboard-card"><div className="vendor-dashboard-card-head"><div><h2>已上架商品</h2><p>學生只會看到已確認的正式商品</p></div><button className="btn btn-primary btn-sm" type="button">＋ 新增商品</button></div><div className="vendor-demo-menu-list"><div><span className="vendor-demo-menu-icon">🍱</span><span><strong>招牌餐盒</strong><small>午餐・NT$80</small></span><button className="btn btn-outline btn-sm" type="button">編輯</button></div><div><span className="vendor-demo-menu-icon">🥗</span><span><strong>特製餐盒</strong><small>午餐・NT$100</small></span><button className="btn btn-outline btn-sm" type="button">編輯</button></div></div></article><article className="vendor-dashboard-card vendor-import-demo"><p className="eyebrow">菜單辨識</p><h2>拍攝或上傳一張菜單</h2><p>辨識結果會先保存成草稿，補價與確認後才會上架。</p><button className="btn btn-primary" type="button">選擇菜單圖片</button><small>支援 JPEG、PNG、WebP，單張上限 5 MiB</small></article></section></VendorShell>;
+export default async function VendorProductsPage() {
+  const workspace = await getVendorDemoData({ cookies: await cookies() });
+
+  return (
+    <VendorShell activePage="products">
+      <div className="page-intro">
+        <div>
+          <h1>商品管理</h1>
+          <p className="page-lead">查看餐點與價格。重新整理頁面會清除展示變更。</p>
+        </div>
+        <span className="status-pill"><span className="status-dot" />展示模式</span>
+      </div>
+
+      {!workspace ? (
+        <section className="vendor-dashboard-card">
+          <p>請登入餐車帳號查看商品。</p>
+          <Link className="btn btn-primary" href="/login">前往登入</Link>
+        </section>
+      ) : (
+        <VendorProducts initialItems={workspace.menu_items} />
+      )}
+    </VendorShell>
+  );
 }
