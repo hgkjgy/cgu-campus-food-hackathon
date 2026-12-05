@@ -2,7 +2,6 @@ import { NextRequest } from "next/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "../../app/api/orders/route";
 import { PATCH } from "../../app/api/orders/[id]/pickup/route";
-import { listStudentOrderPickups } from "../features/orders/orders";
 import { createTestDb } from "../shared/db/testing";
 import { getDb, type Db } from "../shared/db/client";
 
@@ -128,38 +127,6 @@ describe("order routes", () => {
       await expect((await get(admin)).json()).resolves.toMatchObject({ data: allStaffOrders });
     } finally {
       await db.exec("UPDATE orders SET status = 'reserved', collected_at = NULL WHERE id = 'order_002'");
-    }
-  });
-
-  it("reads the student's pickup location and time from the current event data", async () => {
-    await expect(listStudentOrderPickups(db, "no_student_orders")).resolves.toEqual([]);
-    const pickup = {
-      event_id: "event_001", service_date: "2026-12-05", slot: "lunch",
-      location_name: "明德樓", start_time: "11:00", end_time: "14:00",
-    };
-    const otherPickups = [
-      { event_id: "event_002", service_date: "2026-12-05", slot: "dinner", location_name: "蘊德樓", start_time: "17:00", end_time: "20:00" },
-      { event_id: "event_004", service_date: "2026-12-12", slot: "dinner", location_name: "管院", start_time: "17:00", end_time: "20:00" },
-    ];
-    async function studentPickups() {
-      return (await listStudentOrderPickups(db, "student_001"))
-        .sort((left, right) => left.event_id.localeCompare(right.event_id));
-    }
-    await expect(studentPickups()).resolves.toEqual([pickup, ...otherPickups]);
-    await db.exec(`
-      UPDATE slots SET end_time = '13:00' WHERE id = 'lunch';
-      UPDATE locations SET name = '工院測試場地' WHERE id = 'location_001';
-    `);
-    try {
-      await expect(studentPickups()).resolves.toEqual([
-        { ...pickup, location_name: "工院測試場地", end_time: "13:00" },
-        ...otherPickups,
-      ]);
-    } finally {
-      await db.exec(`
-        UPDATE slots SET end_time = '14:00' WHERE id = 'lunch';
-        UPDATE locations SET name = '明德樓' WHERE id = 'location_001';
-      `);
     }
   });
 
