@@ -12,6 +12,7 @@ const createOrderSchema = z.strictObject({
     quantity: orderItemSchema.shape.quantity.max(maxDatabaseInteger),
   })).min(1),
 });
+const pickupInputSchema = z.strictObject({});
 
 type OrderLine = Omit<OrderItem, "id" | "order_id">;
 type OrderDetails = Order & {
@@ -22,7 +23,8 @@ type OrderDetails = Order & {
 
 export class OrderError extends Error {
   constructor(
-    readonly code: "VALIDATION_ERROR" | "FORBIDDEN" | "NOT_FOUND" | "ORDERING_CLOSED",
+    readonly code: "VALIDATION_ERROR" | "FORBIDDEN" | "NOT_FOUND" | "ORDERING_CLOSED"
+      | "PICKUP_NOT_STARTED" | "INVALID_ORDER_STATUS",
     message: string,
   ) {
     super(message);
@@ -45,6 +47,22 @@ export async function listOrders(db: Db, user: AuthenticatedUser, eventId: strin
     if (event.user_id !== user.id) throw new OrderError("FORBIDDEN", "只能查詢自家場次的訂單。");
   }
 
+  return queryOrderDetails(db, {
+    eventId,
+    studentId: user.role === "student" ? user.id : null,
+    vendorUserId: user.role === "vendor" ? user.id : null,
+  });
+}
+
+async function queryOrderDetails(
+  db: Pick<Db, "query">,
+  { eventId = null, studentId = null, vendorUserId = null, orderId = null }: {
+    eventId?: string | null;
+    studentId?: string | null;
+    vendorUserId?: string | null;
+    orderId?: string | null;
+  },
+): Promise<OrderDetails[]> {
   const { rows } = await db.query<OrderDetails>(`
     SELECT o.id, o.event_id, o.student_id, o.status, o.collected_at, o.total_amount, o.created_at,
       r.id AS review_id,
@@ -64,9 +82,47 @@ export async function listOrders(db: Db, user: AuthenticatedUser, eventId: strin
     WHERE ($1::text IS NULL OR o.event_id = $1)
       AND ($2::text IS NULL OR o.student_id = $2)
       AND ($3::text IS NULL OR v.user_id = $3)
+      AND ($4::text IS NULL OR o.id = $4)
     ORDER BY o.created_at DESC, o.id
-  `, [eventId, user.role === "student" ? user.id : null, user.role === "vendor" ? user.id : null]);
+  `, [eventId, studentId, vendorUserId, orderId]);
   return rows;
+}
+
+export async function confirmPickup(
+  db: Db, user: AuthenticatedUser, orderId: string, input: unknown,
+): Promise<OrderDetails> {
+  if (user.role !== "vendor") throw new OrderError("FORBIDDEN", "只有場次所屬廠商可以確認取餐。");
+  if (!orderSchema.shape.id.safeParse(orderId).success || !pickupInputSchema.safeParse(input).success) {
+    throw new OrderError("VALIDATION_ERROR", "請提供有效的訂單識別碼及空的 JSON 物件。");
+  }
+
+  return db.transaction(async tx => {
+    const { rows: [order] } = await tx.query<{ user_id: string; status: Order["status"]; starts_at: string }>(`
+      SELECT v.user_id, o.status,
+        (e.service_date + s.start_time::time) AT TIME ZONE 'Asia/Taipei' AS starts_at
+      FROM orders o
+      JOIN events e ON e.id = o.event_id
+      JOIN vendors v ON v.id = e.vendor_id
+      JOIN slots s ON s.id = e.slot
+      WHERE o.id = $1
+      FOR UPDATE OF o
+    `, [orderId]);
+    if (!order) throw new OrderError("NOT_FOUND", "找不到指定訂單。");
+    if (order.user_id !== user.id) throw new OrderError("FORBIDDEN", "只能確認自家場次的訂單取餐。");
+    if (order.status !== "reserved") throw new OrderError("INVALID_ORDER_STATUS", "此訂單已確認取餐。");
+
+    const collectedAt = new Date();
+    if (collectedAt.getTime() < Date.parse(order.starts_at)) {
+      throw new OrderError("PICKUP_NOT_STARTED", "此場次尚未開始取餐。");
+    }
+
+    await tx.query(`
+      UPDATE orders SET status = 'collected', collected_at = $2 WHERE id = $1
+    `, [orderId, collectedAt.toISOString()]);
+    const [updatedOrder] = await queryOrderDetails(tx, { orderId, vendorUserId: user.id });
+    if (!updatedOrder) throw new Error("確認取餐後未收到訂單資料。");
+    return updatedOrder;
+  });
 }
 
 export async function listStudentOrderPickups(db: Db, studentId: string): Promise<StudentOrderPickup[]> {

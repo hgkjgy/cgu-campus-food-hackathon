@@ -2,6 +2,12 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { getVendorDemoData, type VendorDemoWorkspace } from "../../../backend/features/vendors/demo-workspace";
+import { listEvents } from "../../../backend/features/events/service";
+import { getOrderingEvent, orderServiceDate } from "../../../backend/features/orders/ordering-events";
+import { getOrderDevelopmentUser, isOrderDevelopmentAuthEnabled } from "../../../backend/shared/auth";
+import { getDb } from "../../../backend/shared/db";
+import { VendorLiveOrders } from "../../../frontend/src/features/vendor/VendorLiveOrders";
+import { VendorPrepList } from "../../../frontend/src/features/vendor/VendorPrepList";
 import type { Slot } from "../../../contract";
 import { VendorShell } from "../../../frontend/src/features/vendor/VendorShell";
 import "../../../frontend/src/features/vendor/vendor-orders.css";
@@ -28,17 +34,6 @@ function summarizeOrders(orders: Order[]) {
 }
 
 function OrderSession({ event, orders }: { event: Event; orders: Order[] }) {
-  const prepItems = new Map<string, { name: string; unitPrice: number; quantity: number; remaining: number }>();
-  for (const order of orders) {
-    for (const item of order.items) {
-      const key = JSON.stringify([item.menu_item_id, item.item_name, item.unit_price]);
-      const prep = prepItems.get(key) ?? { name: item.item_name, unitPrice: item.unit_price, quantity: 0, remaining: 0 };
-      prep.quantity += item.quantity;
-      if (order.status === "reserved") prep.remaining += item.quantity;
-      prepItems.set(key, prep);
-    }
-  }
-
   const sessionId = `vendor-orders-${event.id}`;
   const headingId = `${sessionId}-title`;
   const { portions, total } = summarizeOrders(orders);
@@ -74,24 +69,14 @@ function OrderSession({ event, orders }: { event: Event; orders: Order[] }) {
               ))}
             </div>
           </div>
-          <div>
-            <h4>備餐清單</h4>
-            <dl className="vendor-prep-list">
-              {[...prepItems].map(([key, item]) => (
-                <div key={key}>
-                  <dt>{item.name}<small>單價 {formatAmount(item.unitPrice)}</small></dt>
-                  <dd><strong>{item.remaining} 份待取餐</strong><small>共預訂 {item.quantity} 份</small></dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <VendorPrepList orders={orders} />
         </div>
       )}
     </section>
   );
 }
 
-export default async function VendorOrdersPage({
+async function VendorOrdersPreview({
   searchParams,
 }: { searchParams: Promise<{ date?: string | string[] }> }) {
   const workspace = await getVendorDemoData({ cookies: await cookies() });
@@ -169,4 +154,39 @@ export default async function VendorOrdersPage({
       )}
     </VendorShell>
   );
+}
+
+export default async function VendorOrdersPage({ searchParams }: {
+  searchParams: Promise<{ date?: string | string[]; event_id?: string | string[] }>;
+}) {
+  if (!isOrderDevelopmentAuthEnabled()) return <VendorOrdersPreview searchParams={searchParams} />;
+  const user = getOrderDevelopmentUser(await cookies());
+  if (user?.role !== "vendor") return <VendorShell activePage="orders">
+    <Link className="btn btn-primary" href="/login">以廠商身分登入</Link>
+  </VendorShell>;
+  const query = await searchParams;
+  const date = orderServiceDate(query.date);
+  const db = await getDb();
+  const { rows: [vendor] } = await db.query<{ id: string }>("SELECT id FROM vendors WHERE user_id = $1", [user.id]);
+  const events = (await listEvents(date)).filter(event => event.vendor_id === vendor?.id);
+  const selected = events.find(event => event.id === query.event_id) ?? events[0];
+  const event = selected && await getOrderingEvent(db, selected.id);
+
+  return <VendorShell activePage="orders">
+    <section className="vendor-dashboard-card">
+      <h1>訂單與取餐</h1>
+      <form action="/vendor/orders" method="get">
+        <label>選取場次日期 <input type="date" name="date" defaultValue={date} required /></label>{" "}
+        <button className="btn btn-primary" type="submit">查詢場次</button>
+      </form>
+      {events.length > 1 && <nav aria-label="自家場次">{events.map(item => <Link className="btn btn-outline"
+        key={item.id} href={{ pathname: "/vendor/orders", query: { date, event_id: item.id } }}
+        aria-current={item.id === selected?.id ? "page" : undefined}>
+        {item.slot === "lunch" ? "午餐" : "晚餐"} · {item.location_id}
+      </Link>)}</nav>}
+      {event ? <p>{event.service_date} · {event.location_name} · {event.start_time}–{event.end_time}</p>
+        : <p>這天沒有自家已核准場次。</p>}
+    </section>
+    {event && <VendorLiveOrders key={event.event_id} eventId={event.event_id} />}
+  </VendorShell>;
 }

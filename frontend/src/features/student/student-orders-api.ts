@@ -1,14 +1,10 @@
 import { z } from "zod";
-import { orderItemSchema, orderSchema } from "../../../../contract";
+import { orderItemSchema, orderSchema, reviewSchema, type OrderItem } from "../../../../contract";
 
 const studentOrderSchema = orderSchema.extend({
   review_id: orderSchema.shape.id.nullable(),
   can_review: z.boolean(),
   items: z.array(orderItemSchema.omit({ id: true, order_id: true })).min(1),
-});
-
-const studentOrdersResponseSchema = z.strictObject({
-  data: z.array(studentOrderSchema),
 });
 
 const errorResponseSchema = z.object({
@@ -25,13 +21,36 @@ export class StudentOrdersApiError extends Error {
 }
 
 export async function fetchStudentOrders(signal: AbortSignal): Promise<StudentApiOrder[]> {
+  return requestOrderData("/api/orders", z.array(studentOrderSchema), { signal });
+}
+
+export function fetchVendorOrders(eventId: string, signal: AbortSignal) {
+  return requestOrderData(`/api/orders?event_id=${encodeURIComponent(eventId)}`, z.array(studentOrderSchema), { signal });
+}
+
+export function createStudentOrder(eventId: string, items: Pick<OrderItem, "menu_item_id" | "quantity">[]) {
+  return requestOrderData("/api/orders", studentOrderSchema, { method: "POST", body: { event_id: eventId, items } });
+}
+
+export function confirmVendorPickup(orderId: string) {
+  return requestOrderData(`/api/orders/${encodeURIComponent(orderId)}/pickup`, studentOrderSchema, { method: "PATCH", body: {} });
+}
+
+export function submitOrderReview(orderId: string, rating: number, comment: string) {
+  return requestOrderData("/api/reviews", reviewSchema, { method: "POST", body: { order_id: orderId, rating, comment } });
+}
+
+async function requestOrderData<T>(url: string, schema: z.ZodType<T>, {
+  signal, method = "GET", body,
+}: { signal?: AbortSignal; method?: "GET" | "POST" | "PATCH"; body?: object }): Promise<T> {
   let response: Response;
   try {
-    response = await fetch("/api/orders", {
-      method: "GET",
+    response = await fetch(url, {
+      method,
       credentials: "same-origin",
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers: body ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
       signal,
     });
   } catch {
@@ -42,10 +61,10 @@ export async function fetchStudentOrders(signal: AbortSignal): Promise<StudentAp
   if (!response.ok) {
     const envelope = errorResponseSchema.safeParse(payload);
     const error = envelope.success ? envelope.data.error : undefined;
-    throw new StudentOrdersApiError(error?.message || "訂單載入失敗，請重試。", response.status, error?.code);
+    throw new StudentOrdersApiError(error?.message || "訂單操作失敗，請重試。", response.status, error?.code);
   }
 
-  const parsed = studentOrdersResponseSchema.safeParse(payload);
+  const parsed = z.strictObject({ data: schema }).safeParse(payload);
   if (!parsed.success) throw new StudentOrdersApiError("訂單服務回傳格式不符合約定。", response.status, "INVALID_RESPONSE");
   return parsed.data.data;
 }

@@ -22,7 +22,7 @@ const demoEmails = { student: "student@cgu.example", vendor: "vendor@cgu.example
 
 export function RoleLogin({ initialRole = "vendor", demoPassword }: { initialRole?: Role; demoPassword?: string }) {
   const router = useRouter();
-  const { signIn: signInStudent } = useStudentDemo();
+  const { signIn: signInStudent, signOut: signOutStudent } = useStudentDemo();
   const [role, setRole] = useState<Role>(initialRole);
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState(demoEmails[initialRole]);
@@ -85,6 +85,7 @@ export function RoleLogin({ initialRole = "vendor", demoPassword }: { initialRol
       return;
     }
     if (role === "vendor") {
+      signOutStudent();
       document.cookie = `vendor_session=${address.includes("002") ? "vendor_session_002" : "vendor_session_001"}; Path=/; SameSite=Lax`;
       router.replace("/vendor/dashboard");
       return;

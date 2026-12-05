@@ -1,0 +1,44 @@
+.student-order-flow {
+  display: grid;
+  gap: 16px;
+}
+
+.student-order-flow .calendar-card {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.student-order-flow form label,
+.student-order-flow .flow-stepper,
+.student-order-flow .flow-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.student-order-flow input[type="date"] {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.student-order-flow .flow-list {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-order-flow .flow-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}

@@ -233,6 +233,29 @@
 .student-order-meta dd { margin: 0; color: var(--ink); }
 .student-order-review { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; color: var(--order-green); font-size: 13px; font-weight: 800; }
 .student-order-review .btn { cursor: pointer; }
+.student-review-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, 92vw);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--white);
+}
+.student-review-dialog::backdrop { background: var(--vendor-backdrop); }
+.student-review-dialog form, .student-review-dialog label { display: grid; gap: 8px; }
+.student-review-dialog form { margin-top: 12px; }
+.student-review-dialog :is(select, textarea) {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.student-review-dialog textarea { min-height: 5rem; resize: vertical; }
+.student-order-review-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .student-order-dialog {
   width: min(430px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
