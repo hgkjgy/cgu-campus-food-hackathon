@@ -37,6 +37,7 @@
 | 方法 | 路徑 | 權限與範圍 | 負責人 |
 | --- | --- | --- | --- |
 | GET | /api/health | 不需登入 | D |
+| GET | /api/campus-directory | admin，查詢餐車與場地的名稱對照 | B |
 | GET | /api/vendors/me | vendor，自家資料 | A |
 | PATCH | /api/vendors/me | vendor，自家資料 | A |
 | GET | /api/menu-items | 已登入；見下方查詢條件 | A |
@@ -276,6 +277,16 @@ reserved 與 collected 都納入統計；確認取餐及新增評論不會改變
 公開清單不得回傳 order_id、student_id 或學生姓名。rating_average 為實際評分算術平均，前端顯示一位小數。沒有評論時回傳 review_count=0、rating_average=null、items=[]，畫面顯示「尚無評論」。
 
 第一版不提供評論修改、照片上傳、商家回覆或多層留言。
+
+## 校方餐車與場地名稱對照
+
+`GET /api/campus-directory` 讀取共用資料庫的餐車及場地，各清單依 `id` 排序。每筆資料包含 `id` 與 `name`，供校方審核與月曆顯示申請或場次中的 `vendor_id`、`location_id`。
+
+```json
+{"data":{"vendors":[{"id":"vendor_002","name":"測試餐車乙"}],"locations":[{"id":"location_001","name":"明德樓"}]}}
+```
+
+未登入回傳 401，非校方身分回傳 403。
 
 ## 變更紀錄
 

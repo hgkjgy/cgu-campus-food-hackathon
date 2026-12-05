@@ -8,9 +8,17 @@ export const rootConfigFiles = ["eslint.config.js", "next.config.ts", "vitest.co
 
 const sourceExtension = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 
+export function isPublicHtmlPage(path: string): boolean {
+  return path.startsWith("public/") && /\.html?$/i.test(path);
+}
+
 export function checkSourceScope(paths: string[]): Violation[] {
   const violations: Violation[] = [];
   for (const path of paths) {
+    if (isPublicHtmlPage(path)) {
+      violations.push({ rule: "source-scope", file: path, line: 1, message: "public/ 的 HTML 頁面會繞過型別與路由檢查，請將業務頁面改為 app/ 下的 page.tsx。" });
+      continue;
+    }
     if (!sourceExtension.test(path)) continue;
     const parts = path.split("/");
     const inRoot = parts.length > 1 && sourceRoots.includes(parts[0] ?? "");
