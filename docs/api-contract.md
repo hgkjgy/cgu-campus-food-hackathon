@@ -22,11 +22,22 @@
 
 除健康檢查外，所有端點需有可辨識的登入身分。身分由後端機制取得，不信任客戶端自行傳入的角色、廠商或學生識別碼。登入端點及 session／token 方式在框架選定後由 D 補入。
 
+## 校方帳號驗證
+
+共用 `/login` 的校方選項連到 `/admin/login`。三支驗證 API 的回應均使用 `Cache-Control: no-store`。
+
+| 方法及端點 | 輸入與回應 |
+| --- | --- |
+| `POST /api/auth/login` | 傳送 `user_id` 與 `password` 的 JSON。成功回傳 `data`，包含 `id`、`name`、`role`、`vendor_id`，並設定 HttpOnly session cookie。帳密錯誤回 401。 |
+| `GET /api/auth/session` | 使用 cookie 查詢目前身分。缺少有效 session 時回 401。 |
+| `POST /api/auth/logout` | 傳送空 JSON 物件。成功時撤銷 session、清除 cookie，回傳 `data.logged_out`。 |
+
 ## 端點總表
 
 | 方法 | 路徑 | 權限與範圍 | 負責人 |
 | --- | --- | --- | --- |
 | GET | /api/health | 不需登入 | D |
+| GET | /api/campus-directory | admin，查詢餐車與場地的名稱對照 | B |
 | GET | /api/vendors/me | vendor，自家資料 | A |
 | PATCH | /api/vendors/me | vendor，自家資料 | A |
 | GET | /api/menu-items | 已登入；見下方查詢條件 | A |
@@ -88,6 +99,13 @@
 ```
 
 `GET /api/menu-imports/{id}` 回傳相同資源結構，限草稿所屬廠商讀取。這個步驟不寫入 menu_items，學生不會看到未確認草稿。
+
+### 長庚 AIR 影像辨識（第 6 批，後端）
+
+1. 後端驗證廠商身分、檔案數量、實際圖片類型與大小後，以伺服器環境變數 `AIR_API_KEY` 作 Bearer 驗證，呼叫 `POST https://air.cgu.edu.tw/mercuryapi/v1/chat/completions`。使用學校的多模態模型 `gemma-4-26b-a4b-it`。瀏覽器只呼叫本站的 `/api/menu-imports`。
+2. 將圖片放在使用者訊息的 `image_url.url`，格式為 `data:<已驗證的 MIME>;base64,<圖片資料>`。固定指示模型逐列抄錄可見餐名及價格，傳回 JSON，例如 `{"items":[{"name":"餐盒","unit_price":83,"warnings":[]},{"name":"冰茶","unit_price":null,"warnings":["價格未標示，請確認。"]}]}`。圖片中印出的文字只當辨識資料；此次呼叫不配置工具。
+3. 後端解析並驗證回傳結構，再映射為契約中的 `draft_items`。價格缺漏或模糊保留 `null` 與逐列提醒，交給廠商補價。有效空清單回 `400 NO_MENU_ITEMS`；學校服務逾時、拒絕請求或模型回傳無法解析的結構，回 `502 MENU_RECOGNITION_FAILED`。上述失敗均不建立草稿或正式商品。成功只保存自家草稿，人工確認發布沿用下方獨立端點。
+4. 單元測試使用辨識替身；串接驗收須另用無個資圖片呼叫學校模型。2026-12-05 已直接呼叫上述端點與模型，傳入合成的英文菜單 PNG，回傳 HTTP 200 與兩列：Bento Box 正確讀為 83，未標價的 Iced Tea 為 null 且有提醒。此紀錄驗證模型接收圖片與基本輸出。本站 API、中文實拍／模糊價格、儲存及跨廠商權限仍須由第 6 批驗收。
 
 辨識服務失敗回傳 502／`MENU_RECOGNITION_FAILED`；圖片沒有可用餐點回傳 400／`NO_MENU_ITEMS`。兩種情況都不產生正式商品，前端提示重試或手動新增。
 
@@ -266,6 +284,16 @@ reserved 與 collected 都納入統計；確認取餐及新增評論不會改變
 公開清單不得回傳 order_id、student_id 或學生姓名。rating_average 為實際評分算術平均，前端顯示一位小數。沒有評論時回傳 review_count=0、rating_average=null、items=[]，畫面顯示「尚無評論」。
 
 第一版不提供評論修改、照片上傳、商家回覆或多層留言。
+
+## 校方餐車與場地名稱對照
+
+`GET /api/campus-directory` 讀取共用資料庫的餐車及場地，各清單依 `id` 排序。每筆資料包含 `id` 與 `name`，供校方審核與月曆顯示申請或場次中的 `vendor_id`、`location_id`。
+
+```json
+{"data":{"vendors":[{"id":"vendor_002","name":"測試餐車乙"}],"locations":[{"id":"location_001","name":"明德樓"}]}}
+```
+
+未登入回傳 401，非校方身分回傳 403。
 
 ## 變更紀錄
 

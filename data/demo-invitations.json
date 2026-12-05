@@ -1,0 +1,6 @@
+[
+  {"id": "invite_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-09", "slot": "lunch", "message": "校方邀請餐車參與校園午餐活動。"},
+  {"id": "invite_002", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-12-14", "slot": "dinner", "message": "工院晚間活動預留餐車進駐時段。"},
+  {"id": "invite_003", "vendor_id": "vendor_002", "location_id": "location_002", "service_date": "2026-12-10", "slot": "dinner", "message": "校方邀請餐車於晚餐時段提供麵食。"},
+  {"id": "invite_004", "vendor_id": "vendor_002", "location_id": "location_004", "service_date": "2026-12-18", "slot": "lunch", "message": "管院午間活動邀請餐車進駐。"}
+]

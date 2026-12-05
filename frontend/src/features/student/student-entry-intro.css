@@ -14,8 +14,8 @@
   overflow: hidden;
   visibility: hidden;
   border-radius: clamp(10px, 2vw, 20px);
-  background: var(--intro-scene);
-  box-shadow: 0 18px 50px var(--intro-shadow);
+  background: var(--intro-sand);
+  box-shadow: 0 18px 50px var(--intro-shadow-tint);
 }
 
 .student-pickup-art {
@@ -58,7 +58,7 @@
   align-items: center;
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid var(--intro-line);
+  border: 1px solid var(--intro-skip-line);
   border-radius: 999px;
   background: var(--cream);
   color: var(--intro-ink);
@@ -68,7 +68,7 @@
   cursor: pointer;
 }
 
-.entry-intro-skip:hover { background: var(--intro-hover); }
+.entry-intro-skip:hover { background: var(--intro-skip-hover); }
 .entry-intro-skip:focus-visible { outline: 2px solid var(--intro-ink); outline-offset: 3px; }
 
 @keyframes pickup-reveal {

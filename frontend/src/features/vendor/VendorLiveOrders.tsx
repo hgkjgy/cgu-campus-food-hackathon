@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { confirmVendorPickup, fetchVendorOrders, StudentOrdersApiError, type StudentApiOrder } from "../student/student-orders-api";
 
+import { VendorPrepList } from "./VendorPrepList";
+
 type ListState = { orders: StudentApiOrder[]; error: string; loading: boolean };
 
 export function VendorLiveOrders({ eventId }: { eventId: string }) {
@@ -80,6 +82,7 @@ export function VendorLiveOrders({ eventId }: { eventId: string }) {
             dialog.current?.showModal();
           }}>確認取餐</button>}
       </div>)}</div>
+      {!view.error && !view.loading && orderCount > 0 && <VendorPrepList orders={view.orders} />}
     </section>
     <dialog ref={dialog} className="vendor-modal" aria-labelledby="vendor-pickup-heading"
       onCancel={event => { if (busy) event.preventDefault(); }}>

@@ -1,6 +1,6 @@
 import type { DemoData } from "../../../contract";
 import type { Db } from "./client";
-import { tableNames } from "./schema";
+import { authTableNames, tableNames } from "./schema";
 
 type Executor = Pick<Db, "query">;
 
@@ -74,5 +74,5 @@ export async function seedDemoData(db: Db, data: DemoData): Promise<void> {
 }
 
 export async function clearAllData(db: Db): Promise<void> {
-  await db.exec(`TRUNCATE TABLE ${tableNames.join(", ")}`);
+  await db.exec(`TRUNCATE TABLE ${[...tableNames, ...authTableNames].join(", ")}`);
 }

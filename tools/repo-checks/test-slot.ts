@@ -1,8 +1,9 @@
 import type { Violation } from "./tracked-files";
+import { isPublicHtmlPage } from "./scope";
 
 const featureFile = /^backend\/features\/([^/]+)\/.+/;
 const testFile = /\.test\.ts$/;
-const forbiddenScript = /\.(?:js|jsx|mjs|cjs)$/;
+const forbiddenSource = /\.(?:js|jsx|mjs|cjs|html?)$/i;
 const typescriptOnlyRoots = ["backend/features/", "backend/shared/", "frontend/src/", "app/"];
 
 export function checkTestSlots(paths: string[]): Violation[] {
@@ -36,11 +37,11 @@ function isTestFor(feature: string, path: string): boolean {
 
 export function checkTypescriptOnly(paths: string[]): Violation[] {
   return paths
-    .filter((path) => typescriptOnlyRoots.some((root) => path.startsWith(root)) && forbiddenScript.test(path))
+    .filter((path) => isPublicHtmlPage(path) || (forbiddenSource.test(path) && typescriptOnlyRoots.some((root) => path.startsWith(root))))
     .map((path) => ({
       rule: "typescript-only",
       file: path,
       line: 1,
-      message: "後端與前端原始碼只能用 TypeScript：請改成 .ts 或 .tsx。",
+      message: "後端與前端原始碼只能用 TypeScript，請改成 .ts 或 .tsx，業務頁面使用 app/ 下的 page.tsx。",
     }));
 }

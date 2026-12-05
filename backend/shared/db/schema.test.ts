@@ -139,6 +139,8 @@ describe("限制清單", () => {
         "orders:event_id->events",
         "orders:student_id->users",
         "reviews:order_id->orders",
+        "sessions:user_id->users",
+        "user_credentials:user_id->users",
         "vendors:user_id->users",
         "wishes:category_id->wish_categories",
         "wishes:student_id->users",
@@ -166,6 +168,7 @@ describe("限制清單", () => {
         "slots:end_time",
         "slots:id",
         "slots:start_time",
+        "user_credentials:password_hash",
         "users:name",
         "users:role",
         "vendors:name",
@@ -182,7 +185,7 @@ describe("唯一限制", () => {
       insert("events", { ...newEvent, service_date: "2026-12-05", slot: slotSchema.enum.lunch }),
     );
     expect(isUniqueViolation(error)).toBe(true);
-    expect(await count("events")).toBe(1);
+    expect(await count("events")).toBe(data.events.length);
   });
 
   it("同一申請的第二個場次被擋", async () => {
@@ -195,7 +198,7 @@ describe("唯一限制", () => {
       }),
     );
     expect(isUniqueViolation(error)).toBe(true);
-    expect(await count("events")).toBe(1);
+    expect(await count("events")).toBe(data.events.length);
   });
 
   it("同學生同種類的第二票被擋，不同種類可以", async () => {
@@ -263,7 +266,7 @@ describe("交易", () => {
       "SELECT status FROM applications WHERE id = 'application_002'",
     );
     expect(rows[0]?.status).toBe(applicationStatusSchema.enum.pending);
-    expect(await count("events")).toBe(1);
+    expect(await count("events")).toBe(data.events.length);
   });
 
   it("同時核准兩筆同時段申請各兩次：場次只有 1 筆、恰好一個成功", async () => {
@@ -469,6 +472,11 @@ describe("CHECK 限制", () => {
       },
     },
     {
+      name: "密碼雜湊為空字串",
+      table: "user_credentials",
+      row: { user_id: "student_001", password_hash: "" },
+    },
+    {
       name: "不在契約內的時段代號",
       table: "slots",
       row: { id: "midnight", start_time: "23:00", end_time: "23:30" },
@@ -609,6 +617,16 @@ describe("外鍵", () => {
         vendor_id: "vendor_002",
         location_id: "location_missing",
       },
+    },
+    {
+      name: "不存在的 user_id（密碼）",
+      table: "user_credentials",
+      row: { user_id: "user_missing", password_hash: "hash" },
+    },
+    {
+      name: "不存在的 user_id（session）",
+      table: "sessions",
+      row: { token_hash: "token_new", user_id: "user_missing", expires_at: "2026-12-12T10:00:00+08:00" },
     },
   ];
 

@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  createVendorProfileService,
-  demoVendorRepository,
-  VendorProfileError,
-} from "../../../../backend/features/vendors/profile";
+import { createVendorProfileService, VendorProfileError } from "../../../../backend/features/vendors/profile";
+import { pgliteVendorRepository } from "../../../../backend/features/vendors/profile-repository";
 import { developmentAuthProvider } from "../../../../backend/shared/auth";
 
-const service = createVendorProfileService(demoVendorRepository);
+const service = createVendorProfileService(pgliteVendorRepository);
 
 function errorResponse(error: unknown) {
   if (error instanceof VendorProfileError) {

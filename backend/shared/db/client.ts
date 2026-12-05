@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { PGlite, types } from "@electric-sql/pglite";
 import { demoDataSchema } from "../../../contract";
 import demoDataJson from "../../../data/demo-data.json";
+import { ensureSeedCredentials } from "./credentials";
 import { schemaSql } from "./schema";
 import { seedDemoData } from "./seed";
 
@@ -73,6 +74,7 @@ async function openDefaultDb(): Promise<Db> {
   try {
     const { rows } = await db.query<{ count: number }>("SELECT count(*)::int AS count FROM users");
     if (rows[0]?.count === 0) await seedDemoData(db, demoDataSchema.parse(demoDataJson));
+    await ensureSeedCredentials(db);
     if (isNew) writeFileSync(join(dataDir, dbMarkerFile), "campusbus 專案的本機資料庫，由 getDb 建立\n");
   } catch (error) {
     // 匯入範例資料失敗：先關掉實例再丟出，下一次 getDb 才能重新開
