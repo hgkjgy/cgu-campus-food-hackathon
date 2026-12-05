@@ -16,6 +16,9 @@ const admin = "student_order_test_session=admin_session_001";
 const vendorOne = "vendor_session=vendor_session_001";
 const vendorTwo = "vendor_session=vendor_session_002";
 const reservation = { event_id: "event_001", items: [{ menu_item_id: "item_001", quantity: 2 }] };
+const firstEventStaffOrders = ["order_002", "order_001"].map(id => ({ id, can_review: false }));
+const allStaffOrders = ["order_005", "order_004", "order_003", "order_002", "order_001"]
+  .map(id => ({ id, can_review: false }));
 let db: Db;
 
 function get(cookie = "", query = "") {
@@ -72,10 +75,14 @@ describe("GET/POST /api/orders", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     await expect(response.json()).resolves.toMatchObject({
-      data: [{
-        id: "order_001", student_id: "student_001", review_id: "review_001", can_review: false,
-        items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 }],
-      }],
+      data: [
+        { id: "order_005", student_id: "student_001" },
+        { id: "order_003", student_id: "student_001" },
+        {
+          id: "order_001", student_id: "student_001", review_id: "review_001", can_review: false,
+          items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 }],
+        },
+      ],
     });
     await expect((await get(studentTwo, "?event_id=event_001")).json()).resolves.toMatchObject({
       data: [{ id: "order_002", student_id: "student_002", review_id: null, can_review: false }],
@@ -87,9 +94,9 @@ describe("GET/POST /api/orders", () => {
     expect((await get(vendorOne)).status).toBe(400);
     expect((await get(vendorOne, "?event_id=missing")).status).toBe(404);
     expect((await get(vendorTwo, "?event_id=event_001")).status).toBe(403);
-    const orders = { data: [{ id: "order_002", can_review: false }, { id: "order_001", can_review: false }] };
+    const orders = { data: firstEventStaffOrders };
     await expect((await get(vendorOne, "?event_id=event_001")).json()).resolves.toMatchObject(orders);
-    await expect((await get(admin)).json()).resolves.toMatchObject(orders);
+    await expect((await get(admin)).json()).resolves.toMatchObject({ data: allStaffOrders });
     await expect((await get(admin, "?event_id=event_001")).json()).resolves.toMatchObject(orders);
     await expect((await get(admin, "?event_id=missing")).json()).resolves.toEqual({ data: [] });
   });
@@ -98,11 +105,13 @@ describe("GET/POST /api/orders", () => {
     await db.exec("UPDATE orders SET status = 'collected', collected_at = created_at WHERE id = 'order_002'");
     try {
       await expect((await get(studentTwo)).json()).resolves.toMatchObject({
-        data: [{ id: "order_002", can_review: true, review_id: null }],
+        data: [
+          { id: "order_004", can_review: false, review_id: null },
+          { id: "order_002", can_review: true, review_id: null },
+        ],
       });
-      const staffOrders = { data: [{ id: "order_002", can_review: false }, { id: "order_001", can_review: false }] };
-      await expect((await get(vendorOne, "?event_id=event_001")).json()).resolves.toMatchObject(staffOrders);
-      await expect((await get(admin)).json()).resolves.toMatchObject(staffOrders);
+      await expect((await get(vendorOne, "?event_id=event_001")).json()).resolves.toMatchObject({ data: firstEventStaffOrders });
+      await expect((await get(admin)).json()).resolves.toMatchObject({ data: allStaffOrders });
     } finally {
       await db.exec("UPDATE orders SET status = 'reserved', collected_at = NULL WHERE id = 'order_002'");
     }
@@ -114,14 +123,23 @@ describe("GET/POST /api/orders", () => {
       event_id: "event_001", service_date: "2026-12-05", slot: "lunch",
       location_name: "明德樓", start_time: "11:00", end_time: "14:00",
     };
-    await expect(listStudentOrderPickups(db, "student_001")).resolves.toEqual([pickup]);
+    const otherPickups = [
+      { event_id: "event_002", service_date: "2026-12-05", slot: "dinner", location_name: "蘊德樓", start_time: "17:00", end_time: "20:00" },
+      { event_id: "event_004", service_date: "2026-12-12", slot: "dinner", location_name: "管院", start_time: "17:00", end_time: "20:00" },
+    ];
+    async function studentPickups() {
+      return (await listStudentOrderPickups(db, "student_001"))
+        .sort((left, right) => left.event_id.localeCompare(right.event_id));
+    }
+    await expect(studentPickups()).resolves.toEqual([pickup, ...otherPickups]);
     await db.exec(`
       UPDATE slots SET end_time = '13:00' WHERE id = 'lunch';
       UPDATE locations SET name = '工院測試場地' WHERE id = 'location_001';
     `);
     try {
-      await expect(listStudentOrderPickups(db, "student_001")).resolves.toEqual([
+      await expect(studentPickups()).resolves.toEqual([
         { ...pickup, location_name: "工院測試場地", end_time: "13:00" },
+        ...otherPickups,
       ]);
     } finally {
       await db.exec(`

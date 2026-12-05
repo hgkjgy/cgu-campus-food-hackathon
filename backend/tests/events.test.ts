@@ -12,7 +12,11 @@ test("只傳回指定日期的契約場次", async () => {
   const db = await createTestDb({ seed: true });
   injected.getDb.mockResolvedValue(db);
   try {
-    expect(await listEvents("2026-12-05")).toMatchObject([{ id: "event_001", location_id: "location_001" }]);
+    const events = await listEvents("2026-12-05");
+    expect(events.sort((left, right) => left.id.localeCompare(right.id))).toMatchObject([
+      { id: "event_001", location_id: "location_001", service_date: "2026-12-05", slot: "lunch" },
+      { id: "event_002", location_id: "location_002", service_date: "2026-12-05", slot: "dinner" },
+    ]);
     expect(await listEvents("2099-12-05")).toEqual([]);
   } finally {
     await db.close();
