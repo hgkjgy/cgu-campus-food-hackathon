@@ -1,3 +1,4 @@
+import { developmentAuthProvider } from "../shared/auth";
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
@@ -53,10 +54,13 @@ it("校方帳密登入後能查詢身分，登出後原有的 session 也會失�
   expect(cookieJar.set).toHaveBeenCalledWith(cookieName, expect.any(String),
     expect.objectContaining({ httpOnly: true, sameSite: "lax", path: "/" }));
   expect(await (await session()).json()).toEqual(expected);
+  const incoming = new NextRequest("http://localhost/admin", { headers: { cookie: cookieName + "=" + token } });
+  expect(await developmentAuthProvider.getCurrentUser(incoming)).toEqual({ id: "admin_001", role: "admin" });
   expect((await logout(request("logout", {}))).status).toBe(200);
   expect(values.has(cookieName)).toBe(false);
 
   expect(token).toBeTruthy();
   if (token) values.set(cookieName, token);
+  expect(await developmentAuthProvider.getCurrentUser(incoming)).toBeNull();
   expect((await session()).status).toBe(401);
 });

@@ -17,7 +17,7 @@ const roles: Record<Role, RoleCopy> = {
 
 const locations = ["明德樓", "蘊德樓", "工院", "管院"];
 
-export function RoleLogin() {
+export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEntryHref?: string }) {
   const router = useRouter();
   const { signIn: signInStudent } = useStudentDemo();
   const [role, setRole] = useState<Role>("vendor");
@@ -93,7 +93,10 @@ export function RoleLogin() {
         </div>
         <div className="role-login-context"><span className="role-context-icon">{copy.icon}</span><div><strong>{copy.title}</strong><p>{copy.description}</p></div></div>
         {role === "admin" ? (
-          <div className="role-login-form"><Link className="role-primary-button" href="/admin/login">前往校方登入</Link></div>
+          <div className="role-login-form">
+            <Link className="btn role-primary-button" href={adminEntryHref}>{adminEntryHref === "/admin/login" ? "前往校方登入" : "前往校方審核"}</Link>
+            {adminEntryHref === "/admin/applications" && <Link className="role-text-button" href="/admin/applications?demo=1">查看校方展示</Link>}
+          </div>
         ) : register && role === "vendor" ? (
           <form className="role-login-form" onSubmit={submit}><div className="role-form-grid"><label>餐車名稱<input value={truckName} onChange={(event) => setTruckName(event.target.value)} placeholder="例如：長庚好食餐車" required /></label><label>聯絡人<input value={contactName} onChange={(event) => setContactName(event.target.value)} placeholder="姓名" required /></label></div><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>密碼<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label><label>確認密碼<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required /></label><p className="role-form-hint">註冊後可再補充營業資訊與菜單。正式資格審核會由校方處理。</p>{error && <p className="role-login-error" role="alert">{error}</p>}<button className="role-primary-button" type="submit">建立餐車帳號</button><button className="role-text-button" type="button" onClick={() => { setRegister(false); setError(""); }}>已有帳號，回到登入</button></form>
         ) : (
