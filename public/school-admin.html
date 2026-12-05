@@ -108,6 +108,44 @@
     .notice p { margin-bottom: 9px; }
     .page-head { margin: 4px 0 20px; }
     .page-head h1 { margin-bottom: 7px; }
+    .hero-action { margin-top: 14px; }
+    .toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 19px; }
+    .field { display: grid; gap: 4px; color: var(--muted); font-size: .88rem; font-weight: 700; }
+    .field input, .field select, .field textarea { width: 100%; min-width: 0; padding: 8px 11px; border: 1px solid #adbfba; border-radius: 8px; background-color: white; color: var(--ink); font: 400 1rem/1.45 var(--sans); }
+    .field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--teal) 50%), linear-gradient(135deg, var(--teal) 50%, transparent 50%); background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+    .field textarea { resize: vertical; }
+    .search { min-width: min(100%, 220px); flex: 1; max-width: 360px; }
+    .actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    .button.small { min-height: 36px; padding: 5px 13px; }
+    .button.reject { color: #863d36; border-color: #d8afa7; background: #fff7f4; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { color: var(--muted); background: #f2f6f2; font-size: .85rem; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid #e2e9e5; }
+    .vendor-cell { display: flex; align-items: center; gap: 10px; }
+    .feedback { margin-bottom: 15px; padding: 10px 13px; border-radius: 8px; color: #215c4c; background: #e6f5ec; }
+    .feedback:empty { display: none; }
+    dialog { width: min(470px, calc(100vw - 28px)); padding: 0; color: var(--ink); border: 1px solid #a8bfb4; border-radius: 16px; box-shadow: 0 18px 80px #122b3744; }
+    dialog::backdrop { background: #15283e70; }
+    .dialog-inner { padding: 22px; border-top: 5px solid var(--teal); }
+    .dialog-inner .actions { margin-top: 18px; }
+    .close { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); background: white; border-radius: 9px; color: var(--navy); font-size: 1.4rem; }
+    .facts { display: grid; gap: 8px; margin-bottom: 16px; }
+    .facts div { display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 8px; }
+    .facts dt { color: var(--muted); }
+    .facts dd { font-weight: 700; overflow-wrap: anywhere; }
+    .warning { color: #77461a; background: #fff0d4; padding: 9px 12px; border-radius: 8px; }
+    .warning:empty { display: none; }
+    .button:disabled { cursor: not-allowed; }
+    @media (max-width: 900px) {
+      .app-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .app-table, .app-table tbody { display: block; }
+      .app-table tr { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+      .app-table td { padding: 0; border: 0; }
+      .app-table td:first-child { grid-area: 1 / 1; }
+      .app-table td:nth-child(2), .app-table td:nth-child(3) { grid-column: 1; font-size: .85rem; color: var(--muted); }
+      .app-table td:nth-child(4) { grid-area: 1 / 2; align-self: center; justify-self: end; }
+      .app-table td:last-child { grid-area: 2 / 2 / span 2; align-self: center; }
+    }
     footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 13px; color: var(--muted); font-size: .8rem; }
     @media (min-width: 760px) and (max-width: 1060px) {
       .shell { grid-template-columns: 174px minmax(0, 1fr); }
@@ -161,6 +199,7 @@
       <p class="rail-label">校方工作區</p>
       <nav class="menu" aria-label="校方主選單">
         <a href="#overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="long">管理總覽</span><span class="short">總覽</span></a>
+        <a href="#applications"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="long">申請審核</span><span class="short">審核</span></a>
       </nav>
       <div class="account"><span class="account-mark"><svg class="icon" aria-hidden="true"><use href="#i-school"/></svg></span><span><strong>校方管理端</strong><small>長庚大學</small></span></div>
     </aside>
@@ -179,7 +218,7 @@
   <template id="overview-template">
     <section class="hero">
       <div class="hero-copy"><div class="date-line"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><time></time></div>
-        <h1>校園餐車管理台</h1><p data-summary></p>
+        <h1>校園餐車管理台</h1><p data-summary></p><a class="button primary hero-action" href="#applications">處理進駐申請</a>
       </div>
       <img class="hero-art" src="images/student/campus-lunch.webp" alt="校園樹蔭下，學生在橘色餐車前領餐" width="1400" height="700">
     </section>
@@ -189,10 +228,38 @@
       <div class="metric"><dt>累計學生許願</dt><dd><span data-count="wishes"></span><small>票</small></dd><span aria-hidden="true" class="tile-icon rose"><svg class="icon"><use href="#i-heart"/></svg></span></div>
     </dl>
     <div class="columns">
-      <section class="panel"><div class="panel-head"><h2><span class="marked">待審名單</span></h2></div><ul class="list" data-pending></ul></section>
+      <section class="panel"><div class="panel-head"><h2><span class="marked">待審名單</span></h2><a class="text-link" href="#applications">查看申請</a></div><ul class="list" data-pending></ul></section>
       <section class="panel"><div class="panel-head"><h2><span class="marked">當日出攤</span></h2></div><div data-agenda></div></section>
     </div>
   </template>
+  <template id="applications-template">
+    <header class="page-head"><h1>申請審核</h1><p class="muted">核對進駐日期、場地與時段，核准後會建立場次。</p></header>
+    <section class="panel">
+      <div class="toolbar">
+        <label class="field"><span id="application-status-label">申請狀態</span><select aria-labelledby="application-status-label" data-filter><option value="pending">待審核</option><option value="approved">已核准</option><option value="rejected">已退回</option><option value="all">全部狀態</option></select></label>
+        <label class="field search">搜尋申請<input type="search" placeholder="餐車名稱或申請編號" data-search></label>
+      </div>
+      <p class="feedback" role="status" data-result></p>
+      <div class="panel-head"><h2><span class="marked">進駐申請</span></h2><span class="meta" data-total aria-live="polite"></span></div>
+      <table class="app-table" aria-label="進駐申請"><thead><tr><th scope="col">餐車</th><th scope="col">日期與時段</th><th scope="col">場地</th><th scope="col">狀態</th><th scope="col">操作</th></tr></thead><tbody></tbody></table>
+      <p class="empty" data-empty hidden>沒有符合條件的申請。</p>
+    </section>
+  </template>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="dialog-inner">
+      <header class="panel-head"><h2 id="review-title">進駐申請</h2><button class="close" type="button" aria-label="關閉申請明細">×</button></header>
+      <dl class="facts" data-facts></dl>
+      <form>
+        <label class="field" data-reason-field hidden>退回理由（必填）<textarea rows="3" name="reason"></textarea></label>
+        <p class="warning" data-warning role="status"></p>
+        <div class="actions">
+          <button class="button" type="button" data-back hidden>返回明細</button>
+          <button class="button reject" type="button" data-reject>退回申請</button>
+          <button class="button primary" type="submit" data-submit>核准並建立場次</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
   <script>
     "use strict";
     const live = new URLSearchParams(location.search).get("mode") === "live";
@@ -246,6 +313,26 @@
     const getApplications = () => live ? readList("applications") : sampleApplications;
     const getEvents = date => live ? readList("events?" + new URLSearchParams({ service_date: date })) : sampleEvents.filter(item => item.service_date === date);
     const getWishes = () => live ? readList("wish-categories") : sampleWishes;
+    const sharesSlot = (a, b) => a.service_date === b.service_date && a.location_id === b.location_id && a.slot === b.slot;
+    async function reviewApplication(item, payload) {
+      if (live) {
+        const result = await request("applications/" + encodeURIComponent(item.id), {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        if (result.application?.id !== item.id || result.application.status !== payload.status ||
+            (payload.status === "approved" && result.event?.application_id !== item.id)) {
+          throw new Error("未取得完整審核結果，請重新讀取申請狀態。");
+        }
+        return;
+      }
+      if (item.status !== "pending") throw new Error("這筆申請已審核過。");
+      if (payload.status === "approved") {
+        if (sampleEvents.some(event => sharesSlot(event, item))) throw new Error("排程衝突，此場地與時段已有餐車。");
+        sampleEvents.push(eventFrom(item));
+      }
+      item.status = payload.status;
+      item.reject_reason = payload.reject_reason || null;
+    }
     const siteName = item => item.location_name || (!live && sampleLocations[item.location_id]) || item.location_id;
     const vendorName = item => item.vendor_name || item.vendor_id;
     const formatNumber = value => value.toLocaleString("zh-TW");
@@ -318,7 +405,129 @@
       view.querySelector("[data-agenda]").append(renderAgenda(events));
       return view;
     }
-    const pages = { overview: { title: "管理總覽", draw: overview } };
+    let applicationFilter = "pending";
+    let applicationSearch = "";
+    let reviewNotice = "";
+    let reviewVersion = 0;
+    async function openReview(item) {
+      const version = ++reviewVersion;
+      const dialog = document.querySelector("#review-dialog");
+      const form = dialog.querySelector("form");
+      const facts = dialog.querySelector("[data-facts]");
+      const warning = dialog.querySelector("[data-warning]");
+      const reasonField = dialog.querySelector("[data-reason-field]");
+      const reason = form.elements.reason;
+      const submit = dialog.querySelector("[data-submit]");
+      const reject = dialog.querySelector("[data-reject]");
+      const back = dialog.querySelector("[data-back]");
+      const close = dialog.querySelector(".close");
+      const pending = item.status === "pending";
+      let rejecting = false, saving = false, checking = pending, conflict = "";
+      facts.replaceChildren();
+      const details = [
+        ["餐車", vendorName(item)], ["申請編號", item.id], ["進駐日期", item.service_date],
+        ["場地", siteName(item)], ["時段", slots[item.slot].label + " " + slots[item.slot].time], ["狀態", statusNames[item.status]]
+      ];
+      if (item.reject_reason) details.push(["退回理由", item.reject_reason]);
+      for (const [label, value] of details) {
+        const group = el("div"); group.append(el("dt", "", label), el("dd", "", value)); facts.append(group);
+      }
+      function updateControls() {
+        reasonField.hidden = !rejecting;
+        reason.required = rejecting; reason.disabled = !rejecting || saving;
+        reject.hidden = !pending || rejecting; reject.disabled = saving;
+        back.hidden = !rejecting; back.disabled = saving;
+        submit.hidden = !pending; submit.disabled = saving || (!rejecting && (checking || Boolean(conflict)));
+        submit.textContent = saving ? "送出中…" : rejecting ? "確認退回" : "核准並建立場次";
+        close.disabled = saving;
+      }
+      reason.value = ""; reason.setCustomValidity("");
+      reason.oninput = () => reason.setCustomValidity("");
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (saving || submit.disabled || !pending) return;
+        const text = reason.value.trim();
+        if (rejecting && !text) {
+          reason.setCustomValidity("請填寫退回理由。"); reason.reportValidity(); return;
+        }
+        const payload = rejecting ? { status: "rejected", reject_reason: text } : { status: "approved" };
+        saving = true; warning.textContent = ""; updateControls();
+        try {
+          await reviewApplication(item, payload);
+          reviewNotice = vendorName(item) + (rejecting ? "的申請已退回。" : "已核准，場次已排入 " + item.service_date + "。");
+        } catch (error) {
+          if (error.code === "INVALID_STATUS") reviewNotice = "這筆申請已被處理，已重新讀取最新狀態。";
+          else {
+            const scheduleConflict = !rejecting && error.code === "SCHEDULE_CONFLICT";
+            if (scheduleConflict) conflict = "排程衝突，此場地與時段已被占用。";
+            warning.textContent = scheduleConflict ? conflict : error.message;
+            saving = false; updateControls(); return;
+          }
+        }
+        if (version === reviewVersion) {
+          dialog.close();
+          if (location.hash === "#applications") await renderPage(true);
+        }
+      };
+      reject.onclick = () => { rejecting = true; warning.textContent = ""; updateControls(); reason.focus(); };
+      back.onclick = () => { rejecting = false; warning.textContent = conflict; updateControls(); reject.focus(); };
+      close.onclick = () => dialog.close();
+      dialog.oncancel = event => { if (saving) event.preventDefault(); };
+      warning.textContent = pending ? "正在核對場地與時段…" : "";
+      updateControls(); dialog.showModal();
+      if (!pending) return;
+      try {
+        const events = await getEvents(item.service_date);
+        const occupied = events.find(event => sharesSlot(event, item));
+        if (occupied) conflict = "排程衝突，" + vendorName(occupied) + "已排入此場地與時段。";
+      } catch {
+        if (version === reviewVersion && dialog.open && !rejecting) warning.textContent = "暫時無法預查排程，送出時將由校方服務檢查。";
+      } finally {
+        if (version === reviewVersion && dialog.open) {
+          checking = false;
+          if (!rejecting && (conflict || warning.textContent === "正在核對場地與時段…")) warning.textContent = conflict;
+          updateControls();
+        }
+      }
+    }
+    async function applicationsPage() {
+      const applications = await getApplications();
+      const view = document.querySelector("#applications-template").content.cloneNode(true);
+      const filter = view.querySelector("[data-filter]"), search = view.querySelector("[data-search]");
+      const total = view.querySelector("[data-total]"), empty = view.querySelector("[data-empty]");
+      const table = view.querySelector("table"), body = table.tBodies[0];
+      const result = view.querySelector("[data-result]");
+      filter.value = applicationFilter; search.value = applicationSearch;
+      result.textContent = reviewNotice; reviewNotice = "";
+      function updateList() {
+        const query = applicationSearch.trim().toLocaleLowerCase();
+        const visible = applications.filter(item =>
+          (applicationFilter === "all" || item.status === applicationFilter) &&
+          [vendorName(item), item.id].some(value => value.toLocaleLowerCase().includes(query)));
+        body.replaceChildren();
+        for (const item of visible) {
+          const row = body.insertRow();
+          const name = el("div", "vendor-cell");
+          name.append(foodMark(item.category_id), el("strong", "", vendorName(item)));
+          row.insertCell().append(name);
+          row.insertCell().textContent = item.service_date + " · " + slots[item.slot].label;
+          row.insertCell().textContent = siteName(item);
+          row.insertCell().append(statusBadge(item.status));
+          const action = el("button", "button small", item.status === "pending" ? "審核" : "查看");
+          action.setAttribute("aria-label", action.textContent + vendorName(item) + "的申請");
+          action.onclick = () => openReview(item);
+          row.insertCell().append(action);
+        }
+        total.textContent = visible.length + " 件"; table.hidden = !visible.length; empty.hidden = Boolean(visible.length);
+      }
+      filter.onchange = () => { applicationFilter = filter.value; updateList(); };
+      search.oninput = () => { applicationSearch = search.value; updateList(); };
+      updateList(); return view;
+    }
+    const pages = {
+      overview: { title: "管理總覽", draw: overview },
+      applications: { title: "申請審核", draw: applicationsPage }
+    };
     const content = document.querySelector("#content");
     let renderVersion = 0;
     async function renderPage(focus = false) {
