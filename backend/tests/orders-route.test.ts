@@ -18,8 +18,10 @@ const vendorOne = "vendor_session=vendor_session_001";
 const vendorTwo = "vendor_session=vendor_session_002";
 const reservation = { event_id: "event_001", items: [{ menu_item_id: "item_001", quantity: 2 }] };
 const firstEventStaffOrders = ["order_002", "order_001"].map(id => ({ id, can_review: false }));
-const allStaffOrders = ["order_005", "order_004", "order_003", "order_002", "order_001"]
-  .map(id => ({ id, can_review: false }));
+const allStaffOrders = [
+  "order_005", "order_004", "order_003", "order_002", "order_001", "order_006",
+  "order_007", "order_008", "order_009", "order_010", "order_011", "order_012",
+].map(id => ({ id, can_review: false }));
 // student_002 另一筆不相干的訂單（event_003），取餐流程不應動到它。
 const studentTwoOtherOrder = {
   id: "order_004", event_id: "event_003", student_id: "student_002", status: "reserved",
@@ -96,6 +98,44 @@ describe("order routes", () => {
           id: "order_001", student_id: "student_001", review_id: "review_001", can_review: false,
           items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 }],
         },
+        {
+          id: "order_006", student_id: "student_001", event_id: "event_009", status: "reserved", total_amount: 180,
+          review_id: null, can_review: false,
+          items: [
+            { menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 },
+            { menu_item_id: "item_002", item_name: "特製餐盒", unit_price: 100, quantity: 1 },
+          ],
+        },
+        {
+          id: "order_007", student_id: "student_001", event_id: "event_010", status: "reserved", total_amount: 180,
+          review_id: null, can_review: false,
+          items: [{ menu_item_id: "item_008", item_name: "青醬義大利麵", unit_price: 90, quantity: 2 }],
+        },
+        {
+          id: "order_008", student_id: "student_001", event_id: "event_011", status: "collected", total_amount: 115,
+          collected_at: "2026-12-04T11:48:00+08:00", review_id: null, can_review: true,
+          items: [{ menu_item_id: "item_013", item_name: "炙烤鯖魚飯", unit_price: 115, quantity: 1 }],
+        },
+        {
+          id: "order_009", student_id: "student_001", event_id: "event_008", status: "collected", total_amount: 90,
+          collected_at: "2026-12-02T12:26:00+08:00", review_id: "review_002", can_review: false,
+          items: [{ menu_item_id: "item_008", item_name: "青醬義大利麵", unit_price: 90, quantity: 1 }],
+        },
+        {
+          id: "order_010", student_id: "student_001", event_id: "event_012", status: "reserved", total_amount: 85,
+          created_at: "2026-11-29T18:10:00+08:00", collected_at: null, review_id: null, can_review: false,
+          items: [{ menu_item_id: "item_018", item_name: "田園豆腐餐盒", unit_price: 85, quantity: 1 }],
+        },
+        {
+          id: "order_011", student_id: "student_001", event_id: "event_007", status: "collected", total_amount: 80,
+          collected_at: "2026-11-27T12:05:00+08:00", review_id: null, can_review: true,
+          items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 1 }],
+        },
+        {
+          id: "order_012", student_id: "student_001", event_id: "event_006", status: "collected", total_amount: 170,
+          collected_at: "2026-11-20T12:10:00+08:00", review_id: null, can_review: true,
+          items: [{ menu_item_id: "item_009", item_name: "番茄蔬菜麵", unit_price: 85, quantity: 2 }],
+        },
       ],
     });
     await expect((await get(studentTwo, "?event_id=event_001")).json()).resolves.toMatchObject({
@@ -141,11 +181,22 @@ describe("order routes", () => {
       { event_id: "event_002", service_date: "2026-12-05", slot: "dinner", location_name: "蘊德樓", start_time: "17:00", end_time: "20:00" },
       { event_id: "event_004", service_date: "2026-12-12", slot: "dinner", location_name: "管院", start_time: "17:00", end_time: "20:00" },
     ];
+    const lunchHours = { slot: "lunch", start_time: "11:00" };
+    // 學生端展示訂單的場次；午餐場次的結束時間跟著 slots 走，event_012 的場地名稱跟著 location_001 走
+    const demoPickups = (lunchEnd: string, firstLocation: string) => [
+      { event_id: "event_006", service_date: "2026-11-20", location_name: "管院", ...lunchHours, end_time: lunchEnd },
+      { event_id: "event_007", service_date: "2026-11-27", location_name: "工院", ...lunchHours, end_time: lunchEnd },
+      { event_id: "event_008", service_date: "2026-12-02", location_name: "管院", ...lunchHours, end_time: lunchEnd },
+      { event_id: "event_009", service_date: "2026-12-04", location_name: "工院", ...lunchHours, end_time: lunchEnd },
+      { event_id: "event_010", service_date: "2026-12-04", location_name: "管院", ...lunchHours, end_time: lunchEnd },
+      { event_id: "event_011", service_date: "2026-12-04", location_name: "蘊德樓", ...lunchHours, end_time: lunchEnd },
+      { event_id: "event_012", service_date: "2026-12-04", slot: "dinner", location_name: firstLocation, start_time: "17:00", end_time: "20:00" },
+    ];
     async function studentPickups() {
       return (await listStudentOrderPickups(db, "student_001"))
         .sort((left, right) => left.event_id.localeCompare(right.event_id));
     }
-    await expect(studentPickups()).resolves.toEqual([pickup, ...otherPickups]);
+    await expect(studentPickups()).resolves.toEqual([pickup, ...otherPickups, ...demoPickups("14:00", "明德樓")]);
     await db.exec(`
       UPDATE slots SET end_time = '13:00' WHERE id = 'lunch';
       UPDATE locations SET name = '工院測試場地' WHERE id = 'location_001';
@@ -154,6 +205,7 @@ describe("order routes", () => {
       await expect(studentPickups()).resolves.toEqual([
         { ...pickup, location_name: "工院測試場地", end_time: "13:00" },
         ...otherPickups,
+        ...demoPickups("13:00", "工院測試場地"),
       ]);
     } finally {
       await db.exec(`

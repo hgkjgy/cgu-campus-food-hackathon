@@ -7,7 +7,10 @@ import { createTestDb, type Db } from "./index";
 vi.setConfig({ hookTimeout: 30_000 });
 
 const strongPassword = "correct-horse-battery";
-const seedUserIds = ["admin_001", "student_001", "student_002", "vendor_user_001", "vendor_user_002"];
+const seedUserIds = [
+  "admin_001", "student_001", "student_002",
+  "vendor_user_001", "vendor_user_002", "vendor_user_003", "vendor_user_004", "vendor_user_005",
+];
 let db: Db;
 
 beforeAll(async () => {

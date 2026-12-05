@@ -241,7 +241,7 @@ describe("唯一限制", () => {
       }),
     );
     expect(isUniqueViolation(error)).toBe(true);
-    expect(await count("reviews")).toBe(1);
+    expect(await count("reviews")).toBe(data.reviews.length);
   });
 });
 
@@ -506,7 +506,7 @@ describe("CHECK 限制", () => {
       comment: "好".repeat(300),
       created_at: "2026-12-05T12:00:00+08:00",
     });
-    expect(await count("reviews")).toBe(2);
+    expect(await count("reviews")).toBe(data.reviews.length + 1);
   });
 
   it("評論為空字串可以寫入", async () => {
