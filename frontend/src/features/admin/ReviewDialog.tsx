@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { ApplicationStatus } from "../../../../contract/enums";
 import { resolveVendorName, resolveLocationName, type CampusDirectory } from "./campus-directory";
 import { ApplicationAlreadyReviewedError, periodLabel, overlapWindow, readEvents, reviewApplication, type ReviewItem } from "./schedule-data";
@@ -15,7 +15,7 @@ export default function ReviewDialog({ item, demo, directory, close, refreshList
   const [error, setError] = useState("");
   const name = resolveVendorName(directory, item), site = resolveLocationName(directory, item);
   const pending = item.status === "pending";
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     element?.showModal();
     return () => { element?.close(); };
