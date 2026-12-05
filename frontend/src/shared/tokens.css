@@ -87,6 +87,17 @@
   --vendor-alert-line: #ffd8cb;
   --vendor-backdrop: rgb(29 49 85 / 45%);
   --vendor-modal-shadow: rgb(29 49 85 / 20%);
+  /* 廠商週行事曆時段狀態：可申請（藍）、校方邀請（紫）、未通過（紅）的淡底與框線 */
+  --vendor-open-wash: #f4f8fc;
+  --vendor-open-line: #cfe0ee;
+  --vendor-invite: #5e4c9c;
+  --vendor-invite-soft: #f1eefa;
+  --vendor-invite-wash: #f6f3fc;
+  --vendor-invite-line: #dcd5f1;
+  --vendor-danger-soft: #fceded;
+  --vendor-danger-wash: #fdf4f4;
+  --vendor-danger-line: #edc6c6;
+  --vendor-today-soft: #fff1cf;
 }
 
 /* 學生開場動畫專用色。 */

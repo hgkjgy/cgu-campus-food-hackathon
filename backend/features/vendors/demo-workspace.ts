@@ -121,6 +121,12 @@ export async function getVendorDemoData(source: Parameters<AuthProvider["getCurr
 
   return {
     reference_date: referenceDate,
+    reference_time: data.meta.reference_time,
+    // 週行事曆每格要判斷狀態：所有場地與時段，以及被其他廠商占用的時段（不含廠商名稱）
+    locations: data.locations.map(({ id, name }) => ({ id, name })),
+    slot_definitions: data.slots.map(({ id, start_time, end_time }) => ({ id, start_time, end_time })),
+    taken_slots: allEvents.filter((event) => event.vendor_id !== vendor.id)
+      .map(({ location_id, service_date, slot }) => ({ location_id, service_date, slot })),
     calendar: calendarDays(occupied, lastApplicationDate ? [lastApplicationDate] : []),
     events,
     applications: applications.map((row) => ({

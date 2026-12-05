@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Application, MenuItem, Order, OrderItem, ServiceEvent, Slot, SlotDefinition } from "../../../../contract";
 import { VendorGreeting, VendorShell } from "./VendorShell";
+import { SlotLegend, VendorWeekBoard, type WeekBoardData } from "./VendorWeekBoard";
 
 type Session = Pick<ServiceEvent, "id" | "location_id" | "service_date" | "slot"> & { location_name: string };
 type DashboardEvent = Session & Pick<SlotDefinition, "start_time" | "end_time">;
@@ -9,11 +10,11 @@ type DashboardOrder = Pick<Order, "id" | "event_id" | "status" | "total_amount">
   items: readonly Pick<OrderItem, "item_name" | "quantity">[];
 };
 
-type DashboardData = {
+type DashboardData = Omit<WeekBoardData, "events" | "applications" | "invitations"> & {
   reference_date: string;
   events: readonly DashboardEvent[];
-  applications: readonly DashboardApplication[];
-  invitations: readonly { id: string }[];
+  applications: readonly (DashboardApplication & { reject_reason: string | null })[];
+  invitations: WeekBoardData["invitations"];
   menu_items: readonly Pick<MenuItem, "id">[];
   orders: readonly DashboardOrder[];
 };
@@ -65,60 +66,39 @@ function sessionLabel(session: Session) {
   return `${session.location_name}・${slotLabels[session.slot]}`;
 }
 
-function DashboardWeek({ referenceDate, events, pendingApplications }: {
+function DashboardWeek({ referenceDate, weekOffset, board }: {
   referenceDate: string;
-  events: readonly DashboardEvent[];
-  pendingApplications: readonly DashboardApplication[];
+  weekOffset: number;
+  board: WeekBoardData;
 }) {
   const monday = new Date(`${referenceDate}T00:00:00Z`);
-  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
-  const days = weekdays.map((weekday, offset) => {
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7 + weekOffset * 7);
+  const days = weekdays.map((_, offset) => {
     const date = new Date(monday);
     date.setUTCDate(date.getUTCDate() + offset);
-    return { weekday, date: date.toISOString().slice(0, 10) };
+    return date.toISOString().slice(0, 10);
   });
-  const range = [days[0]?.date, days.at(-1)?.date].map(date => date?.replaceAll("-", "/")).join("–");
+  const range = [days[0], days.at(-1)].map(date => date ? `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${weekdays[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7]}）` : "").join(" – ");
+  const title = weekOffset === 0 ? "本週" : weekOffset === 1 ? "下週" : weekOffset === -1 ? "上週" : "每週";
 
   return (
-    <section className="vendor-dashboard-card">
+    <section className="vendor-dashboard-card" aria-labelledby="vendor-week-title">
       <div className="vendor-dashboard-card-head">
-        <div><h2>本週進駐行事曆</h2><p>{range}</p></div>
-        <Link className="btn btn-outline btn-sm" href={calendarHref(referenceDate)}>完整行事曆 <span aria-hidden="true">→</span></Link>
+        <div><h2 id="vendor-week-title">{title}進駐行事曆</h2><p>{range}</p></div>
+        <div className="vendor-week-controls">
+          <Link className="vendor-icon-button" href={`/vendor/dashboard?week=${weekOffset - 1}`} aria-label="上一週" scroll={false}>‹</Link>
+          <Link className="btn btn-outline btn-sm" href="/vendor/dashboard" scroll={false} aria-current={weekOffset === 0 ? "true" : undefined}>本週</Link>
+          <Link className="vendor-icon-button" href={`/vendor/dashboard?week=${weekOffset + 1}`} aria-label="下一週" scroll={false}>›</Link>
+          <Link className="btn btn-outline btn-sm" href={calendarHref(days[0] ?? referenceDate)}>完整行事曆 <span aria-hidden="true">→</span></Link>
+        </div>
       </div>
-      <div className="vendor-status-legend">
-        <span><i className="legend-dot legend-dot-approved" />已核准</span>
-        <span><i className="legend-dot legend-dot-pending" />待審核</span>
-      </div>
-      <div className="vendor-week-grid">
-        {days.map(({ weekday, date }) => {
-          const approved = events.filter(event => event.service_date === date);
-          const pending = pendingApplications.filter(application => application.service_date === date);
-          const entries = [
-            ...approved.map(session => ({ session, state: "approved", label: "已核准" })),
-            ...pending.map(session => ({ session, state: "pending", label: "待審核" })),
-          ];
-          return (
-            <div className={`vendor-week-day is-${entries[0]?.state ?? "empty"}`} key={date}>
-              <div className="vendor-week-day-head">
-                <small>星期{weekday}</small><strong><time dateTime={date}>{shortDate(date)}</time></strong>
-              </div>
-              {entries.map(({ session, state, label }) => (
-                <div className={`is-${state}`} key={session.id}>
-                  <Link className="vendor-week-slot" href={calendarHref(date)}>
-                    <b>{label}</b><span>{session.location_name}</span><small>{slotLabels[session.slot]}</small>
-                  </Link>
-                </div>
-              ))}
-              {entries.length === 0 && <div className="vendor-week-empty">尚無進駐</div>}
-            </div>
-          );
-        })}
-      </div>
+      <SlotLegend />
+      <VendorWeekBoard days={days} data={board} />
     </section>
   );
 }
 
-export function VendorDashboard({ data }: { data: DashboardData | null }) {
+export function VendorDashboard({ data, weekOffset = 0 }: { data: DashboardData | null; weekOffset?: number }) {
   if (!data) {
     return (
       <VendorShell activePage="dashboard">
@@ -215,7 +195,7 @@ export function VendorDashboard({ data }: { data: DashboardData | null }) {
           ))}
         </section>
 
-        <DashboardWeek referenceDate={data.reference_date} events={events} pendingApplications={pending} />
+        <DashboardWeek referenceDate={data.reference_date} weekOffset={weekOffset} board={data} />
 
         <div className="vendor-dashboard-columns">
           <section className="vendor-dashboard-card">

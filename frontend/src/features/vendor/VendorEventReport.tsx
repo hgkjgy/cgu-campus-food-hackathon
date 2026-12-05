@@ -45,38 +45,40 @@ export function VendorEventReport({ eventId }: { eventId: string }) {
   }
 
   const { report } = view;
-  const figure = (value: string) => report ? value : view.loading ? "…" : "—";
-  return <section className="vendor-event-report" aria-label="場次統計">
-    <div className="vendor-stat-grid vendor-order-summary">
-      <div className="vendor-stat-card">
-        <span className="vendor-stat-top"><span>訂單筆數</span><b className="vendor-stat-icon vendor-stat-icon-info">單</b></span>
-        <strong>{figure(String(report?.order_count))}</strong><small>本場次成功預訂</small>
+  // 訂單數、份數與金額的卡片由 VendorLiveOrders 顯示；這裡呈現統計 API 的單品分組與合計。
+  return <section className="vendor-dashboard-card vendor-event-report" aria-label="場次統計">
+    <div className="vendor-dashboard-card-head">
+      <div>
+        <h2>單品統計</h2>
+        <p>依下單當時的餐點名稱與單價分組，待取餐與已取餐都計入預訂。</p>
       </div>
-      <div className="vendor-stat-card">
-        <span className="vendor-stat-top"><span>餐點份數</span><b className="vendor-stat-icon vendor-stat-icon-success">份</b></span>
-        <strong>{figure(String(report?.portion_count))}</strong><small>待取餐與已取餐合計</small>
-      </div>
-      <div className="vendor-stat-card">
-        <span className="vendor-stat-top"><span>預訂金額</span><b className="vendor-stat-icon vendor-stat-icon-primary">$</b></span>
-        <strong>{figure(`NT$ ${report?.total_amount}`)}</strong><small>依下單時價格計算</small>
-      </div>
+      <button className="btn btn-outline btn-sm" type="button" disabled={view.loading} onClick={reload}>
+        {view.error ? "重新載入" : "更新統計"}
+      </button>
     </div>
-    <div className="vendor-dashboard-card">
-      <div className="vendor-dashboard-card-head">
-        <div><h2>單品統計</h2><p>依下單當時的餐點名稱與單價分組</p></div>
-        <button className="btn btn-outline" type="button" disabled={view.loading} onClick={reload}>
-          {view.error ? "重新載入" : "更新統計"}
-        </button>
-      </div>
-      {view.loading && <p role="status">正在載入統計…</p>}
-      {view.error && <p role="alert">{view.error}</p>}
-      {report && !view.loading && !report.items.length && <p>這個場次還沒有訂單，目前是 0 筆、0 份、預訂金額 NT$ 0。</p>}
-      {report && report.items.length > 0 && <div className="vendor-demo-orders">
-        {report.items.map(item => <div key={`${item.menu_item_id}|${item.item_name}|${item.unit_price}`}>
-          <span><strong>{item.item_name}</strong><small>下單時單價 NT$ {item.unit_price} × {item.quantity} 份</small></span>
-          <span className="vendor-order-status is-collected">預訂金額 NT$ {item.total_amount}</span>
-        </div>)}
-      </div>}
-    </div>
+    {view.loading && <p className="vendor-orders-empty vendor-orders-loading" role="status">正在載入統計…</p>}
+    {view.error && <p className="vendor-alert" role="alert">{view.error}</p>}
+    {report && !view.loading && !report.items.length && <div className="vendor-empty-state">
+      <b aria-hidden="true">0</b>
+      <strong>這個場次還沒有訂單</strong>
+      <small>目前是 0 筆、0 份、預訂金額 NT$ 0。</small>
+    </div>}
+    {report && !view.loading && report.items.length > 0 && <table className="vendor-report-table">
+      <thead><tr><th scope="col">餐點</th><th scope="col">下單時單價</th><th scope="col">份數</th><th scope="col">預訂金額</th></tr></thead>
+      <tbody>
+        {report.items.map(item => <tr key={`${item.menu_item_id}|${item.item_name}|${item.unit_price}`}>
+          <th scope="row">{item.item_name}</th>
+          <td>NT$ {item.unit_price}</td>
+          <td>{item.quantity}</td>
+          <td>NT$ {item.total_amount}</td>
+        </tr>)}
+      </tbody>
+      <tfoot><tr>
+        <th scope="row">合計（{report.order_count} 筆訂單）</th>
+        <td />
+        <td>{report.portion_count}</td>
+        <td>NT$ {report.total_amount}</td>
+      </tr></tfoot>
+    </table>}
   </section>;
 }

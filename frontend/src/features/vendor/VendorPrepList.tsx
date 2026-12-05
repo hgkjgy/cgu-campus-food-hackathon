@@ -18,17 +18,21 @@ export function VendorPrepList({ orders }: { orders: PrepOrder[] }) {
     }
   }
 
+  const rows = [...prepItems];
+  const totalRemaining = rows.reduce((sum, [, item]) => sum + item.remaining, 0);
+  const totalQuantity = rows.reduce((sum, [, item]) => sum + item.quantity, 0);
   return (
-    <div>
-      <h4>備餐清單</h4>
-      <dl className="vendor-prep-list">
-        {[...prepItems].map(([key, item]) => (
-          <div key={key}>
-            <dt>{item.name}<small>單價 {`NT$ ${amountFormat.format(item.unitPrice)}`}</small></dt>
-            <dd><strong>{item.remaining} 份待取餐</strong><small>共預訂 {item.quantity} 份</small></dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className="vendor-prep-list">
+      {rows.map(([key, item]) => (
+        <div key={key} className={item.remaining === 0 ? "is-done" : undefined}>
+          <dt>{item.name}<small>單價 {`NT$ ${amountFormat.format(item.unitPrice)}`}</small></dt>
+          <dd><strong>{item.remaining} 份待取餐</strong><small>共預訂 {item.quantity} 份</small></dd>
+        </div>
+      ))}
+      <div className="vendor-prep-total">
+        <dt>合計</dt>
+        <dd><strong>{totalRemaining} 份待取餐</strong><small>共預訂 {totalQuantity} 份</small></dd>
+      </div>
+    </dl>
   );
 }

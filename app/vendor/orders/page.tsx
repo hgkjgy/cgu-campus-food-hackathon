@@ -10,6 +10,7 @@ import { VendorLiveOrders } from "../../../frontend/src/features/vendor/VendorLi
 import { VendorPrepList } from "../../../frontend/src/features/vendor/VendorPrepList";
 import type { Slot } from "../../../contract";
 import { VendorShell } from "../../../frontend/src/features/vendor/VendorShell";
+import "../../../frontend/src/features/vendor/vendor-orders.css";
 
 type Event = VendorDemoWorkspace["events"][number];
 type Order = VendorDemoWorkspace["orders"][number];
@@ -67,12 +68,19 @@ function OrderSession({ event, orders }: { event: Event; orders: Order[] }) {
               ))}
             </div>
           </div>
-          <VendorPrepList orders={orders} />
+          <div className="vendor-prep-card">
+            <h4>備餐清單</h4>
+            <VendorPrepList orders={orders} />
+          </div>
         </div>
       )}
     </section>
   );
 }
+
+const weekdayFormat = new Intl.DateTimeFormat("zh-TW", { timeZone: "UTC", weekday: "short" });
+const formatServiceDate = (value: string) => `${value.replaceAll("-", "/")}（${weekdayFormat.format(new Date(`${value}T00:00:00Z`)).replace("週", "")}）`;
+const hhmm = (value: string) => value.slice(0, 5);
 
 export default async function VendorOrdersPage({ searchParams }: {
   searchParams: Promise<{ date?: string | string[]; event_id?: string | string[] }>;
@@ -83,8 +91,10 @@ export default async function VendorOrdersPage({ searchParams }: {
   const db = await getDb();
   const { rows: [vendor] } = await db.query<{ id: string }>("SELECT id FROM vendors WHERE user_id = $1", [user.id]);
   const events = (await listEvents(date)).filter(event => event.vendor_id === vendor?.id);
-  const selected = events.find(event => event.id === query.event_id) ?? events[0];
-  const event = selected && await getOrderingEvent(db, selected.id);
+  // 場次分頁顯示場地名稱與時段，沿用 getOrderingEvent 取得的 location_name、start_time、end_time。
+  const sessions = (await Promise.all(events.map(item => getOrderingEvent(db, item.id)))).filter(item => item !== undefined);
+  const selected = sessions.find(item => item.event_id === query.event_id) ?? sessions[0];
+  const event = selected;
 
   // 當日各場次的訂單明細與備餐清單（資料庫資料，只含登入廠商自己的場次）
   const workspace = await getVendorDemoData({ cookies: await cookies() });
@@ -92,6 +102,7 @@ export default async function VendorOrdersPage({ searchParams }: {
     first.start_time.localeCompare(second.start_time) || first.location_name.localeCompare(second.location_name, "zh-TW"));
   const dayEventIds = new Set(dayEvents.map(item => item.id));
   const dayOrders = workspace?.orders.filter(order => dayEventIds.has(order.event_id)) ?? [];
+  const studentNames = Object.fromEntries(dayOrders.map(order => [order.id, order.student_name]));
   const { portions, total } = summarizeOrders(dayOrders);
   const stats = [
     { label: "訂單筆數", value: dayOrders.length, icon: "單", tone: "info" },
@@ -100,38 +111,74 @@ export default async function VendorOrdersPage({ searchParams }: {
   ];
 
   return <VendorShell activePage="orders">
-    <section className="vendor-dashboard-card">
-      <h1>訂單與取餐</h1>
-      <form action="/vendor/orders" method="get">
-        <label>選取場次日期 <input type="date" name="date" defaultValue={date} required /></label>{" "}
-        <button className="btn btn-primary" type="submit">查詢場次</button>
-      </form>
-      {events.length > 1 && <nav aria-label="自家場次">{events.map(item => <Link className="btn btn-outline"
-        key={item.id} href={{ pathname: "/vendor/orders", query: { date, event_id: item.id } }}
-        aria-current={item.id === selected?.id ? "page" : undefined}>
-        {item.slot === "lunch" ? "午餐" : "晚餐"} · {item.location_id}
-      </Link>)}</nav>}
-      {event ? <p>{event.service_date} · {event.location_name} · {event.start_time}–{event.end_time}</p>
-        : <p>這天沒有自家已核准場次。</p>}
-    </section>
-    {event && <VendorEventReport key={`report-${event.event_id}`} eventId={event.event_id} />}
-    {event && <VendorLiveOrders key={event.event_id} eventId={event.event_id} />}
-    {dayEvents.length > 0 && <div className="vendor-orders-content">
-      <h2>當日備餐總覽 <time dateTime={date}>{date}</time></h2>
-      <section className="vendor-stat-grid vendor-order-summary" aria-label="當日預訂摘要">
-        {stats.map(stat => (
-          <div className="vendor-stat-card" key={stat.label}>
-            <span className="vendor-stat-top">
-              <span>{stat.label}</span>
-              <b className={`vendor-stat-icon vendor-stat-icon-${stat.tone}`} aria-hidden="true">{stat.icon}</b>
-            </span>
-            <strong>{stat.value}</strong>
+    <div className="page-intro">
+      <div>
+        <h1>訂單與取餐</h1>
+        <p className="page-lead">選擇場次查看學生預訂與備餐數量，學生到場取餐後按「確認取餐」。</p>
+      </div>
+    </div>
+    <div className="vendor-orders-page">
+      <section className="vendor-dashboard-card vendor-orders-toolbar" aria-label="選擇場次">
+        <form className="vendor-orders-date-form" action="/vendor/orders" method="get">
+          <label htmlFor="vendor-orders-date">場次日期</label>
+          <div>
+            <input id="vendor-orders-date" className="vendor-orders-date-input" type="date" name="date" defaultValue={date} required />
+            <button className="btn btn-primary" type="submit">查詢場次</button>
           </div>
-        ))}
+        </form>
+        {sessions.length > 0 ? (
+          <nav className="vendor-session-tabs" aria-label="自家場次">
+            {sessions.map(item => (
+              <Link className={item.event_id === selected?.event_id ? "vendor-session-tab is-active" : "vendor-session-tab"}
+                key={item.event_id} href={{ pathname: "/vendor/orders", query: { date, event_id: item.event_id } }}
+                aria-current={item.event_id === selected?.event_id ? "page" : undefined}>
+                <strong>{item.location_name}</strong>
+                <small>{slotLabels[item.slot]}・{hhmm(item.start_time)}–{hhmm(item.end_time)}</small>
+              </Link>
+            ))}
+          </nav>
+        ) : (
+          <div className="vendor-empty-state">
+            <b aria-hidden="true">空</b>
+            <strong>{formatServiceDate(date)} 沒有自家已核准場次</strong>
+            <small>換一個日期查詢，或到進駐行事曆送出進駐申請。</small>
+            <Link className="btn btn-outline btn-sm" href="/vendor/applications">前往進駐行事曆</Link>
+          </div>
+        )}
       </section>
-      {dayEvents.map(item => (
-        <OrderSession key={item.id} event={item} orders={dayOrders.filter(order => order.event_id === item.id)} />
-      ))}
-    </div>}
+      {event && <section className="vendor-dashboard-card vendor-session-head" aria-label="目前場次">
+        <div className="vendor-session-date">
+          <strong>{event.service_date.slice(8)}</strong>
+          <small>{Number(event.service_date.slice(5, 7))} 月</small>
+        </div>
+        <div className="vendor-session-meta">
+          <h2>{event.location_name}・{slotLabels[event.slot]}</h2>
+          <p>{formatServiceDate(event.service_date)}・取餐時間 {hhmm(event.start_time)}–{hhmm(event.end_time)}</p>
+        </div>
+        <span className="vendor-order-status is-collected">已核准場次</span>
+      </section>}
+      {event && <VendorLiveOrders key={event.event_id} eventId={event.event_id} studentNames={studentNames} />}
+      {event && <VendorEventReport key={`report-${event.event_id}`} eventId={event.event_id} />}
+      {dayEvents.length > 0 && <div className="vendor-orders-content">
+        <div className="vendor-orders-section-head">
+          <h2>當日備餐總覽</h2>
+          <time className="vendor-count-pill" dateTime={date}>{formatServiceDate(date)}</time>
+        </div>
+        <section className="vendor-stat-grid vendor-order-summary vendor-order-summary-3" aria-label="當日預訂摘要">
+          {stats.map(stat => (
+            <div className="vendor-stat-card" key={stat.label}>
+              <span className="vendor-stat-top">
+                <span>{stat.label}</span>
+                <b className={`vendor-stat-icon vendor-stat-icon-${stat.tone}`} aria-hidden="true">{stat.icon}</b>
+              </span>
+              <strong>{stat.value}</strong>
+            </div>
+          ))}
+        </section>
+        {dayEvents.map(item => (
+          <OrderSession key={item.id} event={item} orders={dayOrders.filter(order => order.event_id === item.id)} />
+        ))}
+      </div>}
+    </div>
   </VendorShell>;
 }

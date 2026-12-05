@@ -129,3 +129,49 @@
 .vendor-help-icon { width: 28px; height: 28px; display: inline-grid; place-items: center; margin-right: 8px; border-radius: 8px; background: var(--role-honey); color: var(--role-gold-ink); font-size: 11px; }
 @media (max-width: 760px) { .vendor-help-grid { grid-template-columns: 1fr; } }
 .vendor-sidebar-foot .side-link.is-active, .vendor-sidebar-foot .side-link.is-active:hover { color: var(--white); background: var(--navy); }
+.vendor-week-controls { flex-wrap: wrap; }
+a.vendor-icon-button { display: inline-grid; place-items: center; text-decoration: none; line-height: 1; }
+
+/* 週行事曆：每天列出所有場地 × 午晚餐時段，依狀態上色（參考廠商端 demo 排版） */
+.vendor-slot-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 14px; }
+.vendor-slot-badge { width: fit-content; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+.vendor-slot-badge.is-open { color: var(--role-steel); background: var(--role-steel-soft); }
+.vendor-slot-badge.is-pending { color: var(--orange); background: var(--orange-soft); }
+.vendor-slot-badge.is-approved { color: var(--green); background: var(--vendor-mint-soft); }
+.vendor-slot-badge.is-invited { color: var(--vendor-invite); background: var(--vendor-invite-soft); }
+.vendor-slot-badge.is-rejected { color: var(--danger); background: var(--vendor-danger-soft); }
+.vendor-slot-badge.is-full, .vendor-slot-badge.is-past { color: var(--muted); background: var(--role-sand); }
+.vendor-board-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.vendor-board-day { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.vendor-board-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--role-sand); }
+.vendor-board-day-head.is-today { background: var(--vendor-today-soft); }
+.vendor-board-day-head small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.vendor-board-day-head strong { color: var(--ink); font-size: 16px; }
+.vendor-today-tag { color: var(--role-gold-ink); font-size: 11px; font-weight: 800; }
+.vendor-board-slots { display: flex; flex-direction: column; gap: 8px; }
+.vendor-slot { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 10px 11px; border: 1px solid; border-radius: 12px; color: var(--ink); text-align: left; text-decoration: none; transition: box-shadow .15s ease-out, transform .15s ease-out, border-color .15s ease-out; }
+a.vendor-slot:hover { transform: translateY(-1px); box-shadow: 0 6px 16px var(--vendor-card-shadow-hover); }
+a.vendor-slot:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.vendor-slot.is-open { background: var(--vendor-open-wash); border-color: var(--vendor-open-line); }
+.vendor-slot.is-open:hover { border-color: var(--role-steel); }
+.vendor-slot.is-pending { background: var(--vendor-peach-wash); border-color: var(--vendor-peach-line); }
+.vendor-slot.is-pending:hover { border-color: var(--orange); }
+.vendor-slot.is-approved { background: var(--vendor-mint-wash); border-color: var(--vendor-mint-line); }
+.vendor-slot.is-approved:hover { border-color: var(--green); }
+.vendor-slot.is-invited { background: var(--vendor-invite-wash); border-color: var(--vendor-invite-line); }
+.vendor-slot.is-invited:hover { border-color: var(--vendor-invite); }
+.vendor-slot.is-rejected { background: var(--vendor-danger-wash); border-color: var(--vendor-danger-line); }
+.vendor-slot.is-rejected:hover { border-color: var(--danger); }
+.vendor-slot.is-full, .vendor-slot.is-past { background: var(--role-sand); border-color: var(--line); color: var(--muted); }
+.vendor-slot.is-past { opacity: .75; }
+.vendor-slot-loc { display: flex; align-items: flex-start; gap: 5px; font-size: 13px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.vendor-slot-time { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
+.vendor-slot-meta { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.vendor-slot-icon { width: 13px; height: 13px; flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
+.vendor-board-note { margin: 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 1100px) { .vendor-board-week { grid-template-columns: repeat(7, minmax(132px, 1fr)); overflow-x: auto; padding-bottom: 6px; } }
+@media (max-width: 640px) {
+  .vendor-board-week { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .vendor-board-day { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .vendor-board-day-head { flex-direction: column; align-items: flex-start; gap: 0; }
+}

@@ -1,210 +1,125 @@
-.vendor-orders-content {
-  display: grid;
-  gap: 16px;
-}
+/* 訂單與取餐（/vendor/orders）：依 docs/ui-style.md，顏色只用 tokens.css 變數 */
+.vendor-orders-page { display: grid; gap: 18px; }
+.vendor-orders-page .btn-sm { min-height: 36px; padding: 8px 12px; font-size: 12px; gap: 6px; }
+.vendor-orders-page .btn-primary:not(:disabled):hover { background: var(--vendor-amber-hover); }
 
-.vendor-order-dates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+/* 工具列：日期 + 場次分頁 */
+.vendor-orders-toolbar { display: grid; gap: 16px; }
+.vendor-orders-date-form { display: grid; gap: 8px; }
+.vendor-orders-date-form label { color: var(--navy); font-size: 13px; font-weight: 800; }
+.vendor-orders-date-form > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.vendor-orders-date-input { min-height: 42px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; }
+.vendor-orders-date-input:hover { border-color: var(--navy); }
+.vendor-orders-date-input:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.vendor-orders-date-form .btn { min-height: 42px; }
 
-.vendor-order-dates .btn {
-  cursor: pointer;
-}
+.vendor-session-tabs { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vendor-session-tab { min-width: 170px; display: grid; gap: 3px; padding: 10px 14px; border: 1px solid var(--navy); border-radius: 12px; background: var(--white); color: var(--navy); text-decoration: none; transition: background-color .15s ease-out, color .15s ease-out; }
+.vendor-session-tab strong { font-size: 14px; }
+.vendor-session-tab small { color: var(--muted); font-size: 12px; transition: color .15s ease-out; }
+.vendor-session-tab:hover, .vendor-session-tab.is-active { background: var(--navy); color: var(--white); }
+.vendor-session-tab:hover small, .vendor-session-tab.is-active small { color: var(--vendor-sidebar-muted); }
+.vendor-session-tab:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
 
-.vendor-order-dates .btn-outline {
-  border-color: var(--navy);
-  background: transparent;
-}
+/* 目前場次摘要 */
+.vendor-session-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.vendor-session-date { flex: none; width: 68px; display: grid; justify-items: center; gap: 1px; padding: 9px 6px; border-radius: 12px; background: var(--role-honey); color: var(--role-gold-ink); }
+.vendor-session-date strong { font-size: 22px; letter-spacing: -.03em; }
+.vendor-session-date small { font-size: 11px; font-weight: 800; }
+.vendor-session-meta { flex: 1 1 220px; min-width: 0; }
+.vendor-session-meta h2 { color: var(--ink); font-size: 20px; }
+.vendor-session-meta p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.vendor-session-head .vendor-order-status { font-size: 11px; font-weight: 800; }
 
-.vendor-order-dates .btn-outline:hover {
-  background: var(--navy);
-  color: var(--white);
-}
+/* 摘要卡片 */
+.vendor-stat-grid.vendor-order-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vendor-stat-grid.vendor-order-summary-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vendor-order-summary .vendor-stat-card:hover { transform: none; box-shadow: var(--shadow); }
+.vendor-orders-notice { margin: 0; }
+.vendor-orders-page .vendor-alert { margin: 14px 0 0; }
 
-.vendor-order-dates .btn:focus-visible {
-  outline: 3px solid var(--navy);
-  outline-offset: 3px;
-}
+/* 訂單列表 + 備餐清單 */
+.vendor-live-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+.vendor-order-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.vendor-order-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px; border: 1px solid var(--navy); border-radius: 99px; background: transparent; color: var(--navy); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: background-color .15s ease-out, color .15s ease-out; }
+.vendor-order-filter span { min-width: 20px; padding: 1px 6px; border-radius: 99px; background: var(--role-sand); color: var(--muted); font-size: 11px; }
+.vendor-order-filter:hover, .vendor-order-filter.is-active { background: var(--navy); color: var(--white); }
+.vendor-order-filter:hover span, .vendor-order-filter.is-active span { background: var(--vendor-hover-on-navy); color: var(--white); }
+.vendor-order-filter:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
 
-.vendor-order-summary .vendor-stat-card:hover {
-  transform: none;
-  box-shadow: var(--shadow);
-}
+.vendor-live-order-list { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.vendor-live-order { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 6px; border-bottom: 1px solid var(--line); transition: background-color .15s ease-out; }
+.vendor-live-order:last-child { border-bottom: 0; }
+.vendor-live-order:hover { background: var(--paper); }
+.vendor-live-order-avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--orange-soft); color: var(--orange); font-size: 14px; font-weight: 900; }
+.vendor-live-order.is-collected .vendor-live-order-avatar { background: var(--vendor-mint-soft); color: var(--green); }
+.vendor-live-order-main { min-width: 0; display: grid; gap: 3px; }
+.vendor-live-order-main > strong { color: var(--ink); font-size: 14px; }
+.vendor-live-order-main > small { color: var(--muted); font-size: 11px; }
+.vendor-live-order-items { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
+.vendor-live-order-items li { display: flex; justify-content: space-between; gap: 10px; max-width: 320px; color: var(--ink); font-size: 13px; }
+.vendor-live-order-items b { flex: none; color: var(--muted); font-weight: 800; }
+.vendor-live-order-side { display: grid; justify-items: end; gap: 7px; text-align: right; }
+.vendor-live-order-side > strong { color: var(--ink); font-size: 15px; }
+.vendor-live-order-side .vendor-order-status { font-size: 11px; font-weight: 800; }
+.vendor-live-order-side .btn-accept { border-color: var(--green); background: transparent; color: var(--green); }
+.vendor-live-order-side .btn-accept:not(:disabled):hover { background: var(--green); color: var(--white); }
 
-.vendor-order-session h3 {
-  margin: 0;
-}
+.vendor-live-prep { position: sticky; top: 16px; }
+.vendor-live-prep .vendor-prep-list { margin: 12px 0 0; }
 
-.vendor-order-detail-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(180px, 2fr);
-  gap: 24px;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
+/* 備餐清單 */
+.vendor-prep-list { margin: 8px 0 0; }
+.vendor-prep-list > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.vendor-prep-list dt { min-width: 0; color: var(--ink); font-weight: 800; }
+.vendor-prep-list dd { flex: none; margin: 0; text-align: right; }
+.vendor-prep-list small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+.vendor-prep-list dd strong { color: var(--orange); font-size: 15px; }
+.vendor-prep-list > div.is-done dd strong { color: var(--muted); }
+.vendor-prep-list > .vendor-prep-total { margin-top: 4px; padding-top: 12px; border-top: 2px solid var(--line); border-bottom: 0; }
+.vendor-prep-total dd strong { font-size: 17px; }
 
-.vendor-order-detail-grid h4 {
-  margin: 0;
-  color: var(--navy);
-  font-size: 14px;
-}
+.vendor-prep-card { align-self: start; padding: 14px 16px; border: 1px solid var(--vendor-peach-line); border-radius: 14px; background: var(--vendor-peach-wash); }
 
-.vendor-order-detail-grid .vendor-demo-orders,
-.vendor-prep-list {
-  margin: 8px 0 0;
-}
+/* 單品統計表 */
+.vendor-event-report { display: block; margin: 0; }
+.vendor-report-table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 13px; }
+.vendor-report-table th, .vendor-report-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.vendor-report-table th:first-child { text-align: left; }
+.vendor-report-table thead th { color: var(--muted); font-size: 12px; font-weight: 800; }
+.vendor-report-table tbody th { color: var(--ink); }
+.vendor-report-table tfoot th, .vendor-report-table tfoot td { border-bottom: 0; color: var(--ink); font-weight: 900; }
 
-.vendor-prep-list > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
+/* 當日備餐總覽 */
+.vendor-orders-content { display: grid; gap: 16px; }
+.vendor-orders-section-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.vendor-orders-section-head h2 { color: var(--ink); font-size: 20px; }
+.vendor-order-session h3 { margin: 0; color: var(--ink); font-size: 17px; }
+.vendor-order-session .vendor-demo-orders > div { align-items: flex-start; }
+.vendor-order-session .vendor-order-status { font-size: 11px; font-weight: 800; }
+.vendor-order-detail-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 2fr); gap: 24px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.vendor-order-detail-grid h4 { margin: 0; color: var(--navy); font-size: 14px; }
+.vendor-order-detail-grid .vendor-demo-orders { margin: 8px 0 0; }
 
-.vendor-prep-list > div:last-child {
-  border-bottom: 0;
-}
-
-.vendor-prep-list dd {
-  flex: none;
-  margin: 0;
-  text-align: right;
-}
-
-.vendor-prep-list small {
-  display: block;
-  color: var(--muted);
-}
-
-.vendor-orders-empty {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.vendor-order-session .vendor-orders-empty {
-  margin-top: 14px;
-}
-
-@media (max-width: 760px) {
-  .vendor-order-detail-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-/* 訂單管理：日期、狀態膠囊、備餐清單合計 */
-.vendor-stat-grid.vendor-order-summary {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.vendor-order-dates .btn {
-  gap: 8px;
-}
-
-.vendor-order-date-count {
-  min-width: 22px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--role-sand);
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.vendor-order-dates .btn-primary .vendor-order-date-count {
-  background: var(--white);
-  color: var(--role-amber-ink);
-}
-
-.vendor-order-dates .btn-outline:hover .vendor-order-date-count {
-  background: var(--vendor-hover-on-navy);
-  color: var(--white);
-}
-
-.vendor-order-date-title {
-  margin: 4px 0 0;
-  color: var(--ink);
-  font-size: 18px;
-}
-
-.vendor-order-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.vendor-order-session .vendor-demo-orders > div {
-  align-items: flex-start;
-}
-
-.vendor-prep-card {
-  padding: 14px 16px;
-  border: 1px solid var(--vendor-peach-line);
-  border-radius: 14px;
-  background: var(--vendor-peach-wash);
-  align-self: start;
-}
-
-.vendor-prep-list dd strong {
-  color: var(--ink);
-  font-size: 18px;
-}
-
-.vendor-prep-list > div.is-done dd strong {
-  color: var(--muted);
-}
-
-.vendor-prep-list > .vendor-prep-total {
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 2px solid var(--line);
-  border-bottom: 0;
-  font-weight: 800;
-}
-
-.vendor-prep-total dd strong {
-  color: var(--orange);
-}
-
-.vendor-prep-note {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.vendor-orders-content > .vendor-prep-note {
-  margin: -6px 0 0;
-}
+.vendor-orders-empty { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
 
 @media (max-width: 1000px) {
-  .vendor-stat-grid.vendor-order-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .vendor-stat-grid.vendor-order-summary, .vendor-stat-grid.vendor-order-summary-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vendor-live-grid { grid-template-columns: 1fr; }
+  .vendor-live-prep { position: static; }
 }
 
 @media (max-width: 760px) {
-  .vendor-order-dates {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-
-  .vendor-order-dates .btn {
-    flex: none;
-  }
-
-  .vendor-order-session .vendor-demo-orders > div {
-    flex-wrap: wrap;
-  }
-
-  .vendor-order-session .vendor-demo-orders .vendor-order-status {
-    margin-left: auto;
-  }
+  .vendor-orders-date-form > div > * { flex: 1 1 auto; }
+  .vendor-session-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .vendor-session-tab { flex: none; min-width: 150px; }
+  .vendor-live-order { grid-template-columns: 34px minmax(0, 1fr); }
+  .vendor-live-order-avatar { width: 34px; height: 34px; }
+  .vendor-live-order-side { grid-column: 2; grid-template-columns: auto auto 1fr; align-items: center; justify-items: start; text-align: left; }
+  .vendor-live-order-side .btn { justify-self: end; }
+  .vendor-order-detail-grid { grid-template-columns: 1fr; }
+  .vendor-order-session .vendor-demo-orders > div { flex-wrap: wrap; }
+  .vendor-order-session .vendor-demo-orders .vendor-order-status { margin-left: auto; }
+  .vendor-report-table { font-size: 12px; }
+  .vendor-report-table th, .vendor-report-table td { padding: 8px 4px; }
 }

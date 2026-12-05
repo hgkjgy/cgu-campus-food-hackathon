@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { AuthUser } from "../../shared/school-access";
 import { getDb, isUniqueViolation } from "../../shared/db";
@@ -29,13 +30,30 @@ export async function respondInvitation(user: AuthUser, invitationId: string, in
   if (status === "accepted" && parsed.data.reason) throw new HttpError(400, "VALIDATION_ERROR", "接受邀請時不需填寫理由。");
   const db = await getDb();
   try {
-    const { rows } = await db.query<InvitationResponse>(
-      `INSERT INTO invitation_responses (invitation_id, vendor_id, status, reason, responded_at)
-       VALUES ($1, $2, $3, $4, now()) RETURNING ${columns}`,
-      [invitationId, user.vendor_id, status, reason]);
-    return rows[0];
+    // 接受邀請比照校方核准：同一交易建立已核准申請、場次與回覆，失敗時整批回滾；場地時段衝突由 events 的唯一限制擋下。
+    return await db.transaction(async tx => {
+      const { rows } = await tx.query<InvitationResponse>(
+        `INSERT INTO invitation_responses (invitation_id, vendor_id, status, reason, responded_at)
+         VALUES ($1, $2, $3, $4, now()) RETURNING ${columns}`,
+        [invitationId, user.vendor_id, status, reason]);
+      if (status === "accepted") {
+        const applicationId = `application_${randomUUID()}`;
+        await tx.query(
+          `INSERT INTO applications (id, vendor_id, location_id, service_date, slot, status, reject_reason)
+           VALUES ($1, $2, $3, $4, $5, 'approved', NULL)`,
+          [applicationId, user.vendor_id, invitation.location_id, invitation.service_date, invitation.slot]);
+        await tx.query(
+          "INSERT INTO events (id, application_id, vendor_id, location_id, service_date, slot) VALUES ($1, $2, $3, $4, $5, $6)",
+          [`event_${randomUUID()}`, applicationId, user.vendor_id, invitation.location_id, invitation.service_date, invitation.slot]);
+      }
+      return rows[0];
+    });
   } catch (error) {
-    if (isUniqueViolation(error)) throw new HttpError(409, "ALREADY_RESPONDED", "這筆邀請已經回覆過了。");
+    if (isUniqueViolation(error)) {
+      const { rows } = await db.query("SELECT 1 FROM invitation_responses WHERE invitation_id=$1", [invitationId]);
+      if (rows.length) throw new HttpError(409, "ALREADY_RESPONDED", "這筆邀請已經回覆過了。");
+      throw new HttpError(409, "SCHEDULE_CONFLICT", "這個場地與時段已有其他餐車進駐。");
+    }
     throw error;
   }
 }
