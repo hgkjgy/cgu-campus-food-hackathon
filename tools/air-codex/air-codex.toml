@@ -1,0 +1,12 @@
+model = "gpt-6.2-sol"
+model_provider = "mercury"
+service_tier = "fast"
+
+[model_providers.mercury]
+name = "MercuryAPI"
+# base_url 由啟動器讀取專案的 AIR_BASE_URL 並核對。
+env_key = "AIR_API_KEY"
+wire_api = "responses"
+
+[shell_environment_policy]
+exclude = ["AIR_API_KEY"]

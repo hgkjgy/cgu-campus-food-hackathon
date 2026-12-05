@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+import argparse
+import getpass
+import os
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import tempfile
+import warnings
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+AIR_URL = "https://air.cgu.edu.tw/mercuryapi/v1"
+
+
+def main():
+    parser = argparse.ArgumentParser(description="用此專案的 AIR 金鑰啟動獨立的 Codex 開發工作。")
+    task = parser.add_mutually_exclusive_group(required=True)
+    task.add_argument("--setup", action="store_true", help="在終端安全建立本機 AIR 設定")
+    task.add_argument("--check", action="store_true", help="在空目錄測試模型回答")
+    task.add_argument("prompt", nargs="?", help="要在此專案執行的開發工作")
+    args = parser.parse_args()
+
+    path = ROOT / ".env.air.local"
+    if args.setup:
+        if path.exists():
+            parser.exit(1, ".env.air.local 已存在，為安全起見不覆寫。\n")
+        try:
+            if not os.isatty(0) or not os.isatty(1):
+                parser.exit(1, "--setup 必須在互動式終端執行。\n")
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", getpass.GetPassWarning)
+                key = getpass.getpass("AIR API 金鑰（輸入不會顯示）：")
+        except getpass.GetPassWarning:
+            parser.exit(1, "無法關閉終端回顯，已取消設定。\n")
+        except (EOFError, KeyboardInterrupt, OSError):
+            parser.exit(1, "無法從終端讀取金鑰。\n")
+        if not re.fullmatch(r"[A-Za-z0-9._~+/=-]+", key or ""):
+            parser.exit(1, "金鑰格式不正確。\n")
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=path.parent,
+                prefix=".env.air-", delete=False
+            ) as handle:
+                temporary = Path(handle.name)
+                fields = {"AIR_BASE_URL": AIR_URL, "AIR_API_KEY": key}
+                handle.writelines(f"{name}={value}\n" for name, value in fields.items())
+            os.link(temporary, path)
+        except FileExistsError:
+            parser.exit(1, ".env.air.local 已存在，為安全起見不覆寫。\n")
+        except OSError:
+            parser.exit(1, "無法建立本機設定檔。\n")
+        finally:
+            if temporary is not None:
+                try:
+                    temporary.unlink()
+                except FileNotFoundError:
+                    pass
+        print("已建立 .env.air.local（權限 600）。")
+        return 0
+
+    if not path.is_file():
+        parser.exit(1, "找不到 .env.air.local，請先執行 --setup。\n")
+    try:
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW)) as handle:
+            info = os.fstat(handle.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                parser.exit(1, "請確認 .env.air.local 為本人專用的設定檔（權限 600）。\n")
+            settings = dict(line.rstrip("\n").split("=", 1) for line in handle if line.strip())
+    except (OSError, ValueError):
+        parser.exit(1, "無法讀取本機 AIR 設定。\n")
+    if settings.get("AIR_BASE_URL") != AIR_URL or not settings.get("AIR_API_KEY"):
+        parser.exit(1, "請確認此專案的 AIR 網址及金鑰設定。\n")
+    binary = shutil.which("codex")
+    if not binary:
+        parser.exit(1, "找不到 Codex CLI。\n")
+
+    with tempfile.TemporaryDirectory(prefix="campusbus-air-") as scratch:
+        private = Path(scratch)
+        config = private / "codex"
+        config.mkdir(mode=0o700)
+        shutil.copyfile(Path(__file__).with_suffix(".toml"), config / "config.toml")
+        env = {k: os.environ[k] for k in ("HOME", "USER", "PATH", "TMPDIR", "LANG", "TERM") if k in os.environ}
+        env.update({"CODEX_HOME": str(config), "AIR_API_KEY": settings["AIR_API_KEY"]})
+        cmd = [
+            binary, "--no-daemon", "exec", "--ephemeral",
+            "-c", f'model_providers.mercury.base_url="{AIR_URL}"',
+        ]
+        if not args.check:
+            return subprocess.call(cmd + ["-s", "workspace-write", "--", args.prompt], env=env, cwd=ROOT)
+
+        empty = private / "empty"
+        empty.mkdir()
+        answer = private / "answer"
+        a, b = (101 + secrets.randbelow(899) for _ in range(2))
+        prompt = f"Reply only with the decimal result of {a} + {b}. Do not call any tools."
+        result = subprocess.run(
+            cmd + ["-s", "read-only", "--skip-git-repo-check", "-o", str(answer), "--", prompt],
+            env=env, cwd=empty, capture_output=True, timeout=120,
+        )
+        if result.returncode:
+            message = result.stderr.decode(errors="replace").replace(settings["AIR_API_KEY"], "[hidden]")
+            for line in message.splitlines():
+                if "error" in line.lower() or "failed" in line.lower():
+                    print(line[:450])
+            return result.returncode
+        if not answer.is_file() or answer.read_text().strip() != str(a + b):
+            print("已收到回應，但答案未通過核對。")
+            return 1
+        print(f"MercuryAPI：{a} + {b} = {a + b}，Codex CLI 回答正確。")
+        return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
