@@ -36,7 +36,7 @@ export function StudentShell({ activePage, children, campusPreview = false }: St
           <div className="topbar-actions">
             <span className="demo-badge">C 部分 UI 展示稿</span>
             {student ? <button className="student-account-link" type="button" onClick={() => { signOut(); router.replace("/student/calendar"); }}>登出</button>
-              : <Link className="student-account-link" href="/student/login">學生登入</Link>}
+              : <Link className="student-account-link" href={activePage === "account" ? "/student/login" : "/student/intro"}>學生登入</Link>}
           </div>
         </header>
         {children}

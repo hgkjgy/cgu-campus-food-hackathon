@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { checkDesignTokens, legacyStyleFiles } from "./design-tokens";
 import { checkHygiene } from "./hygiene";
 import { checkLinks, pathExistsIn } from "./links";
 import { checkTestSlots, checkTypescriptOnly } from "./test-slot";
@@ -109,6 +110,14 @@ describe("真正的 repo", () => {
   it("Markdown 相對連結都指到存在的檔案", () => {
     const exists = pathExistsIn(paths);
     expect(files.flatMap((file) => (file.content === null ? [] : checkLinks(file.path, file.content, exists)))).toEqual([]);
+  });
+
+  it("CSS 只在 token 檔定義設計變數，新檔不寫死色碼與字型", () => {
+    expect(files.flatMap((file) => (file.content === null ? [] : checkDesignTokens(file.path, file.content)))).toEqual([]);
+  });
+
+  it("舊檔清單裡的檔都還在", () => {
+    for (const path of legacyStyleFiles) expect(paths).toContain(path);
   });
 
   it("後端功能都有測試，原始碼都是 TypeScript", () => {
