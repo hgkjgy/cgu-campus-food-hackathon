@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import "./student-entry-intro.css";
 
 const playbackWaitLimit = 1800;
-const loginHref = "/student/login";
 const artwork = ["/images/student/pickup-order-check.webp", "/images/student/pickup-poses.webp"];
 const shots = [
   { name: "order", duration: 1000 },
@@ -16,20 +15,21 @@ const shots = [
   { name: "farewell", duration: 830 },
 ] as const;
 
-export function StudentEntryIntro() {
+// 學生登入成功後播放，播完或跳過即前往 destination（登入前要去的頁面）。
+export function StudentEntryIntro({ destination }: { destination: string }) {
   const router = useRouter();
   const leaving = useRef(false);
   const [shot, setShot] = useState<(typeof shots)[number]["name"]>();
 
   useEffect(() => {
-    function openLogin() {
+    function openDestination() {
       if (leaving.current) return;
       leaving.current = true;
-      router.replace(loginHref);
+      router.replace(destination);
     }
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return openLogin();
+    if (motion.matches) return openDestination();
 
     const playback = new AbortController();
     const { signal } = playback;
@@ -43,7 +43,7 @@ export function StudentEntryIntro() {
     function finish() {
       if (signal.aborted) return;
       cleanup();
-      openLogin();
+      openDestination();
     }
 
     function playShot(index: number) {
@@ -72,11 +72,11 @@ export function StudentEntryIntro() {
     }, finish);
 
     return cleanup;
-  }, [router]);
+  }, [router, destination]);
 
   return (
     <main className="student-entry-intro" aria-label="長庚校園餐車開場">
-      <Link href={loginHref} replace prefetch className="entry-intro-skip" onNavigate={() => { leaving.current = true; }}>
+      <Link href={destination} replace prefetch className="entry-intro-skip" onNavigate={() => { leaving.current = true; }}>
         跳過動畫
       </Link>
       <div className="student-pickup-scene" data-shot={shot} role="img" aria-label="女孩確認手機上的取餐單號，接過店員遞來的餐袋並揮手道別">

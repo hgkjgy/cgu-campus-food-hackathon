@@ -10,7 +10,7 @@ import "./profile.css";
 
 export default async function TruckPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  await requirePageRole("student", "/student/login");
+  await requirePageRole("student", "/login?role=student");
   const truck = trucks.find(item => item.slug === slug);
   if (!truck) notFound();
   const signature = truck.menu.find(item => item.name === truck.signature);

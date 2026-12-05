@@ -41,8 +41,8 @@ export function StudentShell({ activePage, children, campusPreview = false }: St
           <div className="breadcrumb"><span>長庚校園餐車</span><span aria-hidden="true">/</span><strong>學生端</strong></div>
           <div className="topbar-actions">
             <span className="demo-badge">C 部分 UI 展示稿</span>
-            {student ? <button className="student-account-link" type="button" onClick={() => { void signOut().then(() => router.replace("/student/login"), () => window.alert("登出失敗，請再試一次。")); }}>登出</button>
-              : <Link className="student-account-link" href={activePage === "account" ? "/student/login" : "/student/intro"}>學生登入</Link>}
+            {student ? <button className="student-account-link" type="button" onClick={() => { void signOut().then(() => router.replace("/login?role=student"), () => window.alert("登出失敗，請再試一次。")); }}>登出</button>
+              : <Link className="student-account-link" href="/login?role=student">學生登入</Link>}
           </div>
         </header>
         {children}

@@ -16,5 +16,12 @@ export async function requirePageRole(role: AuthenticatedUser["role"], loginHref
 }
 
 export function studentLoginHref(returnTo: string): string {
-  return "/student/login?" + new URLSearchParams({ returnTo });
+  return "/login?" + new URLSearchParams({ role: "student", returnTo });
+}
+
+// 學生登入後可導回的頁面白名單；不符就回學生首頁，避免被帶去站外或任意路徑。
+const studentReturnPattern = /^\/student\/(?:orders(?:\/history)?|calendar(?:\?date=\d{4}-\d{2}-\d{2})?|events\/(?:[\w-]|%[\dA-Fa-f]{2})+|wishes(?:\/trucks)?(?:#[\w-]+)?|trucks\/[\w-]+#menu)$/;
+
+export function safeStudentReturnTo(value: unknown): string | undefined {
+  return typeof value === "string" && studentReturnPattern.test(value) ? value : undefined;
 }
