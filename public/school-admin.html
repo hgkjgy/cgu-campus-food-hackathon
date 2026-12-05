@@ -437,8 +437,7 @@
       <ol class="ranks ballot-list" data-list></ol>
       <p class="muted" data-empty hidden></p>
       <footer>
-        <span class="meta" data-source></span>
-        <button type="button" class="button" data-student hidden>開啟學生票選展示</button>
+        <span class="meta">展示票數</span>
       </footer>
     </section>
   </template>
@@ -462,11 +461,6 @@
     const ballotSnapshot = JSON.parse(document.getElementById("school-vote-snapshot").textContent);
     const ballotPageTemplate = document.getElementById("named-ballot-page");
     const ballotRowTemplate = document.getElementById("named-ballot-row");
-
-    let currentVotes = ballotSnapshot.current.candidates;
-    let studentWindow = null;
-    let studentProbe;
-    let currentSection;
 
     const ballotCategories = new Map([
       ["basil-pasta", "category_002"],
@@ -525,30 +519,6 @@
       empty.textContent = highest > 0 ? "" : rows.length ? "尚無得票" : "目前沒有提名資料。";
     }
 
-    function updateCurrentSection() {
-      if (!currentSection || !currentSection.isConnected || currentSection.dataset.period !== "current") return;
-      drawBallotRows(currentSection, currentVotes, false);
-      currentSection.querySelector("[data-source]").textContent = "已同步學生展示";
-    }
-
-    function prepareStudentButton(button) {
-      if (!/^https?:$/.test(location.protocol)) return;
-      studentProbe ??= fetch("/student/wishes/trucks", { method: "HEAD" }).then(response => response.ok).catch(() => false);
-      studentProbe.then(available => {
-        button.hidden = !available;
-      });
-      button.addEventListener("click", () => {
-        if (studentWindow && !studentWindow.closed) {
-          studentWindow.focus();
-        } else {
-          studentWindow = window.open("/student/wishes/trucks", "school-student-vote");
-        }
-        if (studentWindow) {
-          studentWindow.postMessage({ type: "cgu:school:request-truck-votes" }, location.origin);
-        }
-      });
-    }
-
     function renderNamedPage(hash) {
       const page = ballotPageTemplate.content.cloneNode(true);
       setBallotNavigation(page, "#wishes/trucks");
@@ -563,7 +533,7 @@
       }
 
       const previous = hash === "#wishes/trucks/previous";
-      const candidates = previous ? ballotSnapshot.previous.candidates : currentVotes;
+      const candidates = previous ? ballotSnapshot.previous.candidates : ballotSnapshot.current.candidates;
       section.dataset.period = previous ? "previous" : "current";
       section.hidden = false;
       section.querySelector("[data-round-title]").textContent = previous
@@ -574,11 +544,6 @@
         : `截止：${ballotSnapshot.current.deadline}（臺北時間）`;
       setRoundNavigation(section, previous ? "#wishes/trucks/previous" : "#wishes/trucks");
       drawBallotRows(section, candidates, previous);
-      section.querySelector("[data-source]").textContent = !previous && currentVotes !== ballotSnapshot.current.candidates ? "已同步學生展示" : "展示票數";
-      const button = section.querySelector("[data-student]");
-      if (previous) button.hidden = true;
-      else prepareStudentButton(button);
-      currentSection = previous ? null : section;
       return page;
     }
 
@@ -616,24 +581,6 @@
       return Promise.resolve(renderNamedPage(hash));
     }
 
-
-    window.addEventListener("message", event => {
-      if (!studentWindow || event.source !== studentWindow || event.origin !== location.origin) return;
-      const data = event.data;
-      if (!data || data.type !== "cgu:school:truck-votes" || !Array.isArray(data.candidates)) return;
-      const candidates = data.candidates;
-      if (!candidates.every(candidate => (
-        candidate && typeof candidate.id === "string" && typeof candidate.name === "string" &&
-        typeof candidate.specialty === "string" && Number.isSafeInteger(candidate.votes) && candidate.votes >= 0
-      ))) return;
-      currentVotes = candidates.map(candidate => ({
-        id: candidate.id,
-        name: candidate.name,
-        specialty: candidate.specialty,
-        votes: candidate.votes,
-      }));
-      updateCurrentSection();
-    });
 
     window.schoolBallots = {
       categories: ballotSnapshot.categories,

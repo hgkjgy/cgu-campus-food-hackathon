@@ -81,41 +81,6 @@ function TruckWishes({past, onSwitch}: {past: boolean; onSwitch: () => void}) {
   useEffect(() => {
     if (window.location.hash === "#nominate") drawer.current?.showModal();
   }, []);
-  useEffect(() => {
-    const opener = window.opener;
-    if (!opener || opener.closed) return;
-
-    const origin = window.location.origin;
-    const ranked = rankCandidates(candidates, truckVote);
-    const publicCandidates = ranked.map(({ id, name, specialty, votes }) => ({
-      id,
-      name,
-      specialty,
-      votes,
-    }));
-
-    function sendVotes() {
-      if (opener.closed) return;
-      opener.postMessage({
-        type: "cgu:school:truck-votes",
-        candidates: publicCandidates,
-      }, origin);
-    }
-
-    function onMessage(event: MessageEvent) {
-      if (event.origin !== origin) return;
-      if (event.source !== opener) return;
-      if (event.data?.type !== "cgu:school:request-truck-votes") return;
-      sendVotes();
-    }
-
-    window.addEventListener("message", onMessage);
-    sendVotes();
-
-    return () => {
-      window.removeEventListener("message", onMessage);
-    };
-  }, [candidates, truckVote]);
   const myChoice = candidates.find(item => item.id === truckVote);
   const ranked = rankCandidates(candidates, truckVote);
   const winners = findWinners(previousRound.candidates);

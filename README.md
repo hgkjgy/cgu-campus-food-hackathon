@@ -4,7 +4,7 @@
 
 遠端儲存庫：[GitHub 公開專案](https://github.com/hgkjgy/cgu-campus-food-hackathon)。任何人均可查看及 clone，推送功能分支仍須有協作者權限。
 
-專案以 Next.js 提供學生與校方的互動展示，版本與指令見下方環境表。校方可直接開啟[校方管理台 HTML](public/school-admin.html)查看審核與月曆。執行 `npm run dev` 後前往 `/school-admin.html#wishes`，可從「開啟學生票選展示」比對兩頁的票數。
+專案以 Next.js 提供學生與校方的互動展示，版本與指令見下方環境表。校方可直接開啟[校方管理台 HTML](public/school-admin.html)查看審核、月曆與許願排行。開發服務中的排行入口為 `/school-admin.html#wishes`。
 
 ## 開始前先讀
 
