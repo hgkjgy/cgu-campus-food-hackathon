@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "../../app/api/orders/route";
+import { PATCH } from "../../app/api/orders/[id]/pickup/route";
 import { listStudentOrderPickups } from "../features/orders/orders";
 import { createTestDb } from "../shared/db/testing";
 import { getDb, type Db } from "../shared/db/client";
@@ -30,12 +31,20 @@ function post(cookie: string, body: unknown = reservation) {
   }));
 }
 
+function pickup(cookie: string, id = "order_002", body: unknown = {}) {
+  return PATCH(new NextRequest(`http://localhost/api/orders/${id}/pickup`, {
+    method: "PATCH",
+    headers: { cookie, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }), { params: Promise.resolve({ id }) });
+}
+
 function setOrderTime(time = "2026-12-05T10:30:00+08:00") {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(time));
 }
 
-describe("GET/POST /api/orders", () => {
+describe("order routes", () => {
   beforeAll(async () => {
     db = await createTestDb({ seed: true });
     vi.mocked(getDb).mockResolvedValue(db);
@@ -65,6 +74,7 @@ describe("GET/POST /api/orders", () => {
     vi.stubEnv("NODE_ENV", "production");
     expect((await get(studentOne)).status).toBe(401);
     expect((await post(studentOne)).status).toBe(401);
+    expect((await pickup(vendorOne)).status).toBe(401);
   });
 
   it("returns only the logged-in student's order and preserves its snapshots", async () => {
@@ -202,6 +212,81 @@ describe("GET/POST /api/orders", () => {
     } finally {
       await db.exec("ALTER TABLE order_items DROP CONSTRAINT reject_test_quantity");
       errorLog.mockRestore();
+    }
+  });
+
+  it("requires an authenticated vendor that owns the order's event", async () => {
+    setOrderTime("2026-12-05T11:15:00+08:00");
+    expect((await pickup("")).status).toBe(401);
+    for (const cookie of [studentTwo, admin, vendorTwo]) {
+      const response = await pickup(cookie);
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toMatchObject({ error: { code: "FORBIDDEN" } });
+    }
+    expect((await pickup(vendorOne, "missing")).status).toBe(404);
+    await expect((await get(studentTwo)).json()).resolves.toMatchObject({
+      data: [{ id: "order_002", status: "reserved", collected_at: null, can_review: false }],
+    });
+  });
+
+  it("rejects client-supplied pickup data", async () => {
+    setOrderTime("2026-12-05T11:15:00+08:00");
+    for (const body of [null, [], { collected_at: "2026-12-05T11:00:00+08:00" }, { status: "collected" }]) {
+      const response = await pickup(vendorOne, "order_002", body);
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+    }
+    await expect((await get(studentTwo)).json()).resolves.toMatchObject({
+      data: [{ id: "order_002", status: "reserved", collected_at: null, can_review: false }],
+    });
+  });
+
+  it("opens pickup at the Taipei start time and returns the saved order to both roles", async () => {
+    setOrderTime("2026-12-05T02:59:59.999Z");
+    const early = await pickup(vendorOne);
+    expect(early.status).toBe(409);
+    await expect(early.json()).resolves.toMatchObject({ error: { code: "PICKUP_NOT_STARTED" } });
+
+    try {
+      setOrderTime("2026-12-05T03:00:00Z");
+      const response = await pickup(vendorOne);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      const { data } = await response.json();
+      expect(data).toEqual({
+        id: "order_002", event_id: "event_001", student_id: "student_002", status: "collected",
+        collected_at: "2026-12-05T11:00:00+08:00", total_amount: 160, created_at: "2026-12-05T10:05:00+08:00",
+        review_id: null, can_review: false,
+        items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 2 }],
+      });
+      const vendorOrders = await (await get(vendorOne, "?event_id=event_001")).json();
+      expect(vendorOrders.data).toContainEqual(data);
+      await expect((await get(studentTwo)).json()).resolves.toEqual({
+        data: [{ ...data, can_review: true }],
+      });
+    } finally {
+      await db.exec("UPDATE orders SET status = 'reserved', collected_at = NULL WHERE id = 'order_002'");
+    }
+  });
+
+  it("allows one concurrent pickup and keeps the original time on retries", async () => {
+    setOrderTime("2026-12-05T11:05:00+08:00");
+    try {
+      const responses = await Promise.all([pickup(vendorOne), pickup(vendorOne)]);
+      expect(responses.map(response => response.status).sort()).toEqual([200, 409]);
+      await expect(responses.find(response => response.status === 409)?.json()).resolves.toMatchObject({
+        error: { code: "INVALID_ORDER_STATUS" },
+      });
+
+      setOrderTime("2026-12-05T11:10:00+08:00");
+      const retry = await pickup(vendorOne);
+      expect(retry.status).toBe(409);
+      await expect(retry.json()).resolves.toMatchObject({ error: { code: "INVALID_ORDER_STATUS" } });
+      await expect((await get(studentTwo)).json()).resolves.toMatchObject({
+        data: [{ id: "order_002", status: "collected", collected_at: "2026-12-05T11:05:00+08:00", can_review: true }],
+      });
+    } finally {
+      await db.exec("UPDATE orders SET status = 'reserved', collected_at = NULL WHERE id = 'order_002'");
     }
   });
 });
