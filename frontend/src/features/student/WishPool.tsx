@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useEffect, useState, type FormEvent } from "react";
 import { StudentShell } from "./StudentShell";
-import { useStudentAction, useStudentDemo } from "./StudentDemo";
+import { studentLoginHref, useStudentAction, useStudentDemo } from "./StudentDemo";
+import { z } from "zod";
 import { currentRound, findDuplicate, findWinners, previousRound, rankCandidates, validateNomination, wishCategories } from "./student-demo";
 
 export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
@@ -34,12 +35,97 @@ export function WishPool({ mode }: { mode: "categories" | "trucks" }) {
   );
 }
 
+const wishRowSchema = z.object({ id: z.string(), name: z.string(), vote_count: z.int().nonnegative(), has_wished: z.boolean() });
+const wishListSchema = z.object({ data: z.array(wishRowSchema) });
+const wishChangeSchema = z.object({ data: z.object({ category_id: z.string(), has_wished: z.boolean(), vote_count: z.int().nonnegative() }) });
+type WishRow = z.infer<typeof wishRowSchema>;
+const wishesHref = "/student/wishes";
+
+// 種類、票數與自己的許願狀態都來自後端；student-demo 只提供插圖與舉例文字。
 function CategoryWishes() {
-  const { categoryVotes, changeCategory } = useStudentDemo();
-  const requireStudent = useStudentAction();
-  const choices = wishCategories.map(item => {
-    const voted = categoryVotes.includes(item.id);
-    return { ...item, voted, count: item.count + Number(voted) };
+  const [rows, setRows] = useState<WishRow[] | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [pending, setPending] = useState("");
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/wish-categories", { signal: controller.signal, cache: "no-store" });
+        if (response.status === 401) { setSignedOut(true); return; }
+        if (!response.ok) throw new Error("load failed");
+        setRows(wishListSchema.parse(await response.json()).data);
+        setSignedOut(false);
+        setLoadError("");
+      } catch {
+        if (!controller.signal.aborted) setLoadError("無法讀取種類票數，請稍後再試。");
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [attempt]);
+
+  async function toggle(row: WishRow) {
+    if (pending) return;
+    setPending(row.id);
+    setNotice(null);
+    try {
+      const response = await fetch(row.has_wished ? "/api/wishes/" + encodeURIComponent(row.id) : "/api/wishes", {
+        method: row.has_wished ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: row.has_wished ? undefined : JSON.stringify({ category_id: row.id }),
+      });
+      if (response.status === 401) { setSignedOut(true); return; }
+      if (response.status === 409 || response.status === 404) {
+        // 畫面與後端的狀態不同步（例如另一個分頁已經投過或取消），重新讀取實際票數。
+        setNotice({ ok: false, text: "許願狀態已經變更，已重新讀取票數。" });
+        setAttempt(value => value + 1);
+        return;
+      }
+      if (!response.ok) throw new Error("change failed");
+      const { data } = wishChangeSchema.parse(await response.json());
+      setRows(current => current && current.map(item => item.id === data.category_id
+        ? { ...item, has_wished: data.has_wished, vote_count: data.vote_count } : item));
+      setNotice({ ok: true, text: data.has_wished
+        ? `已為「${row.name}」許願，目前 ${data.vote_count} 票。` : `已取消「${row.name}」的許願，目前 ${data.vote_count} 票。` });
+    } catch {
+      setNotice({ ok: false, text: row.has_wished ? "取消失敗，請稍後再試。" : "許願失敗，請稍後再試。" });
+    } finally {
+      setPending("");
+    }
+  }
+
+  if (signedOut) return (
+    <div className="wish-category-area">
+      <section className="food-ballot" aria-labelledby="wish-ballot-heading">
+        <header className="wish-panel-header">
+          <h2 id="wish-ballot-heading">餐點類別投票</h2>
+          <p role="status">登入學生帳號後，才能查看票數並許願。</p>
+        </header>
+        <Link className="btn btn-primary" href={studentLoginHref(wishesHref)}>學生登入</Link>
+      </section>
+      <DishWall />
+    </div>
+  );
+  if (!rows) return (
+    <div className="wish-category-area">
+      <section className="food-ballot" aria-labelledby="wish-ballot-heading">
+        <header className="wish-panel-header">
+          <h2 id="wish-ballot-heading">餐點類別投票</h2>
+          {loadError ? <p role="alert" className="student-form-error">{loadError}</p> : <p role="status">正在讀取種類票數…</p>}
+        </header>
+        {loadError && <button type="button" className="btn btn-primary" onClick={() => { setLoadError(""); setAttempt(attempt + 1); }}>重新讀取</button>}
+      </section>
+      <DishWall />
+    </div>
+  );
+
+  const choices = [...rows].sort((a, b) => a.id.localeCompare(b.id)).map(row => {
+    const art = wishCategories.find(item => item.id === row.id);
+    return { ...row, count: row.vote_count, examples: art?.examples ?? "", illustration: art?.illustration ?? "bento" };
   });
   return (
     <div className="wish-category-area">
@@ -48,17 +134,20 @@ function CategoryWishes() {
         <section className="food-ballot" aria-labelledby="wish-ballot-heading">
           <header className="wish-panel-header">
             <h2 id="wish-ballot-heading">餐點類別投票</h2>
-            <p>想讓哪類餐點常來校園？每類可投一票。 <span role="status">已投 {categoryVotes.length} / {choices.length} 類</span></p>
+            <p>想讓哪類餐點常來校園？每類可投一票。 <span role="status">已投 {choices.filter(item => item.has_wished).length} / {choices.length} 類</span></p>
+            {loadError && <p role="alert" className="student-form-error">{loadError}</p>}
+            {notice && <p role={notice.ok ? "status" : "alert"} className={notice.ok ? undefined : "student-form-error"}>{notice.text}</p>}
           </header>
+          {choices.length === 0 && <p role="status">目前沒有可以許願的餐點種類。</p>}
           <ul className="food-choices">
             {choices.map(item => (
-              <li id={item.id} className="food-choice" data-voted={item.voted} key={item.id}>
+              <li id={item.id} className="food-choice" data-voted={item.has_wished} key={item.id}>
                 <span className={`food-choice-icon food-icon-${item.illustration}`} aria-hidden="true" />
                 <div><h3>{item.name}</h3><p>{item.examples}</p></div>
-                <button type="button" className="food-choice-toggle"
-                  aria-label={item.name + "許願"} aria-pressed={item.voted}
-                  onClick={() => requireStudent(`/student/wishes#${item.id}`, () => changeCategory(item.id))}>
-                  <span aria-hidden="true">{item.voted ? "✓" : "＋"}</span> {item.voted ? "已許願" : "許願"}
+                <button type="button" className="food-choice-toggle" disabled={Boolean(pending)}
+                  aria-label={item.name + (item.has_wished ? "取消許願" : "許願")} aria-pressed={item.has_wished}
+                  onClick={() => void toggle(item)}>
+                  <span aria-hidden="true">{item.has_wished ? "✓" : "＋"}</span> {pending === item.id ? "送出中…" : item.has_wished ? "已許願" : "許願"}
                 </button>
               </li>
             ))}
