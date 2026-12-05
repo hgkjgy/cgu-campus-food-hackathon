@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { slotSchema, type Application, type ApplicationStatus, type Slot, type SlotDefinition } from "../../../../contract";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { Application, ApplicationStatus, ServiceLocation, Slot, SlotDefinition } from "../../../../contract";
+import {
+  listMyApplications, listScheduledEvents, submitApplication, type ScheduledEvent,
+} from "../../services/applications";
 
-type AvailableSlot = Pick<Application, "location_id" | "service_date" | "slot"> &
-  Pick<SlotDefinition, "start_time" | "end_time"> & { location_name: string };
-type CalendarDay = { service_date: string; available_slots: AvailableSlot[] };
-type ApplicationRow = Omit<Application, "vendor_id"> & { location_name: string; event_id?: string };
-type InvitationRow = Pick<ApplicationRow, "id" | "location_name" | "service_date" | "slot"> & { message: string };
+type InvitationRow = Pick<Application, "id" | "service_date" | "slot"> & { location_name: string; message: string };
 
 const slotLabels: Record<Slot, string> = { lunch: "午餐", dinner: "晚餐" };
 const statusLabels: Record<ApplicationStatus, string> = {
@@ -16,143 +15,170 @@ const statusLabels: Record<ApplicationStatus, string> = {
   approved: "已核准",
   rejected: "已退回",
 };
-const weekdays = new Intl.DateTimeFormat("zh-TW", { weekday: "short", timeZone: "Asia/Taipei" });
-const shortDate = (date: string) => date.slice(5).replace("-", "/");
+const errorMessage = (error: unknown, fallback: string) => error instanceof Error && error.message ? error.message : fallback;
 
-function sameSlot(application: ApplicationRow, slot: AvailableSlot) {
-  return application.status === "pending" && application.service_date === slot.service_date &&
-    application.slot === slot.slot && application.location_id === slot.location_id;
-}
-
-export function VendorApplications({
-  initialDate, referenceDate, calendar, applications: initialApplications, invitations,
-}: {
+export function VendorApplications({ today, initialDate, locations, slots, invitations }: {
+  today: string;
   initialDate: string;
-  referenceDate: string;
-  calendar: CalendarDay[];
-  applications: ApplicationRow[];
+  locations: ServiceLocation[];
+  slots: SlotDefinition[];
   invitations: InvitationRow[];
 }) {
-  const [selectedDate, setSelectedDate] = useState(initialDate);
-  const [applications, setApplications] = useState(initialApplications);
-  const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const dayIndex = calendar.findIndex((day) => day.service_date === selectedDate);
-  const weekStart = Math.floor(Math.max(dayIndex, 0) / 7) * 7;
-  const week = calendar.slice(weekStart, weekStart + 7);
-  const slots = calendar[dayIndex]?.available_slots ?? [];
-  const confirmedToday = applications.filter((application) => (
-    application.service_date === selectedDate && application.status === "approved"
-  ));
+  const [applications, setApplications] = useState<Application[] | null>(null);
+  const [eventIds, setEventIds] = useState<Record<string, string>>({});
+  const [listError, setListError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [locationId, setLocationId] = useState(locations[0]?.id ?? "");
+  const [serviceDate, setServiceDate] = useState(initialDate);
+  const [slot, setSlot] = useState<Slot | "">(slots[0]?.id ?? "");
+  const [scheduled, setScheduled] = useState<{ date: string; events: ScheduledEvent[] | null }>({ date: "", events: null });
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [notice, setNotice] = useState("");
+  const locationNames = new Map(locations.map(({ id, name }) => [id, name]));
+  const locationName = (id: string) => locationNames.get(id) ?? "未知場地";
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(serviceDate);
 
-  function selectDate(date: string) {
-    setSelectedDate(date);
-    setSubmitted(false);
-  }
+  // 自家申請來自 GET /api/applications；已核准的申請再查當日場次，取得場次訂單連結。
+  useEffect(() => {
+    const controller = new AbortController();
+    listMyApplications(controller.signal).then(async (rows) => {
+      const dates = [...new Set(rows.filter((row) => row.status === "approved").map((row) => row.service_date))];
+      const events = (await Promise.all(dates.map((date) =>
+        listScheduledEvents(date, controller.signal).catch(() => [])))).flat();
+      if (controller.signal.aborted) return;
+      setEventIds(Object.fromEntries(events.map((event) => [event.application_id, event.id])));
+      setApplications(rows);
+      setListError("");
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setListError(errorMessage(error, "目前無法取得進駐申請，請稍後再試。"));
+    });
+    return () => controller.abort();
+  }, [reloadKey]);
 
-  function submitDemoApplication(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!validDate) return;
+    const controller = new AbortController();
+    listScheduledEvents(serviceDate, controller.signal)
+      .then((events) => setScheduled({ date: serviceDate, events }))
+      .catch(() => { if (!controller.signal.aborted) setScheduled({ date: serviceDate, events: null }); });
+    return () => controller.abort();
+  }, [serviceDate, validDate, reloadKey]);
+
+  const reload = useCallback(() => {
+    setListError("");
+    setReloadKey((key) => key + 1);
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedSlot) return;
-    const { location_id, location_name, service_date, slot } = selectedSlot;
-    setApplications((current) => current.some((application) => sameSlot(application, selectedSlot)) ? current : [
-      { id: `demo-${service_date}-${location_id}-${slot}`, location_id, location_name,
-        service_date, slot, status: "pending", reject_reason: null },
-      ...current,
-    ]);
-    setSelectedSlot(null);
-    setSubmitted(true);
+    if (submitting) return;
+    setNotice("");
+    if (!locationId || !validDate || !slot) {
+      setFormError("請選擇場地、日期與時段。");
+      return;
+    }
+    if (serviceDate < today) {
+      setFormError("申請日期不得早於今天。");
+      return;
+    }
+    setSubmitting(true);
+    setFormError("");
+    try {
+      const created = await submitApplication({ location_id: locationId, service_date: serviceDate, slot });
+      setApplications((current) => [created, ...(current ?? []).filter((row) => row.id !== created.id)]);
+      setNotice(`已送出 ${created.service_date}・${locationName(created.location_id)}・${slotLabels[created.slot]} 的進駐申請，等待校方審核。`);
+      setReloadKey((key) => key + 1);
+    } catch (error) {
+      setFormError(errorMessage(error, "目前無法送出申請，請稍後再試。"));
+    } finally {
+      setSubmitting(false);
+    }
   }
+
+  const dayEvents = scheduled.date === serviceDate ? scheduled.events : null;
+  const taken = dayEvents?.find((row) => row.location_id === locationId && row.slot === slot);
+  const noOptions = locations.length === 0 || slots.length === 0;
 
   return (
     <div className="vendor-applications-content">
-      <section className="vendor-dashboard-card" aria-labelledby="vendor-calendar-title">
+      <section className="vendor-dashboard-card" aria-labelledby="vendor-apply-title">
         <div className="vendor-dashboard-card-head">
           <div>
-            <h2 id="vendor-calendar-title">每週空位</h2>
-            <p>{shortDate(week[0]?.service_date ?? selectedDate)}–{shortDate(week.at(-1)?.service_date ?? selectedDate)}</p>
-          </div>
-          <div className="vendor-week-controls">
-            <button className="vendor-icon-button" type="button" aria-label="上一週" disabled={weekStart === 0}
-              onClick={() => selectDate(calendar[weekStart - 7]?.service_date ?? selectedDate)}>‹</button>
-            <button className="btn btn-outline btn-sm" type="button" onClick={() => selectDate(referenceDate)}>回到展示日期</button>
-            <button className="vendor-icon-button" type="button" aria-label="下一週" disabled={weekStart + 7 >= calendar.length}
-              onClick={() => selectDate(calendar[weekStart + 7]?.service_date ?? selectedDate)}>›</button>
+            <h2 id="vendor-apply-title">送出進駐申請</h2>
+            <p>選擇場地、日期與時段，送出後由校方審核。</p>
           </div>
         </div>
-        <div className="vendor-week-grid vendor-application-week">
-          {week.map((day) => {
-            const ownDay = applications.filter((application) => application.service_date === day.service_date);
-            const confirmed = ownDay.filter((application) => application.status === "approved").length;
-            const pending = ownDay.filter((application) => application.status === "pending").length;
-            return (
-              <button className="vendor-application-day" type="button" key={day.service_date}
-                aria-pressed={day.service_date === selectedDate}
-                onClick={() => selectDate(day.service_date)}>
-                <span>{weekdays.format(new Date(`${day.service_date}T00:00:00+08:00`))}</span>
-                <time dateTime={day.service_date}>{shortDate(day.service_date)}</time>
-                {confirmed > 0 && <small className="vendor-app-status is-approved">自家進駐 {confirmed}</small>}
-                {pending > 0 && <small className="vendor-app-status is-pending">待審 {pending}</small>}
-                <small>{day.available_slots.length > 0 ? `${day.available_slots.length} 個空位` : "無可申請空位"}</small>
-              </button>
-            );
-          })}
-        </div>
-        <h3 className="vendor-availability-title"><time dateTime={selectedDate}>{selectedDate}</time> 可申請空位</h3>
-        {confirmedToday.length > 0 && (
-          <p className="vendor-app-empty">
-            自家進駐 {confirmedToday.map((application) =>
-              `${application.location_name}・${slotLabels[application.slot]}`).join("、")}
-          </p>
+        {noOptions ? <p className="vendor-app-empty">目前沒有可申請的場地或時段。</p> : (
+          <form className="vendor-application-form" onSubmit={submit}>
+            <label>場地
+              <select value={locationId} onChange={(event) => setLocationId(event.target.value)} required>
+                {locations.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+            <label>日期
+              <input type="date" value={serviceDate} min={today} required
+                onChange={(event) => setServiceDate(event.target.value)} />
+            </label>
+            <label>時段
+              <select value={slot} onChange={(event) => setSlot(event.target.value as Slot)} required>
+                {slots.map(({ id, start_time, end_time }) =>
+                  <option key={id} value={id}>{slotLabels[id]}（{start_time}–{end_time}）</option>)}
+              </select>
+            </label>
+            <button className="btn btn-primary" type="submit" disabled={submitting}>
+              {submitting ? "送出中…" : "送出申請"}
+            </button>
+          </form>
         )}
-        {slots.length ? (
-          <div className="vendor-availability">
-            {slotSchema.options.map((slot) => {
-              const options = slots.filter((option) => option.slot === slot);
-              const times = options[0];
-              return (
-                <div className="vendor-availability-group" key={slot}>
-                  <h4>{slotLabels[slot]} {times && <small>{times.start_time}–{times.end_time}</small>}</h4>
-                  {options.length === 0 ? <p>無空位</p> : (
-                    <ul>
-                      {options.map((option) => {
-                        const pending = applications.some((application) => sameSlot(application, option));
-                        return (
-                          <li key={option.location_id}>
-                            <span>{option.location_name}</span>
-                            {pending ? <small className="vendor-app-status is-pending">待審核</small> :
-                              <button className="btn btn-outline btn-sm" type="button" onClick={() => setSelectedSlot(option)}
-                                aria-label={`試填申請 ${option.location_name} ${slotLabels[slot]}`}>試填申請</button>}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              );
-            })}
+        {formError && <p className="vendor-form-error" role="alert">{formError}</p>}
+        {notice && <p className="vendor-success" role="status">{notice}</p>}
+        {validDate && dayEvents && (
+          <div className="vendor-day-schedule">
+            <h3 className="vendor-availability-title"><time dateTime={serviceDate}>{serviceDate}</time> 已排定的餐車</h3>
+            {dayEvents.length === 0 ? <p className="vendor-app-empty">當日所有場地與時段都還是空位。</p> : (
+              <ul className="vendor-application-records">
+                {dayEvents.map((row) => (
+                  <li key={row.id}>
+                    <div><strong>{locationName(row.location_id)}・{slotLabels[row.slot]}</strong></div>
+                    <span className="vendor-app-status is-approved">{row.vendor_name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {taken && <p className="vendor-app-empty">這個場地與時段已有餐車進駐，仍可送出申請，但校方核准時會因衝突而無法通過。</p>}
           </div>
-        ) : <p className="vendor-app-empty">此日期沒有可申請的空位。</p>}
+        )}
       </section>
 
       <section className="vendor-dashboard-card" id="vendor-applications" aria-labelledby="vendor-applications-title">
         <div className="vendor-dashboard-card-head">
           <h2 id="vendor-applications-title">我的進駐申請</h2>
+          <button className="btn btn-outline btn-sm" type="button" onClick={reload}>重新整理</button>
         </div>
-        {submitted && <p className="vendor-success" role="status">已加入本頁試填紀錄。這筆申請僅供展示。</p>}
-        {applications.length === 0 ? <p className="vendor-app-empty">目前沒有進駐申請。</p> : (
+        {listError ? (
+          <p className="vendor-form-error" role="alert">{listError}</p>
+        ) : applications === null ? (
+          <p className="vendor-app-empty" role="status">載入進駐申請中…</p>
+        ) : applications.length === 0 ? (
+          <p className="vendor-app-empty">目前沒有進駐申請。</p>
+        ) : (
           <ul className="vendor-application-records">
-            {applications.map((application) => (
-              <li key={application.id}>
-                <div>
-                  <strong><time dateTime={application.service_date}>{application.service_date}</time>・{application.location_name}・{slotLabels[application.slot]}</strong>
-                  {application.reject_reason && <p>{application.reject_reason}</p>}
-                </div>
-                <span className={`vendor-app-status is-${application.status}`}>{statusLabels[application.status]}</span>
-                {application.event_id &&
-                  <Link className="btn btn-outline btn-sm"
-                    href={`/vendor/orders?date=${application.service_date}#vendor-orders-${application.event_id}`}>場次訂單</Link>}
-              </li>
-            ))}
+            {applications.map((application) => {
+              const eventId = eventIds[application.id];
+              return (
+                <li key={application.id}>
+                  <div>
+                    <strong><time dateTime={application.service_date}>{application.service_date}</time>・{locationName(application.location_id)}・{slotLabels[application.slot]}</strong>
+                    {application.reject_reason && <p>退回原因：{application.reject_reason}</p>}
+                  </div>
+                  <span className={`vendor-app-status is-${application.status}`}>{statusLabels[application.status]}</span>
+                  {eventId &&
+                    <Link className="btn btn-outline btn-sm"
+                      href={`/vendor/orders?date=${application.service_date}#vendor-orders-${eventId}`}>場次訂單</Link>}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -173,24 +199,6 @@ export function VendorApplications({
           </ul>
         )}
       </section>
-
-      {selectedSlot && (
-        <div className="vendor-modal-backdrop">
-          <section className="vendor-modal" role="dialog" aria-modal="true" aria-labelledby="vendor-demo-apply-title"
-            onKeyDown={(event) => { if (event.key === "Escape") setSelectedSlot(null); }}>
-            <button className="vendor-modal-close" type="button" aria-label="關閉" autoFocus
-              onClick={() => setSelectedSlot(null)}>×</button>
-            <h2 id="vendor-demo-apply-title">試填進駐申請</h2>
-            <p>{selectedSlot.service_date}・{selectedSlot.location_name}・{slotLabels[selectedSlot.slot]}</p>
-            <p>{selectedSlot.start_time}–{selectedSlot.end_time}</p>
-            <p className="vendor-app-empty">試填紀錄只保留在這一頁，重新整理後會清除。</p>
-            <form onSubmit={submitDemoApplication} className="vendor-modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setSelectedSlot(null)}>取消</button>
-              <button type="submit" className="btn btn-primary">確認</button>
-            </form>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
