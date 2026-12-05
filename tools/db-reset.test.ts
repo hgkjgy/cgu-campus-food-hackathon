@@ -6,6 +6,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { dbMarkerFile } from "../backend/shared/db";
 import { projectMarkerFile, resetDatabase } from "./db-reset.mjs";
 
+// Windows 上的檔案型 PGlite 初始化可能超過 Vitest 預設的五秒。
+const databaseTestTimeout = 30_000;
 const base = mkdtempSync(join(tmpdir(), "db-reset-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
@@ -33,7 +35,7 @@ describe("resetDatabase", () => {
 
     expect(resetDatabase(dir)).toBe("removed");
     expect(existsSync(dir)).toBe(false);
-  });
+  }, databaseTestTimeout);
 
   it("別的 PGlite 資料庫（沒有專案標記）不刪", async () => {
     const dir = await createPgliteDir("別的專案的資料庫");
@@ -41,7 +43,7 @@ describe("resetDatabase", () => {
     expect(resetDatabase(dir)).toBe("refused");
     expect(existsSync(dir)).toBe(true);
     expect(existsSync(join(dir, "PG_VERSION"))).toBe(true);
-  });
+  }, databaseTestTimeout);
 
   it("沒有 PG_VERSION 的資料夾不刪", () => {
     const dir = join(base, "別的資料夾");
