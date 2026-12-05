@@ -2,5 +2,6 @@ import { StudentOrders } from "../../../frontend/src/features/student/StudentOrd
 import { StudentOrdersGate } from "../../../frontend/src/features/student/StudentOrdersGate";
 
 export default function StudentOrdersRoute() {
-  return <StudentOrdersGate returnTo="/student/orders"><StudentOrders view="week" /></StudentOrdersGate>;
+  if (process.env.STUDENT_ORDERS_API_ENABLED === "1") return <StudentOrders view="week" useOrdersApi />;
+  return <StudentOrdersGate returnTo="/student/orders"><StudentOrders view="week" useOrdersApi={false} /></StudentOrdersGate>;
 }

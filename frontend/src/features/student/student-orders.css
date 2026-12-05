@@ -49,6 +49,22 @@
 
 .student-orders-list { display: grid; gap: 12px; }
 .student-orders[data-view="week"] .student-orders-list { align-items: start; }
+.student-orders-sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border: 1px solid #cde5d9;
+  border-radius: 10px;
+  background: #f2faf5;
+  color: var(--order-green);
+  font-size: 13px;
+}
+.student-orders-sync p { margin: 0; }
+.student-orders-sync .btn { cursor: pointer; }
 
 @container student-orders (min-width: 650px) {
   .student-orders[data-view="week"] .student-orders-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -88,6 +104,7 @@
 }
 
 .student-order-summary::-webkit-details-marker { display: none; }
+.student-order-api-summary { grid-template-columns: minmax(0, 1fr) auto 10px; }
 .student-order-summary:hover { background: #f5faf7; }
 .student-order-card[open] > .student-order-summary { border-radius: 15px 15px 0 0; }
 .student-order-photo {
