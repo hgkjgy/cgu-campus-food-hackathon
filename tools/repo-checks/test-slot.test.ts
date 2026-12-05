@@ -48,6 +48,12 @@ describe("後端功能的測試槽", () => {
 });
 
 describe("原始碼只能是 TypeScript", () => {
+  it("獨立的校方 HTML 頁面不能繞過前端 TypeScript 規則", () => {
+    const path = "public/school-admin.html";
+    expect(checkTypescriptOnly([path, "public/images/student/truck.webp", "docs/example.html"]))
+      .toMatchObject([{ rule: "typescript-only", file: path }]);
+  });
+
   it.each([
     "backend/features/orders/service.js",
     "backend/shared/util.mjs",
@@ -55,6 +61,7 @@ describe("原始碼只能是 TypeScript", () => {
     "frontend/src/features/student/page.cjs",
     "app/page.js",
     "app/a/b.mjs",
+    "app/admin/index.html",
   ])("%s 被擋", (path) => {
     expect(checkTypescriptOnly([path]).map((violation) => violation.rule)).toEqual(["typescript-only"]);
   });

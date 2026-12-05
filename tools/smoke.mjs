@@ -8,7 +8,7 @@ import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, URL } from "node:url";
 
-// 啟動已建置的應用，抓首頁與 /api/health，確認都回 200 且內容正確。不論成功失敗都會關掉子行程。
+// 啟動已建置的應用，驗證首頁、校方路由與資料庫健康狀態。不論成功失敗都會關掉子行程。
 const root = fileURLToPath(new URL("..", import.meta.url));
 const nextBin = join(root, "node_modules", "next", "dist", "bin", "next");
 const expectedText = "校園餐車平台";
@@ -119,6 +119,31 @@ async function checkHealth(url) {
   }
 }
 
+async function checkAdminPages(baseUrl) {
+  for (const [path, heading] of [
+    ["/admin/applications", "進駐申請審核"],
+    ["/admin/events", "場次排程"],
+    ["/admin/wishes", "許願排行"],
+  ]) {
+    try {
+      const response = await globalThis.fetch(new URL(path, baseUrl), {
+        redirect: "manual", signal: globalThis.AbortSignal.timeout(10000),
+      });
+      if (response.status !== 200) return `${path} 回傳 ${response.status}，預期為 200。`;
+      if (!response.headers.get("content-type")?.startsWith("text/html")) return `${path} 沒有回傳 HTML。`;
+      const markup = (await response.text())
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+      const headings = [...markup.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/gi)]
+        .map((match) => match[1].replace(/<[^>]+>/g, "").trim());
+      if (!headings.includes(heading)) return `${path} 沒有渲染主標題「${heading}」。`;
+    } catch (error) {
+      return `${path} 驗證失敗：${error instanceof Error ? error.message : String(error)}`;
+    }
+  }
+  return null;
+}
+
 // 等到 /api/health 有回應（不論狀態碼）。回傳 { problem, status, text }，problem 為 null 代表拿到回應
 async function waitForHealthResponse(server, url) {
   const deadline = Date.now() + timeoutMs;
@@ -175,7 +200,7 @@ async function main() {
     const databaseDir = join(workDir, "pglite");
     // 第一次啟動：正常的資料庫，首頁與 /api/health 都要通過
     const problem = await runServer(databaseDir, async (server, url) => {
-      return (await waitForHome(server, url)) ?? (await checkHealth(`${url}api/health`));
+      return (await waitForHome(server, url)) ?? (await checkHealth(`${url}api/health`)) ?? (await checkAdminPages(url));
     });
     if (problem !== null) {
       write(`啟動驗證失敗：${problem}`);
@@ -194,6 +219,7 @@ async function main() {
     write(
       `啟動驗證通過：首頁回 200，內容含「${expectedText}」；/api/health 回 200，狀態為 ok；資料庫開不起來時 /api/health 回 500，error.code 為 INTERNAL_ERROR。`,
     );
+    write("校方路由驗證通過：進駐申請審核、場次排程及許願排行均回 200 並渲染對應的主標題。");
     return 0;
   } finally {
     await rm(workDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

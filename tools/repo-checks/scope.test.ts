@@ -8,6 +8,12 @@ function scopeFiles(paths: string[]): string[] {
 }
 
 describe("程式檔必須在已知目錄內", () => {
+  it("public 下的獨立 HTML 頁面必須改成應用程式路由", () => {
+    const path = "public/school-admin.html";
+    expect(checkSourceScope([path, "public/images/student/truck.webp", "docs/example.html"]))
+      .toMatchObject([{ rule: "source-scope", file: path }]);
+  });
+
   it.each(["src/a.ts", "lib/x.tsx", "scripts/run.mjs", "foo.ts", "types.d.ts", "a.cjs", "b.jsx", "c.mts", "d.cts", "e.js"])(
     "%s 被擋",
     (path) => {
