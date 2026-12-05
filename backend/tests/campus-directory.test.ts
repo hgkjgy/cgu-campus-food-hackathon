@@ -1,21 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
 import { GET } from "../../app/api/campus-directory/route";
-import { requireUser } from "../shared/admin-session";
+import { developmentAuthProvider } from "../shared/auth";
 import { getDb } from "../shared/db/index";
 import { createTestDb } from "../shared/db/testing";
-import { HttpError } from "../shared/http";
 
-vi.mock("../shared/admin-session", () => ({ requireUser: vi.fn() }));
 vi.mock("../shared/db/index", () => ({ getDb: vi.fn() }));
-afterEach(() => vi.clearAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 describe("校方餐車與場地名稱對照", () => {
-  it.each([[401, "UNAUTHENTICATED"], [403, "FORBIDDEN"]] as const)(
+  it.each([[401, "UNAUTHENTICATED", ""], [403, "FORBIDDEN", "vendor_session=vendor_session_001"]] as const)(
     "授權失敗時回傳 %i，且不查詢目錄",
-    async (status, code) => {
-      vi.mocked(requireUser).mockRejectedValueOnce(new HttpError(status, code, "請使用校方帳號。"));
-      const response = await GET();
-      expect(requireUser).toHaveBeenCalledWith("admin");
+    async (status, code, cookie) => {
+      const response = await GET(new NextRequest("http://localhost/api/campus-directory", { headers: { cookie } }));
       expect(getDb).not.toHaveBeenCalled();
       expect(response.status).toBe(status);
       await expect(response.json()).resolves.toMatchObject({ error: { code } });
@@ -26,10 +23,9 @@ describe("校方餐車與場地名稱對照", () => {
     const db = await createTestDb({ seed: true });
     try {
       await db.query("UPDATE vendors SET name = $1 WHERE id = $2", ["更新後的餐車甲", "vendor_001"]);
-      vi.mocked(requireUser).mockResolvedValueOnce({ id: "admin_001", role: "admin", name: "測試校方", vendor_id: null });
+      vi.spyOn(developmentAuthProvider, "getCurrentUser").mockResolvedValueOnce({ id: "admin_001", role: "admin" });
       vi.mocked(getDb).mockResolvedValueOnce(db);
-      const response = await GET();
-      expect(requireUser).toHaveBeenCalledWith("admin");
+      const response = await GET(new NextRequest("http://localhost/api/campus-directory"));
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({ data: {
         vendors: [{ id: "vendor_001", name: "更新後的餐車甲" }, { id: "vendor_002", name: "測試餐車乙" }],

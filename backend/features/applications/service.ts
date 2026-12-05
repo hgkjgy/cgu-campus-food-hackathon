@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { applicationSchema, applicationStatusSchema, eventSchema, slotSchema } from "../../../contract";
-import type { AuthUser } from "../../shared/admin-session";
+import { applicationSchema, applicationStatusSchema, eventSchema } from "../../../contract";
+import type { AuthUser } from "../../shared/school-access";
 import { getDb, isUniqueViolation } from "../../shared/db";
 import { HttpError } from "../../shared/http";
 
-const createSchema = z.strictObject({ location_id: z.string().min(1), service_date: z.iso.date(), slot: slotSchema });
 const reviewSchema = z.strictObject({
   status: applicationStatusSchema.extract(["approved", "rejected"]), reject_reason: z.string().trim().optional(),
 });
@@ -24,26 +23,6 @@ export async function listApplications(user: AuthUser, status?: string) {
       ORDER BY service_date, id`, [user.role === "vendor" ? user.vendor_id : null, status ?? null],
   );
   return applicationSchema.array().parse(rows);
-}
-
-export async function createApplication(user: AuthUser, input: Record<string, unknown>) {
-  if (user.role !== "vendor" || !user.vendor_id) throw new HttpError(403, "FORBIDDEN", "只有廠商可以提出申請。");
-  const parsed = createSchema.safeParse(input);
-  if (!parsed.success) throw new HttpError(400, "VALIDATION_ERROR", "場地、日期或時段格式錯誤。");
-  const { service_date, slot, location_id } = parsed.data;
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(new Date());
-  if (service_date < today) throw new HttpError(400, "VALIDATION_ERROR", "服務日期不可早於臺北今日。");
-  const db = await getDb();
-  return db.transaction(async tx => {
-    const location = await tx.query("SELECT id FROM locations WHERE id = $1", [location_id]);
-    if (!location.rows.length) throw new HttpError(400, "LOCATION_NOT_FOUND", "找不到指定場地。");
-    const { rows } = await tx.query(
-      `INSERT INTO applications (id, vendor_id, location_id, service_date, slot, status)
-       VALUES ($1,$2,$3,$4,$5,'pending') RETURNING ${columns}`,
-      ["application_" + randomUUID(), user.vendor_id, location_id, service_date, slot],
-    );
-    return applicationSchema.parse(rows[0]);
-  });
 }
 
 export async function reviewApplication(id: string, input: Record<string, unknown>) {

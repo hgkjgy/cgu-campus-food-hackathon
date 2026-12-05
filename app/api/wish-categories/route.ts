@@ -1,10 +1,11 @@
-import { requireUser } from "../../../backend/shared/admin-session";
+import type { NextRequest } from "next/server";
+import { requireUser } from "../../../backend/shared/school-access";
 import { getDb } from "../../../backend/shared/db";
 import { failure, success } from "../../../backend/shared/http";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const user = await requireUser();
+    const user = await requireUser(request);
     const db = await getDb();
     const { rows } = await db.query(
       `SELECT c.id, c.name, count(w.id)::int AS vote_count,
