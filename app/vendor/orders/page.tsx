@@ -4,6 +4,7 @@ import { listEvents } from "../../../backend/features/events/service";
 import { getOrderingEvent, orderServiceDate } from "../../../backend/features/orders/ordering-events";
 import { getOrderDevelopmentUser, isOrderDevelopmentAuthEnabled } from "../../../backend/shared/auth";
 import { getDb } from "../../../backend/shared/db";
+import { VendorEventReport } from "../../../frontend/src/features/vendor/VendorEventReport";
 import { VendorLiveOrders } from "../../../frontend/src/features/vendor/VendorLiveOrders";
 import { VendorShell } from "../../../frontend/src/features/vendor/VendorShell";
 
@@ -38,6 +39,7 @@ export default async function VendorOrdersPage({ searchParams }: {
       {event ? <p>{event.service_date} · {event.location_name} · {event.start_time}–{event.end_time}</p>
         : <p>這天沒有自家已核准場次。</p>}
     </section>
+    {event && <VendorEventReport key={`report-${event.event_id}`} eventId={event.event_id} />}
     {event && <VendorLiveOrders key={event.event_id} eventId={event.event_id} />}
   </VendorShell>;
 }
