@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "共用規格與驗收資料，非真實個資，也不是可直接登入的帳號",
+    "description": "共用規格與驗收用的虛構資料，校方測試帳號的密碼由本機環境提供",
     "timezone": "Asia/Taipei",
     "currency": "TWD",
     "reference_time": "2026-12-05T11:20:00+08:00"
