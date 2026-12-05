@@ -16,9 +16,11 @@
     "check": "npm run lint && npm run typecheck && npm run test",
     "check:fast": "vitest run tools/repo-checks",
     "verify": "npm run build && node tools/smoke.mjs",
+    "db:reset": "node --env-file-if-exists=.env tools/db-reset.mjs",
     "prepare": "node tools/install-hooks.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
