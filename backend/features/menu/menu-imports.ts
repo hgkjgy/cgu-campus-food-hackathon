@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { menuImportStatusSchema, type DraftItem, type MenuImport } from "../../../contract";
 import { developmentAuthProvider } from "../../shared/auth";
 import { getDb, type Db } from "../../shared/db";
+import { failure, HttpError } from "../../shared/http";
 
-type MenuImportResource = Pick<MenuImport, "id" | "status" | "draft_items" | "published_item_ids">;
+export type MenuImportResource = Pick<MenuImport, "id" | "status" | "draft_items" | "published_item_ids">;
 
 export class MenuImportError extends Error {
   constructor(
@@ -38,6 +39,7 @@ export async function withMenuImportVendor(
     if (error instanceof MenuImportError) {
       return NextResponse.json({ error: { code: error.code, message: error.message } }, { status: error.status });
     }
+    if (error instanceof HttpError) return failure(error);
     console.error("處理菜單草稿時發生錯誤", error);
     return NextResponse.json({ error: { code: "INTERNAL_ERROR", message: "目前無法處理菜單草稿。" } }, { status: 500 });
   }
