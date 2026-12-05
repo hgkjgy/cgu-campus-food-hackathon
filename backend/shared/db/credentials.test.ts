@@ -49,11 +49,37 @@ describe("ensureSeedCredentials", () => {
     try {
       expect(await ensureSeedCredentials(db, undefined)).toBe("skipped");
       expect(await ensureSeedCredentials(db, "")).toBe("skipped");
-      expect(warn).not.toHaveBeenCalled();
+      warn.mockClear();
       expect(await ensureSeedCredentials(db, "short-pw-11")).toBe("skipped");
       expect(warn).toHaveBeenCalledTimes(1);
       expect(String(warn.mock.calls[0]?.[0])).not.toContain("short-pw-11");
       expect(await ensureSeedCredentials(db, "x".repeat(12))).toBe("created");
+    } finally {
+      warn.mockRestore();
+    }
+    expect(await storedHashes()).toHaveLength(1);
+  });
+
+  it("密碼沒設（undefined 或空字串）而且 admin_001 還沒有密碼時警告，回 skipped", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(await ensureSeedCredentials(db, undefined)).toBe("skipped");
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain("SEED_ACCOUNT_PASSWORD");
+      expect(await ensureSeedCredentials(db, "")).toBe("skipped");
+      expect(warn).toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+    }
+    expect(await storedHashes()).toHaveLength(0);
+  });
+
+  it("密碼沒設但 admin_001 已經有密碼時不警告", async () => {
+    await ensureSeedCredentials(db, strongPassword);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(await ensureSeedCredentials(db, undefined)).toBe("skipped");
+      expect(warn).not.toHaveBeenCalled();
     } finally {
       warn.mockRestore();
     }

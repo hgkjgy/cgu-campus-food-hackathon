@@ -93,6 +93,18 @@ describe("登入失敗路徑", () => {
     expect(values.has(cookieName)).toBe(false);
   });
 
+  it("Origin 與請求網址不同來源時回 403 CSRF_REJECTED，不新增 session、不設 cookie", async () => {
+    const cross = new NextRequest("http://localhost/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: "http://evil.example" },
+      body: JSON.stringify({ user_id: "admin_001", password }),
+    });
+    const response = await login(cross);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: { code: "CSRF_REJECTED" } });
+    expect(await sessionCount()).toBe(0);
+    expect(cookieJar.set).not.toHaveBeenCalled();
+  });
+
   it("沒有密碼的帳號與不存在的帳號和密碼錯誤一樣回 401", async () => {
     for (const userId of ["vendor_user_001", "student_001", "nobody"]) {
       const response = await login(request("login", { user_id: userId, password }));
