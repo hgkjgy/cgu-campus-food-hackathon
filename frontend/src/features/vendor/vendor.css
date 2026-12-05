@@ -59,3 +59,4 @@
 @media (max-width: 760px) { .vendor-shell { display: block; } .vendor-shell .sidebar { min-height: auto; height: auto; position: static; padding: 18px; } .vendor-shell .sidebar-rule, .vendor-shell .nav-label, .vendor-shell .sidebar-spacer, .vendor-shell .campus-note { display: none; } .vendor-shell .side-nav { display: flex; margin-top: 16px; overflow-x: auto; } .vendor-shell .side-link { white-space: nowrap; } .vendor-shell .main-content { padding: 0 18px 24px; } .vendor-dashboard-columns, .vendor-product-demo-grid { grid-template-columns: 1fr; } .vendor-quick-action-list { grid-template-columns: 1fr; } .vendor-week-grid { grid-template-columns: repeat(7, 108px); } }
 .vendor-modal:is(dialog) { margin: auto; }
 .vendor-modal::backdrop { background: var(--vendor-backdrop); }
+.vendor-event-report { display: grid; gap: 14px; margin: 14px 0; }
