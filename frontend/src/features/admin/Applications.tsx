@@ -22,7 +22,7 @@ export default function Applications({ demo }: { demo: boolean }) {
     return () => controller.abort();
   }, [demo, key]);
   if (state?.key !== key) return <p role="status">正在讀取進駐申請…</p>;
-  if ("error" in state) return <div className="notice" role="alert"><p>{state.error}</p><button className="button" onClick={() => setRevision(n => n + 1)}>重新讀取</button> <Link className="button" href="/admin/login">校方登入</Link></div>;
+  if ("error" in state) return <div className="notice" role="alert"><p>{state.error}</p><button className="button" onClick={() => setRevision(n => n + 1)}>重新讀取</button> <Link className="button" href="/login">校方登入</Link></div>;
   const { directory, items } = state;
   const keyword = query.trim().toLocaleLowerCase();
   const rows = items.filter(row => (filter === "all" || row.status === filter) &&

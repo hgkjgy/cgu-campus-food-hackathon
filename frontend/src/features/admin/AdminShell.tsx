@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import AdminSession from "./AdminSession";
 import "./school-admin.css";
@@ -8,9 +9,10 @@ const pages = {
   events: ["場次排程", "場次排程", "排程", "M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-13 5h3"],
   wishes: ["許願排行", "許願排行", "許願", "M20.4 5.8a5.2 5.2 0 0 0-8.4.9 5.2 5.2 0 0 0-8.4-.9C.5 9.7 4.4 14.1 12 20c7.6-5.9 11.5-10.3 8.4-14.2Z"],
 } as const;
-export default function AdminShell({ section, demo, children }: { section: keyof typeof pages; demo: boolean; children: ReactNode }) {
+export default async function AdminShell({ section, demo, children }: { section: keyof typeof pages; demo: boolean; children: ReactNode }) {
   const title = pages[section][0];
   const suffix = demo ? "?demo=1" : "";
+  const hasSessionCookie = !demo && (await cookies()).has("campusfood_session");
   return <div className="school-admin">
     <a className="skip" href="#admin-content">跳至主要內容</a>
     <div className="shell">
@@ -24,7 +26,7 @@ export default function AdminShell({ section, demo, children }: { section: keyof
           </Link>)}
         </nav>
         <div className="account"><span className="account-mark" aria-hidden="true">校</span><div><strong>校方管理端</strong>
-          {demo ? <small>展示模式</small> : <AdminSession />}
+          {demo ? <small>展示模式</small> : hasSessionCookie ? <AdminSession /> : <small><Link href="/login">校方登入</Link></small>}
         </div></div>
       </aside>
       <div className="frame">

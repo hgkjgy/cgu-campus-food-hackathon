@@ -99,7 +99,7 @@ export default function Events({ demo }: { demo: boolean }) {
     <section className="panel"><div className="panel-head"><div><p className="meta">{day}</p><h2><span className="marked">當日出攤餐車</span></h2></div>
       {data && <span className="meta" aria-live="polite">{selectedEvents.length} 場</span>}</div>
       {!result && <p role="status">正在讀取本月場次…</p>}
-      {result && "error" in result && <div className="notice" role="alert"><p>{result.error}</p><button className="button" onClick={() => setRevision(n => n + 1)}>重新讀取</button> <Link className="button" href="/admin/login">校方登入</Link></div>}
+      {result && "error" in result && <div className="notice" role="alert"><p>{result.error}</p><button className="button" onClick={() => setRevision(n => n + 1)}>重新讀取</button> <Link className="button" href="/login">校方登入</Link></div>}
       {data && (selectedEvents.length === 0 ? <p className="empty">這一天沒有符合條件的場次。</p> :
         <div className="schedule">{selectedEvents.map(row => <div className="venue-event" key={row.id}>
           <span className={"site-tag " + resolveVenueTone(data.directory, row)}>{resolveLocationName(data.directory, row)}</span>
