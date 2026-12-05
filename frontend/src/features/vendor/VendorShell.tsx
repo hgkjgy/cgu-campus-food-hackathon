@@ -1,22 +1,20 @@
 ﻿"use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AppSidebar, UserAvatar, type SidebarNavGroup } from "../../shared/AppSidebar";
 import { getVendorProfile, updateVendorProfile, type VendorProfile } from "../../services/vendor-profile";
 import "./vendor.css";
 
 type VendorPage = "dashboard" | "applications" | "products" | "orders";
+const VendorNameContext = createContext<string | undefined>(undefined);
 const navGroups: SidebarNavGroup[] = [
   { label: "營運", items: [
     { href: "/vendor/dashboard", page: "dashboard", label: "總覽", icon: "總" },
     { href: "/vendor/applications", page: "applications", label: "進駐行事曆", icon: "日" },
-    { label: "我的進駐申請", icon: "申", disabled: true },
-    { label: "校方邀請", icon: "邀", disabled: true },
   ] },
   { label: "商品與訂單", items: [
     { href: "/vendor/products", page: "products", label: "商品管理", icon: "菜" },
-    { label: "AI 菜單辨識", icon: "AI", disabled: true },
     { href: "/vendor/orders", page: "orders", label: "訂單管理", icon: "單" },
   ] },
 ];
@@ -68,9 +66,16 @@ export function VendorShell({ children, activePage = "applications" }: VendorShe
       <header className="topbar"><div className="breadcrumb"><span>校園餐車</span><span aria-hidden="true">/</span><strong>廠商工作台</strong></div></header>
       {error && <div className="vendor-alert" role="alert"><span>{error}</span><button className="btn btn-outline" type="button" onClick={() => void loadProfile()}>重新載入</button></div>}
       {notice && <p className="vendor-success" role="status">{notice}</p>}
-      {children}
+      <VendorNameContext.Provider value={profile?.name}>
+        {children}
+      </VendorNameContext.Provider>
       <footer className="app-footer"><span>校園餐車進駐與預訂平台</span><span>廠商工作台</span></footer>
     </main>
     {editing && profile && <div className="vendor-modal-backdrop"><section className="vendor-modal" role="dialog" aria-modal="true" aria-labelledby="vendor-profile-title"><button className="vendor-modal-close" type="button" aria-label="關閉" onClick={() => setEditing(false)}>×</button><p className="eyebrow">餐車資料</p><h2 id="vendor-profile-title">編輯餐車名稱</h2><form onSubmit={saveName}><label htmlFor="vendor-name">餐車名稱<input id="vendor-name" value={name} onChange={(event) => setName(event.target.value)} autoFocus /></label>{error && <p className="vendor-form-error" role="alert">{error}</p>}<div className="vendor-modal-actions"><button className="btn btn-outline" type="button" onClick={() => setEditing(false)}>取消</button><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "儲存中…" : "確認"}</button></div></form></section></div>}
   </div>;
+}
+
+export function VendorGreeting() {
+  const vendorName = useContext(VendorNameContext);
+  return <h1>{vendorName ? `午安，${vendorName}！` : "廠商總覽"}</h1>;
 }

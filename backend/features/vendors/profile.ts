@@ -75,10 +75,3 @@ export function createInMemoryVendorRepository(initialVendors: Vendor[]): Vendor
     },
   };
 }
-
-const demoVendors: Vendor[] = [
-  { id: "vendor_001", user_id: "vendor_user_001", name: "測試餐車甲" },
-  { id: "vendor_002", user_id: "vendor_user_002", name: "測試餐車乙" },
-];
-
-export const demoVendorRepository = createInMemoryVendorRepository(demoVendors);

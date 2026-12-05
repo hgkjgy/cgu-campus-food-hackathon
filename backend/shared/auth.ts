@@ -4,7 +4,7 @@ import type { AuthenticatedUser } from "../features/vendors/profile";
 type SessionCookies = Pick<NextRequest["cookies"], "get">;
 
 export interface AuthProvider {
-  getCurrentUser(request: NextRequest): Promise<AuthenticatedUser | null>;
+  getCurrentUser(request: { cookies: Pick<NextRequest["cookies"], "get" | "has"> }): Promise<AuthenticatedUser | null>;
 }
 
 const developmentSessions: Record<string, AuthenticatedUser> = {

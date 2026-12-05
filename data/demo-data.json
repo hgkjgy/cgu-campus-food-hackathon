@@ -29,10 +29,21 @@
   "applications": [
     {"id": "application_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch", "status": "approved", "reject_reason": null},
     {"id": "application_002", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch", "status": "pending", "reject_reason": null},
-    {"id": "application_003", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-05", "slot": "dinner", "status": "rejected", "reject_reason": "測試退回情境"}
+    {"id": "application_003", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-05", "slot": "dinner", "status": "rejected", "reject_reason": "測試退回情境"},
+    {"id": "application_004", "vendor_id": "vendor_001", "location_id": "location_002", "service_date": "2026-12-05", "slot": "dinner", "status": "approved", "reject_reason": null},
+    {"id": "application_005", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-12-08", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_006", "vendor_id": "vendor_002", "location_id": "location_004", "service_date": "2026-12-12", "slot": "dinner", "status": "approved", "reject_reason": null},
+    {"id": "application_007", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-15", "slot": "lunch", "status": "approved", "reject_reason": null},
+    {"id": "application_008", "vendor_id": "vendor_001", "location_id": "location_002", "service_date": "2026-12-07", "slot": "dinner", "status": "pending", "reject_reason": null},
+    {"id": "application_009", "vendor_id": "vendor_001", "location_id": "location_004", "service_date": "2026-12-10", "slot": "lunch", "status": "rejected", "reject_reason": "進駐所需用電資料未齊。"},
+    {"id": "application_010", "vendor_id": "vendor_002", "location_id": "location_003", "service_date": "2026-12-09", "slot": "lunch", "status": "pending", "reject_reason": null}
   ],
   "events": [
-    {"id": "event_001", "application_id": "application_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch"}
+    {"id": "event_001", "application_id": "application_001", "vendor_id": "vendor_001", "location_id": "location_001", "service_date": "2026-12-05", "slot": "lunch"},
+    {"id": "event_002", "application_id": "application_004", "vendor_id": "vendor_001", "location_id": "location_002", "service_date": "2026-12-05", "slot": "dinner"},
+    {"id": "event_003", "application_id": "application_005", "vendor_id": "vendor_001", "location_id": "location_003", "service_date": "2026-12-08", "slot": "lunch"},
+    {"id": "event_004", "application_id": "application_006", "vendor_id": "vendor_002", "location_id": "location_004", "service_date": "2026-12-12", "slot": "dinner"},
+    {"id": "event_005", "application_id": "application_007", "vendor_id": "vendor_002", "location_id": "location_001", "service_date": "2026-12-15", "slot": "lunch"}
   ],
   "menu_items": [
     {"id": "item_001", "vendor_id": "vendor_001", "name": "招牌餐盒", "unit_price": 80},
@@ -59,17 +70,29 @@
   ],
   "orders": [
     {"id": "order_001", "event_id": "event_001", "student_id": "student_001", "status": "collected", "collected_at": "2026-12-05T11:05:00+08:00", "total_amount": 80, "created_at": "2026-12-05T10:00:00+08:00"},
-    {"id": "order_002", "event_id": "event_001", "student_id": "student_002", "status": "reserved", "collected_at": null, "total_amount": 160, "created_at": "2026-12-05T10:05:00+08:00"}
+    {"id": "order_002", "event_id": "event_001", "student_id": "student_002", "status": "reserved", "collected_at": null, "total_amount": 160, "created_at": "2026-12-05T10:05:00+08:00"},
+    {"id": "order_003", "event_id": "event_002", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 280, "created_at": "2026-12-05T10:50:00+08:00"},
+    {"id": "order_004", "event_id": "event_003", "student_id": "student_002", "status": "reserved", "collected_at": null, "total_amount": 240, "created_at": "2026-12-05T11:10:00+08:00"},
+    {"id": "order_005", "event_id": "event_004", "student_id": "student_001", "status": "reserved", "collected_at": null, "total_amount": 240, "created_at": "2026-12-05T11:15:00+08:00"}
   ],
   "order_items": [
     {"id": "order_item_001", "order_id": "order_001", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1},
-    {"id": "order_item_002", "order_id": "order_002", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 2}
+    {"id": "order_item_002", "order_id": "order_002", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 2},
+    {"id": "order_item_003", "order_id": "order_003", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1},
+    {"id": "order_item_004", "order_id": "order_003", "menu_item_id": "item_002", "item_name": "特製餐盒", "unit_price": 100, "quantity": 2},
+    {"id": "order_item_005", "order_id": "order_004", "menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3},
+    {"id": "order_item_006", "order_id": "order_005", "menu_item_id": "item_003", "item_name": "義大利麵", "unit_price": 90, "quantity": 2},
+    {"id": "order_item_007", "order_id": "order_005", "menu_item_id": "item_004", "item_name": "輕食餐盒", "unit_price": 60, "quantity": 1}
   ],
   "reviews": [
     {"id": "review_001", "order_id": "order_001", "rating": 5, "comment": "取餐很順利，餐點份量剛好。", "created_at": "2026-12-05T11:10:00+08:00"}
   ],
   "expected_reports": [
-    {"event_id": "event_001", "order_count": 2, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3, "total_amount": 240}]}
+    {"event_id": "event_001", "order_count": 2, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3, "total_amount": 240}]},
+    {"event_id": "event_002", "order_count": 1, "portion_count": 3, "total_amount": 280, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 1, "total_amount": 80}, {"menu_item_id": "item_002", "item_name": "特製餐盒", "unit_price": 100, "quantity": 2, "total_amount": 200}]},
+    {"event_id": "event_003", "order_count": 1, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_001", "item_name": "招牌餐盒", "unit_price": 80, "quantity": 3, "total_amount": 240}]},
+    {"event_id": "event_004", "order_count": 1, "portion_count": 3, "total_amount": 240, "items": [{"menu_item_id": "item_003", "item_name": "義大利麵", "unit_price": 90, "quantity": 2, "total_amount": 180}, {"menu_item_id": "item_004", "item_name": "輕食餐盒", "unit_price": 60, "quantity": 1, "total_amount": 60}]},
+    {"event_id": "event_005", "order_count": 0, "portion_count": 0, "total_amount": 0, "items": []}
   ],
   "expected_wish_ranking": [
     {"category_id": "category_003", "vote_count": 2},
