@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { demoDataSchema, type DemoData } from "../../../contract";
 import { clearAllData, createTestDb, seedDemoData, type Db } from "./index";
 import { tableNames } from "./schema";
@@ -8,6 +8,9 @@ const raw: unknown = JSON.parse(
   readFileSync(new URL("../../../data/demo-data.json", import.meta.url), "utf-8"),
 );
 const data: DemoData = demoDataSchema.parse(raw);
+
+// Windows 的 CI 上開 PGlite 要好幾秒，hook 的時間上限放寬。
+vi.setConfig({ hookTimeout: 30_000 });
 
 let db: Db;
 

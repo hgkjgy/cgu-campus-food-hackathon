@@ -8,7 +8,10 @@ import { reviewSchema } from "../../../contract";
 import { globalDbKey } from "./client";
 import { createDb, dbMarkerFile, getDb, isUniqueViolation, schemaSql, type Db } from "./index";
 
-type GlobalWithDb = typeof globalThis & { [globalDbKey]?: Promise<Db> };
+// Windows 的 CI 上開存檔模式的 PGlite 要好幾秒，預設的 5 秒上限太緊。
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
+type GlobalWithDb =typeof globalThis & { [globalDbKey]?: Promise<Db> };
 
 let tempRoot: string;
 

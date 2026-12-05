@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applicationStatusSchema,
   demoDataSchema,
@@ -17,6 +17,9 @@ const data: DemoData = demoDataSchema.parse(raw);
 const uniqueViolation = "23505";
 const foreignKeyViolation = "23503";
 const checkViolation = "23514";
+
+// Windows 的 CI 上開 PGlite 要好幾秒，hook 的時間上限放寬。
+vi.setConfig({ hookTimeout: 30_000 });
 
 let db: Db;
 
