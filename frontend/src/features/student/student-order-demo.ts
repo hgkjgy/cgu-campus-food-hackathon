@@ -23,8 +23,9 @@ export type DemoOrder = {
   | { stage: "collected"; collected_at: string; review?: OrderReview }
 );
 
-const lunch = "午餐 11:00–14:00";
-const dinner = "晚餐 17:00–20:00";
+// 校方 PR #17 的出攤預覽時段，供展示訂單使用。
+const lunch = "午餐 11:00–13:00";
+const dinner = "晚間 19:00–23:00";
 const bento = "/images/student/signature-bento.webp";
 const pasta = "/images/student/signature-pesto.webp";
 
@@ -35,45 +36,45 @@ const demoOrders: DemoOrder[] = [
   {
     id: "CGU-1204-027", truck_name: "測試餐車甲", photo: bento, stage: "ready",
     created_at: "2026-12-04T10:38:00+08:00", pickup_number: "A027", pickup_date: orderDemoDate,
-    pickup_slot: lunch, pickup_location: "學生餐廳前",
+    pickup_slot: lunch, pickup_location: "工院",
     items: [{ name: "招牌餐盒", unit_price: 80, quantity: 1 }, { name: "特製餐盒", unit_price: 100, quantity: 1 }],
   },
   {
     id: "CGU-1204-024", truck_name: "羅勒義麵號", photo: pasta, stage: "preparing",
     created_at: "2026-12-04T10:20:00+08:00", pickup_number: "B024", pickup_date: orderDemoDate,
-    pickup_slot: lunch, pickup_location: "活動中心前廣場",
+    pickup_slot: lunch, pickup_location: "管院",
     items: [{ name: "青醬義大利麵", unit_price: 90, quantity: 2 }],
   },
   {
     id: "CGU-1204-012", truck_name: "炭火街角", photo: "/images/student/bento-2.webp", stage: "collected",
     created_at: "2026-12-04T09:40:00+08:00", pickup_number: "A012", pickup_date: orderDemoDate,
-    pickup_slot: lunch, pickup_location: "學生餐廳前", collected_at: "2026-12-04T11:48:00+08:00",
+    pickup_slot: lunch, pickup_location: "工院", collected_at: "2026-12-04T11:48:00+08:00",
     items: [{ name: "炙烤鯖魚飯", unit_price: 115, quantity: 1 }],
   },
   {
     id: "CGU-1202-013", truck_name: "羅勒義麵號", photo: pasta, stage: "collected",
     created_at: "2026-12-02T10:16:00+08:00", pickup_number: "B013", pickup_date: "2026-12-02",
-    pickup_slot: lunch, pickup_location: "活動中心前廣場", collected_at: "2026-12-02T12:26:00+08:00",
+    pickup_slot: lunch, pickup_location: "管院", collected_at: "2026-12-02T12:26:00+08:00",
     items: [{ name: "青醬義大利麵", unit_price: 90, quantity: 1 }],
     review: { rating: 5, comment: "取餐很快，青醬香氣很足。" },
   },
   {
     id: "CGU-1129-016", truck_name: "小田園蔬食車", photo: "/images/student/bento-3.webp", stage: "accepted",
     created_at: "2026-11-29T18:10:00+08:00", pickup_number: "C016", pickup_date: orderDemoDate,
-    pickup_slot: dinner, pickup_location: "學生餐廳前",
+    pickup_slot: dinner, pickup_location: "明德樓",
     items: [{ name: "田園豆腐餐盒", unit_price: 85, quantity: 1 }],
   },
   {
     id: "CGU-1127-021", truck_name: "測試餐車甲", photo: bento, stage: "collected",
     created_at: "2026-11-27T09:50:00+08:00", pickup_number: "A021", pickup_date: "2026-11-27",
-    pickup_slot: lunch, pickup_location: "學生餐廳前", collected_at: "2026-11-27T12:05:00+08:00",
+    pickup_slot: lunch, pickup_location: "工院", collected_at: "2026-11-27T12:05:00+08:00",
     items: [{ name: "招牌餐盒", unit_price: 80, quantity: 1 }],
     review: { rating: 4, comment: "取餐動線很清楚，餐盒份量剛好。" },
   },
   {
     id: "CGU-1120-009", truck_name: "羅勒義麵號", photo: pasta, stage: "collected",
     created_at: "2026-11-20T09:52:00+08:00", pickup_number: "B009", pickup_date: "2026-11-20",
-    pickup_slot: lunch, pickup_location: "活動中心前廣場", collected_at: "2026-11-20T12:10:00+08:00",
+    pickup_slot: lunch, pickup_location: "管院", collected_at: "2026-11-20T12:10:00+08:00",
     items: [{ name: "番茄蔬菜麵", unit_price: 85, quantity: 2 }],
   },
 ];

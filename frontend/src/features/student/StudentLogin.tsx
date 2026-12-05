@@ -10,7 +10,7 @@ const demoEmail = "student@cgu.example";
 const demoPassword = "campus-demo";
 
 export function StudentLogin({ destination }: { destination: string }) {
-  const { student, pendingEmail, setPendingEmail, signIn } = useStudentDemo();
+  const { student, orderTestEmails, pendingEmail, setPendingEmail, signIn } = useStudentDemo();
   const router = useRouter();
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState(demoEmail);
@@ -19,6 +19,12 @@ export function StudentLogin({ destination }: { destination: string }) {
   const [verifiedNow, setVerifiedNow] = useState(false);
   const password = useRef<HTMLInputElement>(null);
   const confirmation = useRef<HTMLInputElement>(null);
+
+  function fillDemoAccount(address: string) {
+    setEmail(address);
+    setError("");
+    if (password.current) password.current.value = demoPassword;
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,7 +35,7 @@ export function StudentLogin({ destination }: { destination: string }) {
       return;
     }
     if (value !== demoPassword) {
-      setError("請使用畫面提供的展示密碼。");
+      setError(register ? "請使用畫面提供的展示密碼。" : "展示密碼不符。可先點「帶入學生」填好帳密。");
       return;
     }
     if (register && confirmation.current?.value !== value) {
@@ -76,6 +82,13 @@ export function StudentLogin({ destination }: { destination: string }) {
               <p>使用畫面提供的測試帳號體驗流程，請勿輸入真實帳密。</p>
               <p className="demo-credentials">展示信箱 <strong>{demoEmail}</strong><br />展示密碼 <strong>{demoPassword}</strong></p>
               <form className="login-form" onSubmit={submit}>
+                {!register && <div className="login-actions" role="group" aria-label="展示帳號">
+                  {(orderTestEmails ?? [demoEmail]).map((address, index) => (
+                    <button key={address} type="button" className="btn btn-outline" onClick={() => fillDemoAccount(address)}>
+                      帶入學生 {index + 1}
+                    </button>
+                  ))}
+                </div>}
                 <label>校務信箱（展示）<input type="email" autoComplete="off" required value={email} onChange={event => setEmail(event.target.value)} /></label>
                 <label>展示密碼<input ref={password} type="password" autoComplete={register ? "new-password" : "off"} required /></label>
                 {register && <label>確認展示密碼<input ref={confirmation} type="password" autoComplete="new-password" required /></label>}
