@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { MenuItem } from "../../../../contract";
+import { saveMenuItem } from "../../services/menu-items";
 import "./vendor-products.css";
 
 type Product = Pick<MenuItem, "id" | "name" | "unit_price">;
@@ -18,27 +19,32 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
   const [price, setPrice] = useState("");
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState<{ name: string; url: string } | null>(null);
   const [photoError, setPhotoError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const draftId = useRef(0);
+  const saveRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const url = preview?.url;
     if (url) return () => URL.revokeObjectURL(url);
   }, [preview]);
 
+  useEffect(() => () => saveRequest.current?.abort(), []);
+
   function openEditor(item: Product | null) {
     setEditing(item);
     setName(item?.name ?? "");
     setPrice(item ? String(item.unit_price) : "");
     setFormError("");
+    setNotice("");
     dialog.current?.showModal();
   }
 
-  function saveProduct(event: FormEvent<HTMLFormElement>) {
+  async function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saveRequest.current) return;
     const trimmedName = name.trim();
     const trimmedPrice = price.trim();
     const unitPrice = Number(trimmedPrice);
@@ -52,12 +58,26 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
       return;
     }
 
-    const item = { id: editing?.id ?? `draft-${++draftId.current}`, name: trimmedName, unit_price: unitPrice };
-    setItems(current => editing
-      ? current.map(previous => previous.id === item.id ? item : previous)
-      : [...current, item]);
-    setNotice(editing ? `已更新展示商品「${item.name}」。` : `已新增展示商品「${item.name}」。`);
-    dialog.current?.close();
+    const controller = new AbortController();
+    saveRequest.current = controller;
+    setSaving(true);
+    setFormError("");
+    try {
+      const item = await saveMenuItem({ name: trimmedName, unit_price: unitPrice }, editing?.id, controller.signal);
+      if (controller.signal.aborted) return;
+      setItems(current => editing
+        ? current.map(previous => previous.id === item.id ? item : previous)
+        : [...current, item]);
+      setNotice(editing ? `已更新商品「${item.name}」。` : `已新增商品「${item.name}」。`);
+      dialog.current?.close();
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setFormError(error instanceof Error ? error.message : "目前無法儲存商品，請稍後再試。");
+      }
+    } finally {
+      saveRequest.current = null;
+      if (!controller.signal.aborted) setSaving(false);
+    }
   }
 
   function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -137,16 +157,22 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
         )}
       </article>
 
-      <dialog ref={dialog} className="vendor-modal vendor-product-editor" aria-labelledby="vendor-product-editor-title">
-        <button className="vendor-modal-close" type="button" aria-label="關閉" onClick={() => dialog.current?.close()}>×</button>
+      <dialog
+        ref={dialog}
+        className="vendor-modal vendor-product-editor"
+        aria-labelledby="vendor-product-editor-title"
+        onCancel={event => { if (saveRequest.current) event.preventDefault(); }}
+      >
+        <button className="vendor-modal-close" type="button" aria-label="關閉" disabled={saving}
+          onClick={() => dialog.current?.close()}>×</button>
         <h2 id="vendor-product-editor-title">{editing ? "編輯商品" : "新增商品"}</h2>
         <form onSubmit={saveProduct}>
-          <label>餐點名稱<input value={name} onChange={event => setName(event.target.value)} /></label>
-          <label>價格（新臺幣）<input inputMode="numeric" value={price} onChange={event => setPrice(event.target.value)} /></label>
+          <label>餐點名稱<input value={name} disabled={saving} onChange={event => setName(event.target.value)} /></label>
+          <label>價格（新臺幣）<input inputMode="numeric" value={price} disabled={saving} onChange={event => setPrice(event.target.value)} /></label>
           {formError && <p className="vendor-form-error" role="alert">{formError}</p>}
           <div className="vendor-modal-actions">
-            <button className="btn btn-outline" type="button" onClick={() => dialog.current?.close()}>取消</button>
-            <button className="btn btn-primary" type="submit">確認</button>
+            <button className="btn btn-outline" type="button" disabled={saving} onClick={() => dialog.current?.close()}>取消</button>
+            <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "儲存中…" : "確認"}</button>
           </div>
         </form>
       </dialog>
