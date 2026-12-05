@@ -5,9 +5,10 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import type { MenuItem } from "../../../../contract";
 import { saveMenuItem } from "../../services/menu-items";
 import { fetchOwnMenuItems, publishMenuImport, recognizeMenu } from "../../services/menu-imports";
+import { shrinkImage } from "./menu-photos";
 import "./vendor-products.css";
 
-type Product = Pick<MenuItem, "id" | "name" | "unit_price">;
+type Product = Pick<MenuItem, "id" | "name" | "unit_price" | "description" | "photo_url">;
 type DraftRow = { key: number; name: string; price: string; warnings: string[] };
 
 const validPrice = (value: string) => /^\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
@@ -33,6 +34,10 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
   const rowKey = useRef(0);
   const importRequest = useRef<AbortController | null>(null);
   const [photoError, setPhotoError] = useState("");
+  const [itemPhoto, setItemPhoto] = useState<string | undefined>();
+  const [note, setNote] = useState("");
+  const [itemPhotoError, setItemPhotoError] = useState("");
+  const itemPhotoInput = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const saveRequest = useRef<AbortController | null>(null);
@@ -121,6 +126,9 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
     setEditing(item);
     setName(item?.name ?? "");
     setPrice(item ? String(item.unit_price) : "");
+    setItemPhoto(item?.photo_url ?? undefined);
+    setNote(item?.description ?? "");
+    setItemPhotoError("");
     setFormError("");
     setNotice("");
     dialog.current?.showModal();
@@ -137,6 +145,10 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
       setFormError("請輸入餐點名稱。");
       return;
     }
+    if (!editing && !itemPhoto) {
+      setFormError("請上傳餐點圖片。");
+      return;
+    }
     if (!/^\d+$/.test(trimmedPrice) || !Number.isSafeInteger(unitPrice) || unitPrice <= 0) {
       setFormError("請輸入大於 0 的整數價格。");
       return;
@@ -147,12 +159,19 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
     setSaving(true);
     setFormError("");
     try {
-      const item = await saveMenuItem({ name: trimmedName, unit_price: unitPrice }, editing?.id, controller.signal);
+      // 圖片沒換就不重送，避免每次編輯都上傳整張 data URL
+      const photoChanged = itemPhoto !== (editing?.photo_url ?? undefined);
+      const item = await saveMenuItem({
+        name: trimmedName,
+        unit_price: unitPrice,
+        description: note.trim() || null,
+        ...(photoChanged ? { photo_url: itemPhoto ?? null } : {}),
+      }, editing?.id, controller.signal);
       if (controller.signal.aborted) return;
       setItems(current => editing
         ? current.map(previous => previous.id === item.id ? item : previous)
         : [...current, item]);
-      setNotice(editing ? `已更新商品「${item.name}」。` : `已新增商品「${item.name}」。`);
+      setNotice(`${editing ? "已更新" : "已新增"}商品「${item.name}」。`);
       dialog.current?.close();
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -179,6 +198,22 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
     setPreview({ name: file.name, url: URL.createObjectURL(file), file });
   }
 
+  async function selectItemPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    if (!imageTypes.includes(file.type) || file.size === 0 || file.size > maxImageBytes) {
+      setItemPhotoError("請選擇 5 MiB 以內的 JPEG、PNG 或 WebP 圖片。");
+      return;
+    }
+    try {
+      setItemPhoto(await shrinkImage(file));
+      setItemPhotoError("");
+    } catch {
+      setItemPhotoError("無法讀取這張圖片，請換一張再試。");
+    }
+  }
+
   function clearPhoto() {
     setPhotoError("");
     resetImport();
@@ -201,8 +236,12 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
           <div className="vendor-demo-menu-list">
             {items.map(item => (
               <div key={item.id}>
-                <span className="vendor-demo-menu-icon" aria-hidden="true">餐</span>
-                <span><strong>{item.name}</strong><small>NT$ {amountFormat.format(item.unit_price)}</small></span>
+                <ProductThumb photo={item.photo_url ?? undefined} />
+                <span>
+                  <strong>{item.name}</strong>
+                  <small>NT$ {amountFormat.format(item.unit_price)}</small>
+                  {item.description && <small className="vendor-product-note">{item.description}</small>}
+                </span>
                 <button
                   className="btn btn-outline btn-sm"
                   type="button"
@@ -291,6 +330,18 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
         <form onSubmit={saveProduct}>
           <label>餐點名稱<input value={name} disabled={saving} onChange={event => setName(event.target.value)} /></label>
           <label>價格（新臺幣）<input inputMode="numeric" value={price} disabled={saving} onChange={event => setPrice(event.target.value)} /></label>
+          <div className="vendor-product-photo-field">
+            <span>餐點圖片{editing ? "" : "（必填）"}</span>
+            <div>
+              <ProductThumb photo={itemPhoto} />
+              <input ref={itemPhotoInput} type="file" accept={imageTypes.join(",")} onChange={selectItemPhoto} hidden />
+              <button className="btn btn-outline btn-sm" type="button" disabled={saving} onClick={() => itemPhotoInput.current?.click()}>
+                {itemPhoto ? "更換圖片" : "上傳圖片"}
+              </button>
+            </div>
+            {itemPhotoError && <p className="vendor-form-error" role="alert">{itemPhotoError}</p>}
+          </div>
+          <label>備註（選填）<textarea value={note} maxLength={60} rows={2} disabled={saving} placeholder="例如：含蛋、可做小辣" onChange={event => setNote(event.target.value)} /></label>
           {formError && <p className="vendor-form-error" role="alert">{formError}</p>}
           <div className="vendor-modal-actions">
             <button className="btn btn-outline" type="button" disabled={saving} onClick={() => dialog.current?.close()}>取消</button>
@@ -299,5 +350,13 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
         </form>
       </dialog>
     </section>
+  );
+}
+
+function ProductThumb({ photo }: { photo?: string }) {
+  return (
+    <span className="vendor-demo-menu-icon" aria-hidden="true">
+      {photo ? <Image src={photo} alt="" width={42} height={42} unoptimized={photo.startsWith("data:")} /> : "餐"}
+    </span>
   );
 }

@@ -83,10 +83,10 @@
 `GET /api/menu-items?event_id=event_001` 回傳該場次廠商的菜單。廠商管理自己的菜單時可不帶 `event_id`，此時後端依登入者取得自家菜單；其他角色未指定場次時回傳 400。
 
 ```json
-{"data":[{"id":"item_001","vendor_id":"vendor_001","name":"招牌餐盒","unit_price":80}]}
+{"data":[{"id":"item_001","vendor_id":"vendor_001","name":"招牌餐盒","unit_price":80,"description":"香酥切片雞排，搭配季節時蔬。","photo_url":"/images/student/signature-bento.webp"}]}
 ```
 
-`POST /api/menu-items` 接受 `name`（非空字串）及 `unit_price`（正整數）。`PATCH /api/menu-items/{id}` 接受其中至少一個欄位，規則相同。廠商歸屬由登入狀態取得，成功分別回傳 201／200 與餐點物件。無權修改別家餐點回傳 403。
+`POST /api/menu-items` 接受 `name`（非空字串）、`unit_price`（正整數），以及選填的 `description`（60 字內，空字串存為 null）與 `photo_url`（站內路徑如 `/images/student/bento-1.webp`，或 `data:image/jpeg|png|webp;base64,...`，長度上限 560,000 字元，約 400KB）。`PATCH /api/menu-items/{id}` 接受其中至少一個欄位，規則相同；省略的欄位保留原值，`description`／`photo_url` 給 null 代表清除。餐點物件的 `description` 與 `photo_url` 皆可為 null；菜單辨識上架的商品兩者皆為 null。廠商歸屬由登入狀態取得，成功分別回傳 201／200 與餐點物件。無權修改別家餐點回傳 403。
 
 ## 拍菜單辨識與確認上架
 

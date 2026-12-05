@@ -153,6 +153,8 @@ describe("限制清單", () => {
       [
         "applications:status",
         "applications:status,reject_reason",
+        "invitation_responses:reason",
+        "invitation_responses:status",
         "locations:name",
         "menu_imports:status",
         "menu_items:name",

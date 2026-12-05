@@ -1,12 +1,13 @@
 ﻿"use client";
 
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { AppSidebar, UserAvatar, type SidebarNavGroup } from "../../shared/AppSidebar";
 import { logoutSession } from "../../services/session";
 import { getVendorProfile, updateVendorProfile, type VendorProfile } from "../../services/vendor-profile";
 import "./vendor.css";
 
-type VendorPage = "dashboard" | "applications" | "products" | "orders";
+type VendorPage = "dashboard" | "applications" | "products" | "orders" | "help";
 const VendorNameContext = createContext<string | undefined>(undefined);
 const navGroups: SidebarNavGroup[] = [
   { label: "營運", items: [
@@ -46,9 +47,12 @@ export function VendorShell({ children, activePage = "applications" }: VendorShe
   }
 
   const account = <div className="vendor-account-wrap">
-    <button className="vendor-account-button" type="button" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen(open => !open)}>
+    <button className="vendor-account-button" type="button" aria-expanded={accountMenuOpen} aria-busy={loading && !profile} onClick={() => setAccountMenuOpen(open => !open)}>
       <UserAvatar />
-      <span className="vendor-account-copy"><strong>{loading ? "讀取中…" : profile?.name ?? "尚未登入"}</strong><small>{profile ? "餐車帳號" : "請先登入"}</small></span>
+      <span className="vendor-account-copy">{profile
+        ? <><strong>{profile.name}</strong><small>餐車帳號</small></>
+        : loading ? <><strong>讀取帳號中…</strong><small>廠商帳號</small></>
+          : <><strong>尚未登入</strong><small>請先登入</small></>}</span>
       <span className="vendor-account-chevron" aria-hidden="true">⌄</span>
     </button>
     {accountMenuOpen && <div className="vendor-account-menu" role="menu">
@@ -59,7 +63,7 @@ export function VendorShell({ children, activePage = "applications" }: VendorShe
 
   return <div className="app-shell vendor-shell">
     <AppSidebar brandHref="/vendor/dashboard" brandSubtitle="廠商工作台" navGroups={navGroups} activePage={activePage}
-      footer={<div className="vendor-sidebar-foot"><button className="side-link" type="button" onClick={() => setNotice("使用說明會在功能整合後提供。")}><span className="side-link-icon" aria-hidden="true">?</span><span>使用說明</span></button></div>}
+      footer={<div className="vendor-sidebar-foot"><Link className={`side-link ${activePage === "help" ? "is-active" : ""}`} href="/vendor/help" aria-current={activePage === "help" ? "page" : undefined}><span className="side-link-icon" aria-hidden="true">?</span><span>使用說明</span>{activePage === "help" ? <span className="side-link-dot" /> : null}</Link></div>}
       account={account} />
     <main className="main-content">
       <header className="topbar"><div className="breadcrumb"><span>校園餐車</span><span aria-hidden="true">/</span><strong>廠商工作台</strong></div></header>

@@ -33,6 +33,9 @@ describe("GET /api/menu-items", () => {
     expect(data).toMatchObject([
       { id: "item_001", vendor_id: "vendor_001", name: "招牌餐盒", unit_price: 80 },
       { id: "item_002", vendor_id: "vendor_001" },
+      { id: "item_005", vendor_id: "vendor_001" },
+      { id: "item_006", vendor_id: "vendor_001" },
+      { id: "item_007", vendor_id: "vendor_001" },
     ]);
     await expect((await get("", vendorTwo)).json()).resolves.toMatchObject({ data: [
       { id: "item_003", vendor_id: "vendor_002" }, { id: "item_004", vendor_id: "vendor_002" },

@@ -90,8 +90,14 @@ CREATE TABLE IF NOT EXISTS menu_items (
   id text PRIMARY KEY,
   vendor_id text NOT NULL REFERENCES vendors (id),
   name text NOT NULL CHECK (char_length(name) > 0),
-  unit_price integer NOT NULL CHECK (unit_price > 0)
+  unit_price integer NOT NULL CHECK (unit_price > 0),
+  description text,
+  photo_url text
 );
+
+-- 舊的本機資料庫建立時還沒有這兩欄：每次啟動補上，已存在就略過
+ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS description text;
+ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS photo_url text;
 
 CREATE TABLE IF NOT EXISTS menu_imports (
   id text PRIMARY KEY,
@@ -158,4 +164,13 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions (expires_at);
+
+-- 校方邀請來自 data/demo-invitations.json，這裡只記錄廠商的回覆；每筆邀請只回覆一次
+CREATE TABLE IF NOT EXISTS invitation_responses (
+  invitation_id text PRIMARY KEY,
+  vendor_id text NOT NULL,
+  status text NOT NULL CHECK (status IN ('accepted', 'declined')),
+  reason text CHECK (reason IS NULL OR char_length(reason) BETWEEN 1 AND 200),
+  responded_at timestamptz NOT NULL
+);
 `;

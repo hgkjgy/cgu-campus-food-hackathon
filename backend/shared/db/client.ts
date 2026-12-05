@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { PGlite, types } from "@electric-sql/pglite";
+import { PGlite, types, type PGliteOptions } from "@electric-sql/pglite";
 import { demoDataSchema } from "../../../contract";
 import demoDataJson from "../../../data/demo-data.json";
 import { ensureSeedCredentials } from "./credentials";
@@ -39,8 +40,36 @@ async function closeQuietly(db: Db): Promise<void> {
   }
 }
 
+// PGlite 預設用 new URL("./pglite.wasm", import.meta.url) 讀自己的 wasm 與資料檔；
+// Turbopack 打包 RSC 時這個 URL 不是 Node 認得的 URL 物件，fs.readFile 會丟 ERR_INVALID_ARG_TYPE。
+// 改由這裡用檔案路徑讀進來交給 PGlite，並快取編譯結果；找不到檔案時退回 PGlite 預設行為。
+type PgliteAssets = Pick<PGliteOptions, "fsBundle" | "pgliteWasmModule" | "initdbWasmModule">;
+const globalAssetsKey = "__campusbusPgliteAssets";
+type GlobalWithAssets = typeof globalThis & { [globalAssetsKey]?: Promise<PgliteAssets> };
+
+async function readPgliteAssets(): Promise<PgliteAssets> {
+  const dist = join(process.cwd(), "node_modules", "@electric-sql", "pglite", "dist");
+  const files = [join(dist, "pglite.wasm"), join(dist, "initdb.wasm"), join(dist, "pglite.data")] as const;
+  if (!files.every((file) => existsSync(file))) return {};
+  const [pgliteWasm, initdbWasm, data] = await Promise.all([readFile(files[0]), readFile(files[1]), readFile(files[2])]);
+  const [pgliteWasmModule, initdbWasmModule] = await Promise.all([
+    WebAssembly.compile(pgliteWasm),
+    WebAssembly.compile(initdbWasm),
+  ]);
+  return { pgliteWasmModule, initdbWasmModule, fsBundle: new Blob([data]) };
+}
+
+function loadPgliteAssets(): Promise<PgliteAssets> {
+  const scope = globalThis as GlobalWithAssets;
+  scope[globalAssetsKey] ??= readPgliteAssets().catch((error: unknown) => {
+    delete scope[globalAssetsKey];
+    throw error;
+  });
+  return scope[globalAssetsKey];
+}
+
 export async function createDb(dataDir?: string): Promise<Db> {
-  const db = new PGlite({ dataDir, parsers });
+  const db = new PGlite({ dataDir, parsers, ...(await loadPgliteAssets()) });
   try {
     await db.waitReady;
     await db.exec("SET TIME ZONE 'Asia/Taipei'");

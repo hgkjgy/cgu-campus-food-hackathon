@@ -1,5 +1,5 @@
 .vendor-shell .btn-primary { color: var(--role-amber-ink); background: var(--amber); }
-.vendor-shell .btn-primary:hover { background: var(--vendor-amber-hover); }
+.vendor-shell .btn-primary:not(:disabled):hover { background: var(--vendor-amber-hover); }
 .vendor-sidebar-foot { display: grid; gap: 3px; padding-top: 12px; border-top: 1px solid var(--line); }
 .vendor-sidebar-foot .side-link { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; }
 .vendor-sidebar-foot .side-link:hover { color: var(--navy); background: var(--role-sand); }
@@ -60,3 +60,72 @@
 .vendor-modal:is(dialog) { margin: auto; }
 .vendor-modal::backdrop { background: var(--vendor-backdrop); }
 .vendor-event-report { display: grid; gap: 14px; margin: 14px 0; }
+
+/* 廠商端按鈕：依 docs/ui-style.md「按鈕」與「表單 modal」 */
+.vendor-shell .btn { transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out; }
+.vendor-shell .btn:not(:disabled), .vendor-modal-close, .vendor-icon-button:not(:disabled) { cursor: pointer; }
+.vendor-shell .btn-outline { border-color: var(--navy); background: transparent; color: var(--navy); }
+.vendor-shell .btn-outline:not(:disabled):hover { border-color: var(--navy); background: var(--navy); color: var(--white); }
+.vendor-shell .btn-accept { border-color: var(--green); background: transparent; color: var(--green); }
+.vendor-shell .btn-accept:not(:disabled):hover { background: var(--green); color: var(--white); }
+.vendor-shell .btn-danger { border-color: var(--danger); background: transparent; color: var(--danger); }
+.vendor-shell .btn-danger:not(:disabled):hover { background: var(--danger); color: var(--white); }
+.vendor-shell .btn-wished { border-color: var(--vendor-mint-line); background: var(--vendor-mint-soft); color: var(--green); }
+.vendor-shell .btn-wished:not(:disabled):hover { border-color: var(--green); }
+.vendor-shell .btn:disabled { cursor: not-allowed; opacity: .6; }
+.vendor-shell :is(.btn, .side-link, .vendor-account-button, .vendor-account-menu button, .vendor-icon-button, .vendor-modal-close, .vendor-week-slot, .vendor-todo-item, .vendor-order-item, a.vendor-stat-card, .vendor-quick-action):focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.vendor-modal { padding-top: 56px; }
+.vendor-modal-close { left: 13px; right: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--navy); border-radius: 10px; font-size: 20px; line-height: 1; transition: background-color .15s ease-out, color .15s ease-out; }
+.vendor-modal-close:hover { background: var(--navy); color: var(--white); }
+.vendor-week-slot:hover span { color: var(--navy); text-decoration: underline; }
+.vendor-demo-menu-icon { overflow: hidden; }
+.vendor-demo-menu-icon img { width: 100%; height: 100%; object-fit: cover; }
+.vendor-product-note { display: block; max-width: 36ch; line-height: 1.5; }
+.vendor-modal textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--ink); background: var(--paper); font: inherit; font-weight: 500; resize: vertical; }
+.vendor-modal textarea:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.vendor-product-photo-field { display: grid; gap: 8px; margin-top: 14px; color: var(--navy); font-size: 13px; font-weight: 800; }
+.vendor-product-photo-field > div { display: flex; align-items: center; gap: 12px; }
+.vendor-modal label + .vendor-product-photo-field + label { margin-top: 14px; }
+
+/* 總覽：下一場進駐、待辦、空狀態 */
+.vendor-dashboard .btn-sm, .vendor-orders-content .btn-sm { min-height: 36px; padding: 8px 12px; font-size: 12px; gap: 6px; }
+.vendor-welcome-card { align-items: stretch; }
+.vendor-welcome-copy { flex: 1 1 280px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.vendor-next-visit { flex: 0 1 400px; min-width: 0; display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); box-shadow: var(--shadow); }
+.vendor-next-visit-label { margin: 0; color: var(--orange); font-size: 12px; font-weight: 800; }
+.vendor-next-visit-main { display: flex; align-items: center; gap: 14px; }
+.vendor-next-visit-date { flex: none; width: 76px; display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; background: var(--role-honey); color: var(--role-gold-ink); }
+.vendor-next-visit-date strong { font-size: 22px; letter-spacing: -.03em; }
+.vendor-next-visit-date small { font-size: 11px; font-weight: 800; }
+.vendor-next-visit-meta { min-width: 0; display: grid; gap: 6px; margin: 0; }
+.vendor-next-visit-meta div { display: flex; gap: 8px; font-size: 13px; }
+.vendor-next-visit-meta dt { flex: none; color: var(--muted); }
+.vendor-next-visit-meta dd { margin: 0; color: var(--ink); font-weight: 800; }
+.vendor-dashboard-card-head h2 { display: inline-flex; align-items: center; gap: 8px; }
+.vendor-todo-item, .vendor-order-item { transition: background-color .15s ease-out; }
+.vendor-todo-item:hover .vendor-todo-arrow { color: var(--navy); }
+.vendor-todo-icon.is-primary { color: var(--role-gold-ink); background: var(--role-honey); }
+.vendor-empty-state { display: grid; justify-items: center; gap: 6px; padding: 22px 12px; text-align: center; }
+.vendor-empty-state > b { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--role-sand); color: var(--muted); font-size: 15px; }
+.vendor-empty-state > strong { color: var(--ink); font-size: 14px; }
+.vendor-empty-state > small { max-width: 36ch; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.vendor-empty-state > .btn { margin-top: 8px; }
+.vendor-account-button[aria-busy="true"] .vendor-account-copy { opacity: .7; }
+@media (max-width: 760px) {
+  .vendor-welcome-card { padding: 22px 18px; }
+  .vendor-next-visit { flex-basis: 100%; }
+  .vendor-welcome-actions .btn { flex: 1 1 auto; }
+  .vendor-stat-card { padding: 14px; }
+  .vendor-stat-card > strong { font-size: 21px; }
+}
+
+/* 使用說明頁 */
+.vendor-help-flow { margin-bottom: 18px; }
+.vendor-help-flow h2 { color: var(--ink); font-size: 18px; }
+.vendor-help-flow ol { margin: 12px 0 0; padding-left: 20px; color: var(--ink); font-size: 13px; line-height: 1.9; }
+.vendor-help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.vendor-help-card h2 { display: flex; align-items: center; color: var(--ink); font-size: 16px; }
+.vendor-help-card ul { margin: 12px 0 0; padding-left: 18px; color: var(--ink); font-size: 13px; line-height: 1.8; }
+.vendor-help-icon { width: 28px; height: 28px; display: inline-grid; place-items: center; margin-right: 8px; border-radius: 8px; background: var(--role-honey); color: var(--role-gold-ink); font-size: 11px; }
+@media (max-width: 760px) { .vendor-help-grid { grid-template-columns: 1fr; } }
+.vendor-sidebar-foot .side-link.is-active, .vendor-sidebar-foot .side-link.is-active:hover { color: var(--white); background: var(--navy); }
