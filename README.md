@@ -80,8 +80,8 @@ docs/                              規格、分工、驗收與開發紀錄
 校方帳密、登入狀態和進駐申請都存在同一個 PGlite。用 Node.js 24 執行 `npm ci` 後，可依下列步驟測試。
 
 1. 停止開發伺服器，執行 `npm run db:reset`。指令會清除 `DATABASE_URL` 指定的本機專案資料庫（預設 `work/pglite`），並重建校方帳號與範例資料。
-2. 使用帳號 `admin_001`。如果已設定 `SEED_ACCOUNT_PASSWORD`，就使用該密碼（至少 12 字元）。開發環境首次重設時若未設定，指令會產生隨機密碼，存在 Git 忽略的 `.env.development.local`。往後重設可沿用同一密碼。
-3. 執行 `npm run dev`，從 `/login` 選「校方」登入，在「進駐申請審核」核准「測試餐車甲」的 `application_008`。打開「場次排程」，即可在 2026 年 12 月 7 日看到蘊德樓晚餐場次。
+2. 執行 `npm run dev`，在本機開啟 `/login` 並選「校方」，或直接開啟 `/admin/login`。首次重設會為 `admin@cgu.example`（對應 `admin_001`）產生測試密碼，保存在 Git 忽略的 `.env.development.local`。在 localhost 按「帶入校方測試帳密」後按「登入」即可。若已自行設定 `SEED_ACCOUNT_PASSWORD`，請手動輸入該密碼（至少 12 字元）。
+3. 在「進駐申請審核」核准「測試餐車甲」的 `application_008`。打開「場次排程」，即可在 2026 年 12 月 7 日看到蘊德樓晚餐場次。
 
 重設會清除之前的審核和登入狀態，方便重新測試。正式環境請自行設定密碼並使用 HTTPS。
 
