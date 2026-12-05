@@ -20,7 +20,7 @@ const roleOrder = Object.keys(roles) as Role[];
 
 export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEntryHref?: string }) {
   const router = useRouter();
-  const { signIn: signInStudent } = useStudentDemo();
+  const { signIn: signInStudent, signOut: signOutStudent } = useStudentDemo();
   const [role, setRole] = useState<Role>("vendor");
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState("vendor@cgu.example");
@@ -83,6 +83,7 @@ export function RoleLogin({ adminEntryHref = "/admin/applications" }: { adminEnt
       return;
     }
     if (role === "vendor") {
+      signOutStudent();
       document.cookie = `vendor_session=${address.includes("002") ? "vendor_session_002" : "vendor_session_001"}; Path=/; SameSite=Lax`;
       router.replace("/vendor/dashboard");
       return;

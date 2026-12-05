@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Slot, StudentOrderPickup } from "../../../../contract";
 import { StudentShell } from "./StudentShell";
+import { StudentOrderReview } from "./StudentOrderReview";
 import { studentLoginHref, useStudentDemo } from "./StudentDemo";
 import { currentOrders, demoWeekStart, orderDate, orderDemoDate, orderTime, orderWeek, pastOrderWeeks, pickupStages, type DemoOrder } from "./student-order-demo";
 import { fetchStudentOrders, groupStudentOrders, StudentOrdersApiError, type StudentApiOrder } from "./student-orders-api";
@@ -40,6 +41,7 @@ function StudentOrdersView({ view, loadPickupsAction }: OrdersProps) {
   const useOrdersApi = Boolean(loadPickupsAction);
   const [apiState, setApiState] = useState<ApiOrdersState>({ phase: "loading" });
   const [retryCount, setRetryCount] = useState(0);
+  const [submittedReviews, setSubmittedReviews] = useState<Record<string, string>>({});
   const returnTo = view === "history" ? "/student/orders/history" : "/student/orders";
 
   useEffect(() => {
@@ -99,7 +101,14 @@ function StudentOrdersView({ view, loadPickupsAction }: OrdersProps) {
             setRetryCount(count => count + 1);
           }}>重新載入</button>}
         </div>}
-        {useOrdersApi && apiState.phase === "success" && <ApiOrdersContent view={view} groups={apiState.groups} pickupByEvent={apiState.pickupByEvent} />}
+        {useOrdersApi && apiState.phase === "success" && <>
+          <button className="btn btn-outline" type="button" onClick={() => setRetryCount(count => count + 1)}>更新訂單</button>
+          <ApiOrdersContent view={view} groups={apiState.groups} pickupByEvent={apiState.pickupByEvent}
+            reviews={submittedReviews} onReviewed={(orderId, reviewId) => {
+              if (reviewId) setSubmittedReviews(previous => ({ ...previous, [orderId]: reviewId }));
+              setRetryCount(count => count + 1);
+            }} />
+        </>}
         {!useOrdersApi && (history ? (
           <div className="student-orders-history">
             {pastOrderWeeks.length === 0 && <p className="student-orders-empty">目前沒有歷史訂單。</p>}
@@ -142,19 +151,25 @@ type ApiOrdersState =
   | { phase: "success"; groups: ReturnType<typeof groupStudentOrders>; pickupByEvent: PickupByEvent }
   | { phase: "error"; message: string; needsLogin: boolean };
 
-function ApiOrdersContent({ view, groups, pickupByEvent }: {
+type ReviewActions = {
+  reviews: Record<string, string>;
+  onReviewed: (orderId: string, reviewId: string) => void;
+};
+
+function ApiOrdersContent({ view, groups, pickupByEvent, reviews, onReviewed }: {
   view: OrdersView;
   groups: ReturnType<typeof groupStudentOrders>;
   pickupByEvent: PickupByEvent;
-}) {
+} & ReviewActions) {
   const { currentOrders, pastOrderWeeks } = groups;
   useEffect(() => {
-    if (view !== "history" || !window.location.hash) return;
-    const target = pastOrderWeeks.flatMap(([, orders]) => orders).find(order => (
+    if (!window.location.hash) return;
+    const visibleOrders = view === "history" ? pastOrderWeeks.flatMap(([, orders]) => orders) : currentOrders;
+    const target = visibleOrders.find(order => (
       window.location.hash === `#${encodeURIComponent(`order-${order.id}`)}`
     ));
     if (target) document.getElementById(`order-${target.id}`)?.scrollIntoView();
-  }, [view, pastOrderWeeks]);
+  }, [view, currentOrders, pastOrderWeeks]);
 
   if (view === "history") {
     return <div className="student-orders-history">
@@ -162,21 +177,24 @@ function ApiOrdersContent({ view, groups, pickupByEvent }: {
       {pastOrderWeeks.map(([week, weekOrders]) => <section key={week} aria-labelledby={`api-orders-${week}`}>
         <h2 id={`api-orders-${week}`}>{orderWeek(week)}</h2>
         <div className="student-orders-list">
-          {weekOrders.map(order => <ApiOrderCard key={order.id} order={order} pickup={pickupByEvent.get(order.event_id)} expanded={order.status === "reserved"} />)}
+          {weekOrders.map(order => <ApiOrderCard key={order.id} order={order} pickup={pickupByEvent.get(order.event_id)}
+            expanded={order.status === "reserved"} reviewed={Boolean(reviews[order.id])}
+            onReviewed={reviewId => onReviewed(order.id, reviewId)} />)}
         </div>
       </section>)}
     </div>;
   }
 
   const carriedOrders = pastOrderWeeks.flatMap(([, orders]) => orders.filter(order => order.status === "reserved"));
-  return <ApiOrdersWeek orders={currentOrders} carriedOrders={carriedOrders} pickupByEvent={pickupByEvent} />;
+  return <ApiOrdersWeek orders={currentOrders} carriedOrders={carriedOrders} pickupByEvent={pickupByEvent}
+    reviews={reviews} onReviewed={onReviewed} />;
 }
 
-function ApiOrdersWeek({ orders, carriedOrders, pickupByEvent }: {
+function ApiOrdersWeek({ orders, carriedOrders, pickupByEvent, reviews, onReviewed }: {
   orders: StudentApiOrder[];
   carriedOrders: StudentApiOrder[];
   pickupByEvent: PickupByEvent;
-}) {
+} & ReviewActions) {
   const [filter, setFilter] = useState<StudentApiOrder["status"]>("reserved");
   const activeOrders = orders.filter(order => order.status === filter);
   const reservedCount = orders.filter(order => order.status === "reserved").length;
@@ -197,15 +215,18 @@ function ApiOrdersWeek({ orders, carriedOrders, pickupByEvent }: {
     )}
     <section id="api-this-week-orders" className="student-orders-list" aria-label={`本週${filter === "reserved" ? "待取餐" : "已取餐"}訂單`}>
       {activeOrders.length === 0 && <p className="student-orders-empty">目前沒有{filter === "reserved" ? "待取餐" : "已取餐"}訂單。</p>}
-      {activeOrders.map((order, index) => <ApiOrderCard key={order.id} order={order} pickup={pickupByEvent.get(order.event_id)} expanded={filter === "reserved" && index === 0} />)}
+      {activeOrders.map((order, index) => <ApiOrderCard key={order.id} order={order} pickup={pickupByEvent.get(order.event_id)}
+        expanded={index === 0} reviewed={Boolean(reviews[order.id])} onReviewed={reviewId => onReviewed(order.id, reviewId)} />)}
     </section>
   </>;
 }
 
-function ApiOrderCard({ order, pickup, expanded = false }: {
+function ApiOrderCard({ order, pickup, expanded = false, reviewed, onReviewed }: {
   order: StudentApiOrder;
   pickup?: StudentOrderPickup;
   expanded?: boolean;
+  reviewed: boolean;
+  onReviewed: (reviewId: string) => void;
 }) {
   const collected = order.status === "collected";
   const summary = order.items.map(item => `${item.item_name} × ${item.quantity}`).join("、");
@@ -248,8 +269,9 @@ function ApiOrderCard({ order, pickup, expanded = false }: {
         </>}
         {order.collected_at && <div><dt>實際取餐時間</dt><dd><time dateTime={order.collected_at}>{orderTime(order.collected_at)}</time></dd></div>}
       </dl>
-      {(order.review_id || order.can_review) && <div className="student-order-review" role="status">
-        {order.review_id ? <span>✓ 已評論</span> : <span>待評論</span>}
+      {(reviewed || order.review_id || order.can_review) && <div className="student-order-review">
+        {reviewed || order.review_id ? <span role="status">✓ 已評論</span>
+          : <StudentOrderReview orderId={order.id} onReviewed={onReviewed} />}
       </div>}
     </div>
   </details>;

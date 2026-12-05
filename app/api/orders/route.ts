@@ -1,49 +1,31 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createOrder, listOrders, OrderError } from "../../../backend/features/orders/orders";
+import type { NextRequest } from "next/server";
+import { createOrder, listOrders } from "../../../backend/features/orders/orders";
 import { getOrderDevelopmentUser } from "../../../backend/shared/auth";
 import { getDb } from "../../../backend/shared/db/client";
-
-const errorStatuses = {
-  VALIDATION_ERROR: 400,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  ORDERING_CLOSED: 409,
-} as const;
-
-function errorResponse(code: string, message: string, status: number) {
-  return NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
-}
-
-function handleError(error: unknown) {
-  if (error instanceof OrderError) {
-    return errorResponse(error.code, error.message, errorStatuses[error.code]);
-  }
-  console.error("訂單處理失敗", error);
-  return errorResponse("INTERNAL_ERROR", "目前無法處理訂單，請稍後再試。", 500);
-}
+import { orderDataResponse, orderErrorResponse, handleOrderError } from "./responses";
 
 export async function GET(request: NextRequest) {
   try {
     const user = getOrderDevelopmentUser(request.cookies);
-    if (!user) return errorResponse("UNAUTHENTICATED", "請先登入。", 401);
+    if (!user) return orderErrorResponse("UNAUTHENTICATED", "請先登入。", 401);
 
     const data = await listOrders(await getDb(), user, request.nextUrl.searchParams.get("event_id"));
-    return NextResponse.json({ data }, { headers: { "Cache-Control": "no-store" } });
+    return orderDataResponse(data);
   } catch (error) {
-    return handleError(error);
+    return handleOrderError(error);
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const user = getOrderDevelopmentUser(request.cookies);
-    if (!user) return errorResponse("UNAUTHENTICATED", "請先登入。", 401);
-    if (user.role !== "student") return errorResponse("FORBIDDEN", "只有學生可以預訂餐點。", 403);
+    if (!user) return orderErrorResponse("UNAUTHENTICATED", "請先登入。", 401);
+    if (user.role !== "student") return orderErrorResponse("FORBIDDEN", "只有學生可以預訂餐點。", 403);
 
     const input: unknown = await request.json().catch(() => null);
     const data = await createOrder(await getDb(), user, input);
-    return NextResponse.json({ data }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return orderDataResponse(data, 201);
   } catch (error) {
-    return handleError(error);
+    return handleOrderError(error);
   }
 }
