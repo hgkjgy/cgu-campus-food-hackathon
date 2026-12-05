@@ -73,13 +73,17 @@ docs/                              規格、分工、驗收與開發紀錄
 | 測試指令 | `npm run check`（ESLint、型別檢查、測試；CI 跑同一條） |
 | 驗證指令 | `npm run verify`（建置後啟動並抓首頁；CI 也會跑） |
 
-`data/demo-data.json` 是規格與驗收用範例，尚未自動匯入任何資料庫。當中的使用者資料也不是可直接登入的帳號；帳號建立方式須由選定的身分驗證機制實作。
+`data/demo-data.json` 是共用測試資料。第一次開啟空的 PGlite 或執行 `npm run db:reset` 時會自動匯入。
 
 ## 校方帳號登入
 
-使用 Node.js 24 安裝依賴。在本機的 `.env` 將 `SEED_ACCOUNT_PASSWORD` 設為至少 12 字元的初始化密碼，再執行 `npm run dev`。啟動時，資料庫裡還沒有 `admin_001` 的密碼就會建立；既有密碼不會被蓋掉。登入資料與業務資料都存在同一個 PGlite（`DATABASE_URL` 指定資料夾），不需要另外安裝 PostgreSQL。
+校方帳密、登入狀態和進駐申請都存在同一個 PGlite。用 Node.js 24 執行 `npm ci` 後，可依下列步驟測試。
 
-從 `/login` 選擇校方，使用預建帳號登入。伺服器會驗證校方身分並設定 HttpOnly session cookie。正式環境請使用 HTTPS。
+1. 停止開發伺服器，執行 `npm run db:reset`。指令會清除 `DATABASE_URL` 指定的本機專案資料庫（預設 `work/pglite`），並重建校方帳號與範例資料。
+2. 執行 `npm run dev`，在本機開啟 `/login` 並選「校方」，或直接開啟 `/admin/login`。首次重設會為 `admin@cgu.example`（對應 `admin_001`）產生測試密碼，保存在 Git 忽略的 `.env.development.local`。在 localhost 按「帶入校方測試帳密」後按「登入」即可。若已自行設定 `SEED_ACCOUNT_PASSWORD`，請手動輸入該密碼（至少 12 字元）。
+3. 在「進駐申請審核」核准「測試餐車甲」的 `application_008`。打開「場次排程」，即可在 2026 年 12 月 7 日看到蘊德樓晚餐場次。
+
+重設會清除之前的審核和登入狀態，方便重新測試。正式環境請自行設定密碼並使用 HTTPS。
 
 ## 共同開發
 

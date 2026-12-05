@@ -24,7 +24,7 @@
 
 ## 校方帳號驗證
 
-共用 `/login` 的校方選項連到 `/admin/login`。三支驗證 API 的回應均使用 `Cache-Control: no-store`。
+共用 `/login` 選擇「校方」即可輸入 Email 與密碼，直接開啟 `/admin/login` 會預選同一份校方表單。展示 Email `admin@cgu.example` 對應到 `admin_001`，也可直接輸入既有校方帳號 ID。啟用本機校方展示設定後，可點「帶入校方測試帳密」填好表單，再按「登入」。三支驗證 API 的回應均使用 `Cache-Control: no-store`。
 
 | 方法及端點 | 輸入與回應 |
 | --- | --- |
