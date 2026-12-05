@@ -97,7 +97,7 @@ export function useStudentDemo() {
 }
 
 export function studentLoginHref(returnTo: string) {
-  return "/student/login?returnTo=" + encodeURIComponent(returnTo);
+  return "/login?" + new URLSearchParams({ role: "student", returnTo });
 }
 
 export function useStudentAction() {

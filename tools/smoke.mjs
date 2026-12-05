@@ -130,7 +130,7 @@ function fetchPage(baseUrl, path, cookie) {
 
 // 公開頁未登入要回 200；受保護頁面未登入要 307 導向對應的登入頁（比對 Location 的路徑與查詢字串）
 async function checkAnonymousPages(baseUrl) {
-  for (const path of ["/login", "/admin/login", "/student/login", "/student/intro"]) {
+  for (const path of ["/login", "/admin/login", "/student/intro"]) {
     try {
       const response = await fetchPage(baseUrl, path);
       if (response.status !== 200) return `公開頁 ${path} 未登入時回傳 ${response.status}，預期為 200。`;
@@ -146,10 +146,11 @@ async function checkAnonymousPages(baseUrl) {
     ["/vendor/applications", "/login"],
     ["/vendor/products", "/login"],
     ["/vendor/orders", "/login"],
-    ["/student/orders", "/student/login?returnTo=%2Fstudent%2Forders"],
-    ["/student/orders/history", "/student/login?returnTo=%2Fstudent%2Forders%2Fhistory"],
-    ["/student/wishes", "/student/login?returnTo=%2Fstudent%2Fwishes"],
-    ["/student/calendar?date=2026-12-05", "/student/login?returnTo=%2Fstudent%2Fcalendar%3Fdate%3D2026-12-05"],
+    ["/student/login", "/login?role=student"],
+    ["/student/orders", "/login?role=student&returnTo=%2Fstudent%2Forders"],
+    ["/student/orders/history", "/login?role=student&returnTo=%2Fstudent%2Forders%2Fhistory"],
+    ["/student/wishes", "/login?role=student&returnTo=%2Fstudent%2Fwishes"],
+    ["/student/calendar?date=2026-12-05", "/login?role=student&returnTo=%2Fstudent%2Fcalendar%3Fdate%3D2026-12-05"],
   ]) {
     try {
       const response = await fetchPage(baseUrl, path);
