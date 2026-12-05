@@ -183,6 +183,8 @@ export type WishCategory = z.infer<typeof wishCategorySchema>;
 export type Wish = z.infer<typeof wishSchema>;
 export type Order = z.infer<typeof orderSchema>;
 export type OrderItem = z.infer<typeof orderItemSchema>;
+export type StudentOrderPickup = Pick<ServiceEvent, "service_date" | "slot"> &
+  Pick<SlotDefinition, "start_time" | "end_time"> & { event_id: ServiceEvent["id"]; location_name: ServiceLocation["name"] };
 export type Review = z.infer<typeof reviewSchema>;
 export type ExpectedReport = z.infer<typeof expectedReportSchema>;
 export type ExpectedWishRanking = z.infer<typeof expectedWishRankingSchema>;

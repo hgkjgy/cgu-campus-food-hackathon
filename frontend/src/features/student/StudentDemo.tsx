@@ -7,6 +7,7 @@ import { blankNomination, currentRound, type Nomination, type NominationDraft } 
 const StudentDemoContext = createContext<ReturnType<typeof useDemoState> | null>(null);
 
 type Cart = { quantities: Record<string, number>; confirmed: boolean };
+type OrderTestSession = { cookieName: string; accounts: { email: string; sessionId: string }[] };
 const emptyCart: Cart = { quantities: {}, confirmed: false };
 
 const emptyDish = { name: "", photo: "", budget: "", meal: "", note: "", illustration: "bento" };
@@ -16,8 +17,8 @@ const seedDishes = [
   { ...emptyDish, name: "鮮奶茶", illustration: "drinks", budget: "60 元以下", meal: "下午茶", note: "下午想和同學一起買，希望能選無糖。", votes: 6 },
 ].map(item => ({ ...item, supporters: [] as string[] }));
 
-function useDemoState() {
-  const [student, setStudent] = useState("");
+function useDemoState(initialStudent: string, orderTestSession: OrderTestSession | null) {
+  const [student, setStudent] = useState(initialStudent);
   const [pendingEmail, setPendingEmail] = useState("");
   const [categoryVotes, setCategoryVotes] = useState<string[]>([]);
   const [dishIdeas, setDishIdeas] = useState(seedDishes);
@@ -60,11 +61,20 @@ function useDemoState() {
   }
 
   function signIn(email: string) {
+    if (orderTestSession) {
+      const account = orderTestSession.accounts.find(account => account.email === email);
+      document.cookie = account
+        ? `${orderTestSession.cookieName}=${account.sessionId}; Path=/; SameSite=Lax`
+        : `${orderTestSession.cookieName}=; Path=/; SameSite=Lax; Max-Age=0`;
+    }
     setStudent(email);
     setPendingEmail("");
   }
 
   function signOut() {
+    if (orderTestSession) {
+      document.cookie = `${orderTestSession.cookieName}=; Path=/; SameSite=Lax; Max-Age=0`;
+    }
     setStudent("");
     setPendingEmail("");
     setCarts({});
@@ -73,15 +83,20 @@ function useDemoState() {
   }
 
   return {
-    student, pendingEmail, setPendingEmail, signIn, signOut, categoryVotes, changeCategory, truckVote,
+    student, orderTestEmails: orderTestSession?.accounts.map(account => account.email),
+    pendingEmail, setPendingEmail, signIn, signOut, categoryVotes, changeCategory, truckVote,
     dishIdeas, dishDraft, setDishDraft, suggestDish, supportDish,
     changeTruck, candidates, nomination, setNomination, addNomination, updateCart,
     cartFor: (slug: string) => carts[slug] ?? emptyCart,
   };
 }
 
-export function StudentDemoProvider({ children }: { children: ReactNode }) {
-  return <StudentDemoContext.Provider value={useDemoState()}>{children}</StudentDemoContext.Provider>;
+export function StudentDemoProvider({ children, initialStudent, orderTestSession }: {
+  children: ReactNode;
+  initialStudent: string;
+  orderTestSession: OrderTestSession | null;
+}) {
+  return <StudentDemoContext.Provider value={useDemoState(initialStudent, orderTestSession)}>{children}</StudentDemoContext.Provider>;
 }
 
 export function useStudentDemo() {

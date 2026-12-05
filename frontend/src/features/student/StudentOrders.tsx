@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Slot, StudentOrderPickup } from "../../../../contract";
 import { StudentShell } from "./StudentShell";
+import { studentLoginHref, useStudentDemo } from "./StudentDemo";
 import { currentOrders, demoWeekStart, orderDate, orderDemoDate, orderTime, orderWeek, pastOrderWeeks, pickupStages, type DemoOrder } from "./student-order-demo";
-import { fetchStudentOrders, groupStudentOrders, type StudentApiOrder } from "./student-orders-api";
+import { fetchStudentOrders, groupStudentOrders, StudentOrdersApiError, type StudentApiOrder } from "./student-orders-api";
 import "./student-orders.css";
 
 const orderPages = [
@@ -25,29 +27,46 @@ const numberFormat = new Intl.NumberFormat("zh-TW");
 const amount = (value: number) => `NT$ ${numberFormat.format(value)}`;
 
 type OrdersView = (typeof orderPages)[number]["view"];
+type OrdersProps = { view: OrdersView; loadPickupsAction?: () => Promise<StudentOrderPickup[]> };
+type PickupByEvent = ReadonlyMap<string, StudentOrderPickup>;
+const pickupSlotLabels: Record<Slot, string> = { lunch: "午餐", dinner: "晚餐" };
 
-export function StudentOrders({ view, useOrdersApi }: { view: OrdersView; useOrdersApi: boolean }) {
+export function StudentOrders(props: OrdersProps) {
+  const { student } = useStudentDemo();
+  return <StudentOrdersView key={props.loadPickupsAction ? student : undefined} {...props} />;
+}
+
+function StudentOrdersView({ view, loadPickupsAction }: OrdersProps) {
+  const useOrdersApi = Boolean(loadPickupsAction);
   const [apiState, setApiState] = useState<ApiOrdersState>({ phase: "loading" });
   const [retryCount, setRetryCount] = useState(0);
+  const returnTo = view === "history" ? "/student/orders/history" : "/student/orders";
 
   useEffect(() => {
-    if (!useOrdersApi) return;
+    if (!loadPickupsAction) return;
 
     const controller = new AbortController();
     void fetchStudentOrders(controller.signal)
-      .then(orders => {
+      .then(async orders => {
+        if (controller.signal.aborted) return;
+        const pickups = orders.length ? await loadPickupsAction().catch(() => []) : [];
         if (!controller.signal.aborted) {
-          setApiState({ phase: "success", groups: groupStudentOrders(orders, new Date()) });
+          setApiState({
+            phase: "success",
+            groups: groupStudentOrders(orders, new Date()),
+            pickupByEvent: new Map(pickups.map(pickup => [pickup.event_id, pickup])),
+          });
         }
       })
       .catch(error => {
         if (!controller.signal.aborted) setApiState({
           phase: "error",
           message: error instanceof Error ? error.message : "訂單載入失敗。",
+          needsLogin: error instanceof StudentOrdersApiError && error.status === 401,
         });
       });
     return () => controller.abort();
-  }, [retryCount, useOrdersApi]);
+  }, [loadPickupsAction, retryCount]);
 
   const weekStart = useOrdersApi ? apiState.phase === "success" ? apiState.groups.weekStart : null : demoWeekStart;
 
@@ -74,12 +93,13 @@ export function StudentOrders({ view, useOrdersApi }: { view: OrdersView; useOrd
         {useOrdersApi && apiState.phase === "loading" && <p className="student-orders-sync" role="status">正在載入訂單…</p>}
         {useOrdersApi && apiState.phase === "error" && <div className="student-orders-sync">
           <p role="alert">{apiState.message}</p>
-          <button className="btn btn-secondary" type="button" onClick={() => {
+          {apiState.needsLogin ? <Link className="btn btn-primary" href={studentLoginHref(returnTo)}>學生登入</Link>
+          : <button className="btn btn-outline" type="button" onClick={() => {
             setApiState({ phase: "loading" });
             setRetryCount(count => count + 1);
-          }}>重新載入</button>
+          }}>重新載入</button>}
         </div>}
-        {useOrdersApi && apiState.phase === "success" && <ApiOrdersContent view={view} groups={apiState.groups} />}
+        {useOrdersApi && apiState.phase === "success" && <ApiOrdersContent view={view} groups={apiState.groups} pickupByEvent={apiState.pickupByEvent} />}
         {!useOrdersApi && (history ? (
           <div className="student-orders-history">
             {pastOrderWeeks.length === 0 && <p className="student-orders-empty">目前沒有歷史訂單。</p>}
@@ -119,10 +139,14 @@ export function StudentOrders({ view, useOrdersApi }: { view: OrdersView; useOrd
 
 type ApiOrdersState =
   | { phase: "loading" }
-  | { phase: "success"; groups: ReturnType<typeof groupStudentOrders> }
-  | { phase: "error"; message: string };
+  | { phase: "success"; groups: ReturnType<typeof groupStudentOrders>; pickupByEvent: PickupByEvent }
+  | { phase: "error"; message: string; needsLogin: boolean };
 
-function ApiOrdersContent({ view, groups }: { view: OrdersView; groups: ReturnType<typeof groupStudentOrders> }) {
+function ApiOrdersContent({ view, groups, pickupByEvent }: {
+  view: OrdersView;
+  groups: ReturnType<typeof groupStudentOrders>;
+  pickupByEvent: PickupByEvent;
+}) {
   const { currentOrders, pastOrderWeeks } = groups;
   useEffect(() => {
     if (view !== "history" || !window.location.hash) return;
@@ -138,17 +162,21 @@ function ApiOrdersContent({ view, groups }: { view: OrdersView; groups: ReturnTy
       {pastOrderWeeks.map(([week, weekOrders]) => <section key={week} aria-labelledby={`api-orders-${week}`}>
         <h2 id={`api-orders-${week}`}>{orderWeek(week)}</h2>
         <div className="student-orders-list">
-          {weekOrders.map(order => <ApiOrderCard key={order.id} order={order} expanded={order.status === "reserved"} />)}
+          {weekOrders.map(order => <ApiOrderCard key={order.id} order={order} pickup={pickupByEvent.get(order.event_id)} expanded={order.status === "reserved"} />)}
         </div>
       </section>)}
     </div>;
   }
 
   const carriedOrders = pastOrderWeeks.flatMap(([, orders]) => orders.filter(order => order.status === "reserved"));
-  return <ApiOrdersWeek orders={currentOrders} carriedOrders={carriedOrders} />;
+  return <ApiOrdersWeek orders={currentOrders} carriedOrders={carriedOrders} pickupByEvent={pickupByEvent} />;
 }
 
-function ApiOrdersWeek({ orders, carriedOrders }: { orders: StudentApiOrder[]; carriedOrders: StudentApiOrder[] }) {
+function ApiOrdersWeek({ orders, carriedOrders, pickupByEvent }: {
+  orders: StudentApiOrder[];
+  carriedOrders: StudentApiOrder[];
+  pickupByEvent: PickupByEvent;
+}) {
   const [filter, setFilter] = useState<StudentApiOrder["status"]>("reserved");
   const activeOrders = orders.filter(order => order.status === filter);
   const reservedCount = orders.filter(order => order.status === "reserved").length;
@@ -169,20 +197,28 @@ function ApiOrdersWeek({ orders, carriedOrders }: { orders: StudentApiOrder[]; c
     )}
     <section id="api-this-week-orders" className="student-orders-list" aria-label={`本週${filter === "reserved" ? "待取餐" : "已取餐"}訂單`}>
       {activeOrders.length === 0 && <p className="student-orders-empty">目前沒有{filter === "reserved" ? "待取餐" : "已取餐"}訂單。</p>}
-      {activeOrders.map((order, index) => <ApiOrderCard key={order.id} order={order} expanded={filter === "reserved" && index === 0} />)}
+      {activeOrders.map((order, index) => <ApiOrderCard key={order.id} order={order} pickup={pickupByEvent.get(order.event_id)} expanded={filter === "reserved" && index === 0} />)}
     </section>
   </>;
 }
 
-function ApiOrderCard({ order, expanded = false }: { order: StudentApiOrder; expanded?: boolean }) {
+function ApiOrderCard({ order, pickup, expanded = false }: {
+  order: StudentApiOrder;
+  pickup?: StudentOrderPickup;
+  expanded?: boolean;
+}) {
   const collected = order.status === "collected";
   const summary = order.items.map(item => `${item.item_name} × ${item.quantity}`).join("、");
   const statusLabel = collected ? "已取餐" : "待取餐";
+  const pickupTime = pickup
+    ? `${orderDate(pickup.service_date)} ${pickupSlotLabels[pickup.slot]} ${pickup.start_time}–${pickup.end_time}`
+    : null;
   return <details id={`order-${order.id}`} className="student-order-card" open={expanded || undefined} data-stage={collected ? "collected" : "accepted"}>
     <summary className="student-order-summary student-order-api-summary">
       <span className="student-order-identity">
         <strong>訂單 {order.id}</strong>
         <span>{orderDate(order.created_at)} 下單 · {summary}</span>
+        {pickup && <span>{pickup.location_name} · {pickupTime}</span>}
       </span>
       <span className="student-order-summary-end">
         <span className="student-order-status">{statusLabel}</span>
@@ -203,8 +239,14 @@ function ApiOrderCard({ order, expanded = false }: { order: StudentApiOrder; exp
       </div>
       <dl className="student-order-meta">
         <div><dt>下單時間</dt><dd><time dateTime={order.created_at}>{orderTime(order.created_at)}</time></dd></div>
-        <div><dt>場次識別碼</dt><dd>{order.event_id}</dd></div>
-        {order.collected_at && <div><dt>取餐時間</dt><dd><time dateTime={order.collected_at}>{orderTime(order.collected_at)}</time></dd></div>}
+        {pickup ? <>
+          <div><dt>取餐地點</dt><dd>{pickup.location_name}</dd></div>
+          <div><dt>取餐時段</dt><dd>{pickupTime}</dd></div>
+        </> : <>
+          <div><dt>場次識別碼</dt><dd>{order.event_id}</dd></div>
+          <div><dt>取餐資訊</dt><dd>暫時無法取得</dd></div>
+        </>}
+        {order.collected_at && <div><dt>實際取餐時間</dt><dd><time dateTime={order.collected_at}>{orderTime(order.collected_at)}</time></dd></div>}
       </dl>
       {(order.review_id || order.can_review) && <div className="student-order-review" role="status">
         {order.review_id ? <span>✓ 已評論</span> : <span>待評論</span>}
@@ -228,7 +270,8 @@ function OrderCard({ order, expanded = false }: { order: DemoOrder; expanded?: b
         <Image className="student-order-photo" src={order.photo} width={64} height={64} alt="" />
         <span className="student-order-identity">
           <strong>{order.truck_name}</strong>
-          <span>{collected ? `${orderDate(order.created_at)} 下單 · ${summary}` : `${order.pickup_location} · ${pickupTime}`}</span>
+          {collected && <span>{orderDate(order.created_at)} 下單 · {summary}</span>}
+          <span>{order.pickup_location} · {pickupTime}</span>
         </span>
         <span className="student-order-summary-end">
           <span className="student-order-status">{stage.label}</span>
@@ -277,7 +320,8 @@ function OrderCard({ order, expanded = false }: { order: DemoOrder; expanded?: b
           <div><dt>訂單編號</dt><dd>{order.id}</dd></div>
           <div><dt>下單時間</dt><dd><time dateTime={order.created_at}>{orderTime(order.created_at)}</time></dd></div>
           <div><dt>取餐地點</dt><dd>{order.pickup_location}</dd></div>
-          <div><dt>{collected ? "取餐時間" : "取餐時段"}</dt><dd>{collected ? <time dateTime={order.collected_at}>{orderTime(order.collected_at)}</time> : pickupTime}</dd></div>
+          <div><dt>取餐時段</dt><dd>{pickupTime}</dd></div>
+          {collected && <div><dt>實際取餐時間</dt><dd><time dateTime={order.collected_at}>{orderTime(order.collected_at)}</time></dd></div>}
         </dl>
         {collected && <OrderReview order={order} />}
       </div>
