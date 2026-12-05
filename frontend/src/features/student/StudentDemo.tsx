@@ -66,6 +66,7 @@ function useDemoState(initialStudent: string, orderTestSession: OrderTestSession
       document.cookie = account
         ? `${orderTestSession.cookieName}=${account.sessionId}; Path=/; SameSite=Lax`
         : `${orderTestSession.cookieName}=; Path=/; SameSite=Lax; Max-Age=0`;
+      if (account) document.cookie = "vendor_session=; Path=/; SameSite=Lax; Max-Age=0";
     }
     setStudent(email);
     setPendingEmail("");

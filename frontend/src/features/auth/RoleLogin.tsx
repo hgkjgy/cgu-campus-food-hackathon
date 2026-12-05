@@ -19,7 +19,7 @@ const locations = ["明德樓", "蘊德樓", "工院", "管院"];
 
 export function RoleLogin() {
   const router = useRouter();
-  const { signIn: signInStudent } = useStudentDemo();
+  const { signIn: signInStudent, signOut: signOutStudent } = useStudentDemo();
   const [role, setRole] = useState<Role>("vendor");
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState("vendor@cgu.example");
@@ -67,6 +67,7 @@ export function RoleLogin() {
       return;
     }
     if (role === "vendor") {
+      signOutStudent();
       document.cookie = `vendor_session=${address.includes("002") ? "vendor_session_002" : "vendor_session_001"}; Path=/; SameSite=Lax`;
       router.replace("/vendor/dashboard");
       return;
