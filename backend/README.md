@@ -17,6 +17,7 @@ Next.js 已初始化，啟動方式見根目錄 README。資料庫已實作，�
 
 - 功能程式用 `backend/shared/db` 的 `getDb()` 取得資料庫；測試用 `createTestDb()`，每次拿到獨立的記憶體資料庫。
 - 資料存在 `work/pglite`，可用環境變數 `DATABASE_URL` 改資料夾；資料夾是空的時候，第一次啟動會自動匯入範例資料。要重置回範例資料，先停掉服務再執行 `npm run db:reset`（只會刪本專案建立的資料庫資料夾）。
+- 登入用的 `user_credentials`（密碼雜湊）與 `sessions` 兩張表不在範例資料裡，`clearAllData` 會一併清空。`admin_001` 的初始密碼由環境變數 `SEED_ACCOUNT_PASSWORD`（至少 12 個字元）在開啟預設資料庫時寫入，已有密碼則不蓋掉。
 - 資料夾一次只能由一個行程開啟，不要同時開兩個服務（例如兩個 `npm run dev`）。
 - 交易裡不要呼叫外部服務。
 - 交易的回呼裡一律用回呼給的 `tx` 查詢，不能用 `db` 或再呼叫 `getDb()`，否則會互相等待而卡住。

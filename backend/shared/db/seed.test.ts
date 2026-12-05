@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { demoDataSchema, type DemoData } from "../../../contract";
 import { clearAllData, createTestDb, seedDemoData, type Db } from "./index";
-import { tableNames } from "./schema";
+import { authTableNames, tableNames } from "./schema";
 
 const raw: unknown = JSON.parse(
   readFileSync(new URL("../../../data/demo-data.json", import.meta.url), "utf-8"),
@@ -155,5 +155,18 @@ describe("清空與重新匯入", () => {
     await seedDemoData(db, data);
     const { rows } = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM users");
     expect(rows[0]?.n).toBe(data.users.length);
+  });
+
+  it("有 session 與密碼資料時 clearAllData 仍成功，兩張身分表也清空", async () => {
+    await db.query("INSERT INTO user_credentials (user_id, password_hash) VALUES ('admin_001', 'hash')");
+    await db.query(
+      "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('token', 'admin_001', now() + interval '1 day')",
+    );
+    await clearAllData(db);
+    for (const table of [...authTableNames, "users"]) {
+      const { rows } = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table}`);
+      expect(rows[0]?.n, table).toBe(0);
+    }
+    await seedDemoData(db, data);
   });
 });

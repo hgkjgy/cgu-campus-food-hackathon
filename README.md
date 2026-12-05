@@ -77,9 +77,9 @@ docs/                              規格、分工、驗收與開發紀錄
 
 ## 校方帳號登入
 
-使用 Node.js 24 安裝依賴。在本機的 `.env` 設定 `ADMIN_DATABASE_URL` 為校方帳號服務的 PostgreSQL 連線網址，並將 `SEED_ACCOUNT_PASSWORD` 設為至少 12 字元的初始化密碼。執行 `node tools/init-admin-auth.mjs` 建立 `admin_001`。重跑會保留既有帳號密碼。共用業務資料的 PGlite 使用 `DATABASE_URL` 指定資料夾。
+使用 Node.js 24 安裝依賴。在本機的 `.env` 將 `SEED_ACCOUNT_PASSWORD` 設為至少 12 字元的初始化密碼，再執行 `npm run dev`。第一次開啟資料庫時會建立 `admin_001` 的密碼；既有密碼不會被蓋掉。登入資料與業務資料都存在同一個 PGlite（`DATABASE_URL` 指定資料夾），不需要另外安裝 PostgreSQL。
 
-執行 `npm run dev`，從 `/login` 選擇校方，使用預建帳號登入。伺服器會驗證校方身分並設定 HttpOnly session cookie。正式環境請使用 HTTPS。
+從 `/login` 選擇校方，使用預建帳號登入。伺服器會驗證校方身分並設定 HttpOnly session cookie。正式環境請使用 HTTPS。
 
 ## 共同開發
 

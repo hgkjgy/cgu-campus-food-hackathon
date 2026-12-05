@@ -23,6 +23,9 @@ export const tableNames = [
   "reviews",
 ] as const;
 
+// 身分驗證的兩張表不在範例資料裡，所以不放進 tableNames；clearAllData 要連它們一起清
+export const authTableNames = ["user_credentials", "sessions"] as const;
+
 // 狀態值只在 contract/enums.ts 定義：CHECK 從 .options 產生
 function inList(options: readonly string[]): string {
   return options.map((value) => `'${value}'`).join(", ");
@@ -142,4 +145,17 @@ CREATE TABLE IF NOT EXISTS reviews (
   comment text NOT NULL CHECK (char_length(comment) <= 300),
   created_at timestamptz NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS user_credentials (
+  user_id text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  password_hash text NOT NULL CHECK (char_length(password_hash) > 0)
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash text PRIMARY KEY,
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions (expires_at);
 `;
