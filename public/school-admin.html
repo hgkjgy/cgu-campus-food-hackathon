@@ -93,17 +93,21 @@
     .summary-row small { color: var(--muted); font-size: .85rem; }
     .truck-mark { display: grid; place-items: center; flex: none; width: 46px; height: 42px; border-radius: 10px; background: #edf4ef; color: #42705d; }
     .food-mark { background-image: url("images/student/wish-food-illustrations.webp"); background-size: 300% 200%; }
-    .status, .slot-label { display: inline-flex; align-items: center; flex: none; border-radius: 6px; padding: 3px 8px; font-size: .82rem; font-weight: 750; }
+    .status { display: inline-flex; align-items: center; flex: none; border-radius: 6px; padding: 3px 8px; font-size: .82rem; font-weight: 750; }
     .summary-row .status { margin-left: auto; }
     .status.pending { color: #7a4c08; background: #fff0ca; }
     .status.approved { color: #21624e; background: #daefe3; }
     .status.rejected { color: #873d38; background: #f9e2dd; }
-    .slot-block { padding: 11px 0; border-top: 1px solid #e6ece8; }
-    .slot-label { gap: 5px; color: #245c50; background: #e3f4eb; }
-    .slot-label.dinner { background: #e9edf5; color: #3f5378; }
-    .slot-label .icon { width: 15px; height: 15px; }
-    .slot-entry { display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; margin: 5px 0 0 3px; }
-    .slot-entry small { color: var(--muted); }
+    .apricot { --tint: #fff0e1; --accent: #bc602b; --deep: #80401f; }
+    .jade { --tint: #dff3e8; --accent: #2c8468; --deep: #215e4d; }
+    .indigo { --tint: #e5edff; --accent: #526eaf; --deep: #384e86; }
+    .plum { --tint: #f5e5f4; --accent: #985d9c; --deep: #714277; }
+    .neutral { --tint: #edf1f1; --accent: #647780; --deep: #384c57; }
+    .venue-event { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e6ece8; }
+    .venue-event strong, .venue-event small { display: block; }
+    .venue-event small { color: var(--muted); }
+    .site-tag { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; color: var(--deep); background: var(--tint); font-size: .85rem; font-weight: 750; }
+    .site-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
     .empty, .notice { padding: 16px; border: 1px dashed #bfcec7; border-radius: 10px; color: var(--muted); background: #f6f9f6; }
     .notice p { margin-bottom: 9px; }
     .page-head { margin: 4px 0 20px; }
@@ -145,9 +149,8 @@
     .week button[aria-pressed="true"] { background: var(--amber); border-color: #d49935; }
     .week button[aria-pressed="true"] small { color: #534227; }
     .schedule { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .schedule .slot-block { padding: 15px; background: #f6f9f6; border: 1px solid var(--line); border-radius: 12px; }
-    .schedule .slot-entry { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed #ceddd4; }
-    .schedule .meta { margin-top: 10px; }
+    .schedule .venue-event { flex-direction: row-reverse; justify-content: space-between; border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 10px 13px; }
+    .schedule .empty { grid-column: 1 / -1; }
     .wish-layout { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.2fr); align-items: start; gap: 18px; }
     .wish-feature { overflow: hidden; padding: 0; background: #fff4d6; border-color: #dac99e; }
     .wish-feature .truck-mark { width: 100%; height: auto; aspect-ratio: 1.65; border-radius: 0; background-color: #f7eac6; }
@@ -224,8 +227,6 @@
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.4 5.8a5.2 5.2 0 0 0-8.4.9 5.2 5.2 0 0 0-8.4-.9C.5 9.7 4.4 14.1 12 20c7.6-5.9 11.5-10.3 8.4-14.2Z"/></symbol>
     <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7M4 8h8m-8 3h8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1Z"/></symbol>
     <symbol id="i-school" viewBox="0 0 24 24"><path d="m2 9 10-6 10 6-10 6zM6 12v5c3 3 9 3 12 0v-5m3-2v6"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
@@ -326,21 +327,56 @@
     const live = new URLSearchParams(location.search).get("mode") === "live";
     const today = live ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(new Date()) : "2026-12-05";
     const statusNames = { pending: "待審核", approved: "已核准", rejected: "已退回" };
-    const slots = { lunch: { label: "午餐", time: "11:00–14:00", icon: "sun" }, dinner: { label: "晚餐", time: "17:00–20:00", icon: "moon" } };
-    const sampleLocations = { location_001: "學生活動廣場", location_002: "活動中心前庭" };
+    const periods = {
+      breakfast: { label: "早餐", start: "07:00", end: "12:00" },
+      lunch: { label: "午餐", start: "11:00", end: "13:00" },
+      dinner: { label: "晚間", start: "19:00", end: "23:00" }
+    };
+    // 現行 API 的時段與校方新場地設計分開，避免改寫歷史場次的時間。
+    const apiPeriods = {
+      lunch: { label: "午餐", start: "11:00", end: "14:00" },
+      dinner: { label: "晚餐", start: "17:00", end: "20:00" }
+    };
+    const venues = [
+      { id: "preview_mingde", name: "明德樓", tone: "apricot", slots: ["dinner"] },
+      { id: "preview_engineering", name: "工院", tone: "jade", slots: ["lunch"] },
+      { id: "preview_management", name: "管院", tone: "indigo", slots: ["breakfast", "lunch"] },
+      { id: "preview_yunde", name: "韻德樓", tone: "plum", slots: ["dinner"] }
+    ];
+    const venueFor = item => venues.find(venue => live ? venue.name === item.location_name : venue.id === item.location_id);
+    const periodFor = item => (live ? apiPeriods : periods)[item.slot];
+    const periodText = period => period.label + " " + period.start + "–" + period.end;
     const foodPositions = { category_001: "0 0", category_002: "50% 0", category_003: "100% 0", category_004: "0 100%", category_005: "50% 100%", category_006: "100% 100%" };
 
-    function sampleApplication(id, name, category, site, date, slot, status, reason = null) {
-      return { id: "application_" + id, vendor_id: "vendor_" + id, vendor_name: name, category_id: "category_" + category,
-        location_id: "location_" + site, service_date: date, slot, status, reject_reason: reason };
+    const demoTrucks = {
+      tea: ["青柚茶車", "004"], pasta: ["羅勒義麵號", "002"], cake: ["小島甜點", "005"],
+      bento: ["日光餐盒", "001"], bites: ["山邊小食", "003"], veg: ["田野蔬食", "006"]
+    };
+    function sampleApplication(id, truck, venue, date, slot, status = "approved", reason = null) {
+      const [name, category] = demoTrucks[truck];
+      return { id: "application_" + id, vendor_id: "vendor_" + truck, vendor_name: name, category_id: "category_" + category,
+        location_id: "preview_" + venue, service_date: date, slot, status, reject_reason: reason };
     }
     const sampleApplications = [
-      sampleApplication("006", "青柚茶車", "004", "002", today, "lunch", "pending"),
-      sampleApplication("005", "羅勒義麵號", "002", "001", today, "lunch", "pending"),
-      sampleApplication("004", "小島甜點", "005", "001", "2026-12-06", "dinner", "pending"),
-      sampleApplication("003", "日光餐盒", "001", "001", today, "lunch", "approved"),
-      sampleApplication("002", "山邊小食", "003", "002", today, "dinner", "approved"),
-      sampleApplication("001", "田野蔬食", "006", "002", "2026-12-04", "lunch", "rejected", "場地當日維護。")
+      sampleApplication("006", "tea", "mingde", "2026-12-06", "dinner", "pending"),
+      sampleApplication("005", "pasta", "management", "2026-12-05", "lunch", "pending"),
+      sampleApplication("004", "cake", "yunde", "2026-12-08", "dinner", "pending"),
+      sampleApplication("003", "bento", "management", "2026-12-05", "breakfast"),
+      sampleApplication("002", "pasta", "engineering", "2026-12-05", "lunch"),
+      sampleApplication("007", "bites", "mingde", "2026-12-05", "dinner"),
+      sampleApplication("008", "tea", "yunde", "2026-12-05", "dinner"),
+      sampleApplication("001", "veg", "engineering", "2026-12-04", "lunch", "rejected", "場地當日維護。"),
+      sampleApplication("009", "cake", "yunde", "2026-12-02", "dinner"),
+      sampleApplication("010", "veg", "management", "2026-12-04", "lunch"),
+      sampleApplication("011", "bento", "engineering", "2026-12-08", "lunch"),
+      sampleApplication("012", "tea", "yunde", "2026-12-11", "dinner"),
+      sampleApplication("013", "bites", "mingde", "2026-12-14", "dinner"),
+      sampleApplication("014", "pasta", "engineering", "2026-12-16", "lunch"),
+      sampleApplication("015", "bento", "management", "2026-12-18", "breakfast"),
+      sampleApplication("016", "cake", "yunde", "2026-12-22", "dinner"),
+      sampleApplication("017", "veg", "engineering", "2026-12-24", "lunch"),
+      sampleApplication("018", "tea", "mingde", "2026-12-28", "dinner"),
+      sampleApplication("019", "pasta", "management", "2026-12-30", "lunch")
     ];
     function eventFrom(application) {
       const { vendor_id, vendor_name, location_id, service_date, slot } = application;
@@ -374,7 +410,11 @@
     const getApplications = () => live ? readList("applications") : sampleApplications;
     const getEvents = date => live ? readList("events?" + new URLSearchParams({ service_date: date })) : sampleEvents.filter(item => item.service_date === date);
     const getWishes = () => live ? readList("wish-categories") : sampleWishes;
-    const sharesSlot = (a, b) => a.service_date === b.service_date && a.location_id === b.location_id && a.slot === b.slot;
+    function overlaps(a, b) {
+      if (a.service_date !== b.service_date || a.location_id !== b.location_id) return false;
+      const first = periodFor(a), second = periodFor(b);
+      return first.start < second.end && second.start < first.end;
+    }
     async function reviewApplication(item, payload) {
       if (live) {
         const result = await request("applications/" + encodeURIComponent(item.id), {
@@ -388,13 +428,13 @@
       }
       if (item.status !== "pending") throw new Error("這筆申請已審核過。");
       if (payload.status === "approved") {
-        if (sampleEvents.some(event => sharesSlot(event, item))) throw new Error("排程衝突，此場地與時段已有餐車。");
+        if (sampleEvents.some(event => overlaps(event, item))) throw new Error("排程衝突，此場地在這段時間已有餐車。");
         sampleEvents.push(eventFrom(item));
       }
       item.status = payload.status;
       item.reject_reason = payload.reject_reason || null;
     }
-    const siteName = item => item.location_name || (!live && sampleLocations[item.location_id]) || item.location_id;
+    const siteName = item => venueFor(item)?.name || item.location_name || item.location_id;
     const vendorName = item => item.vendor_name || item.vendor_id;
     const formatNumber = value => value.toLocaleString("zh-TW");
     function formatDay(date, options = { month: "long", day: "numeric", weekday: "long" }) {
@@ -422,25 +462,16 @@
       return mark;
     }
     function statusBadge(status) { return el("span", "status " + status, statusNames[status]); }
-    function slotBadge(slot) {
-      const data = slots[slot];
-      const badge = el("span", "slot-label " + slot);
-      badge.append(icon(data.icon), data.label + " " + data.time);
-      return badge;
-    }
     function renderAgenda(events) {
       const fragment = document.createDocumentFragment();
-      for (const slot of Object.keys(slots)) {
-        const block = el("div", "slot-block");
-        block.append(slotBadge(slot));
-        const matches = events.filter(item => item.slot === slot);
-        if (!matches.length) block.append(el("p", "meta", "此時段尚無場次"));
-        for (const item of matches) {
-          const row = el("div", "slot-entry");
-          row.append(el("strong", "", vendorName(item)), el("small", "", siteName(item)));
-          block.append(row);
-        }
-        fragment.append(block);
+      const ordered = [...events].sort((a, b) => periodFor(a).start.localeCompare(periodFor(b).start) || siteName(a).localeCompare(siteName(b), "zh-TW"));
+      if (!ordered.length) fragment.append(el("p", "empty", "這天沒有符合條件的出攤餐車。"));
+      for (const item of ordered) {
+        const row = el("div", "venue-event " + (venueFor(item)?.tone || "neutral"));
+        const details = el("div");
+        details.append(el("strong", "", vendorName(item)), el("small", "", periodText(periodFor(item))));
+        row.append(el("span", "site-tag", siteName(item)), details);
+        fragment.append(row);
       }
       return fragment;
     }
@@ -458,7 +489,7 @@
       for (const item of pending.slice(0, 3)) {
         const row = el("li", "summary-row");
         const info = el("div");
-        info.append(el("strong", "", vendorName(item)), el("small", "", formatDay(item.service_date, { month: "numeric", day: "numeric" }) + " · " + slots[item.slot].label + " · " + siteName(item)));
+        info.append(el("strong", "", vendorName(item)), el("small", "", formatDay(item.service_date, { month: "numeric", day: "numeric" }) + " · " + periodFor(item).label + " · " + siteName(item)));
         row.append(foodMark(item.category_id), info, statusBadge(item.status));
         list.append(row);
       }
@@ -487,7 +518,7 @@
       facts.replaceChildren();
       const details = [
         ["餐車", vendorName(item)], ["申請編號", item.id], ["進駐日期", item.service_date],
-        ["場地", siteName(item)], ["時段", slots[item.slot].label + " " + slots[item.slot].time], ["狀態", statusNames[item.status]]
+        ["場地", siteName(item)], ["時段", periodText(periodFor(item))], ["狀態", statusNames[item.status]]
       ];
       if (item.reject_reason) details.push(["退回理由", item.reject_reason]);
       for (const [label, value] of details) {
@@ -539,8 +570,12 @@
       if (!pending) return;
       try {
         const events = await getEvents(item.service_date);
-        const occupied = events.find(event => sharesSlot(event, item));
-        if (occupied) conflict = "排程衝突，" + vendorName(occupied) + "已排入此場地與時段。";
+        const occupied = events.find(event => overlaps(event, item));
+        if (occupied) {
+          const a = periodFor(item), b = periodFor(occupied);
+          const start = a.start > b.start ? a.start : b.start, end = a.end < b.end ? a.end : b.end;
+          conflict = "排程衝突，" + siteName(item) + "在 " + start + "–" + end + " 已有「" + vendorName(occupied) + "」出攤。";
+        }
       } catch {
         if (version === reviewVersion && dialog.open && !rejecting) warning.textContent = "暫時無法預查排程，送出時將由校方服務檢查。";
       } finally {
@@ -571,7 +606,7 @@
           const name = el("div", "vendor-cell");
           name.append(foodMark(item.category_id), el("strong", "", vendorName(item)));
           row.insertCell().append(name);
-          row.insertCell().textContent = item.service_date + " · " + slots[item.slot].label;
+          row.insertCell().textContent = item.service_date + " · " + periodText(periodFor(item));
           row.insertCell().textContent = siteName(item);
           row.insertCell().append(statusBadge(item.status));
           const action = el("button", "button small", item.status === "pending" ? "審核" : "查看");
