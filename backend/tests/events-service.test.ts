@@ -17,6 +17,8 @@ describe("場次查詢", () => {
 
   it("依日期只列已建立場次，帶出資料庫的廠商名稱", async () => {
     await expect(listEvents("2026-12-05")).resolves.toEqual([
+      { id: "event_002", application_id: "application_004", vendor_id: "vendor_001",
+        vendor_name: "測試餐車甲", location_id: "location_002", service_date: "2026-12-05", slot: "dinner" },
       { id: "event_001", application_id: "application_001", vendor_id: "vendor_001",
         vendor_name: "測試餐車甲", location_id: "location_001", service_date: "2026-12-05", slot: "lunch" },
     ]);

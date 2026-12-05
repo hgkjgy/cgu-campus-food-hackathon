@@ -20,6 +20,13 @@ const reservation = { event_id: "event_001", items: [{ menu_item_id: "item_001",
 const firstEventStaffOrders = ["order_002", "order_001"].map(id => ({ id, can_review: false }));
 const allStaffOrders = ["order_005", "order_004", "order_003", "order_002", "order_001"]
   .map(id => ({ id, can_review: false }));
+// student_002 另一筆不相干的訂單（event_003），取餐流程不應動到它。
+const studentTwoOtherOrder = {
+  id: "order_004", event_id: "event_003", student_id: "student_002", status: "reserved",
+  collected_at: null, total_amount: 240, created_at: "2026-12-05T11:10:00+08:00",
+  review_id: null, can_review: false,
+  items: [{ menu_item_id: "item_001", item_name: "招牌餐盒", unit_price: 80, quantity: 3 }],
+};
 let db: Db;
 
 function get(cookie = "", query = "") {
@@ -243,7 +250,7 @@ describe("order routes", () => {
     }
     expect((await pickup(vendorOne, "missing")).status).toBe(404);
     await expect((await get(studentTwo)).json()).resolves.toMatchObject({
-      data: [{ id: "order_002", status: "reserved", collected_at: null, can_review: false }],
+      data: [studentTwoOtherOrder, { id: "order_002", status: "reserved", collected_at: null, can_review: false }],
     });
   });
 
@@ -255,7 +262,7 @@ describe("order routes", () => {
       await expect(response.json()).resolves.toMatchObject({ error: { code: "VALIDATION_ERROR" } });
     }
     await expect((await get(studentTwo)).json()).resolves.toMatchObject({
-      data: [{ id: "order_002", status: "reserved", collected_at: null, can_review: false }],
+      data: [studentTwoOtherOrder, { id: "order_002", status: "reserved", collected_at: null, can_review: false }],
     });
   });
 
@@ -280,7 +287,7 @@ describe("order routes", () => {
       const vendorOrders = await (await get(vendorOne, "?event_id=event_001")).json();
       expect(vendorOrders.data).toContainEqual(data);
       await expect((await get(studentTwo)).json()).resolves.toEqual({
-        data: [{ ...data, can_review: true }],
+        data: [studentTwoOtherOrder, { ...data, can_review: true }],
       });
     } finally {
       await db.exec("UPDATE orders SET status = 'reserved', collected_at = NULL WHERE id = 'order_002'");
@@ -301,7 +308,10 @@ describe("order routes", () => {
       expect(retry.status).toBe(409);
       await expect(retry.json()).resolves.toMatchObject({ error: { code: "INVALID_ORDER_STATUS" } });
       await expect((await get(studentTwo)).json()).resolves.toMatchObject({
-        data: [{ id: "order_002", status: "collected", collected_at: "2026-12-05T11:05:00+08:00", can_review: true }],
+        data: [
+          studentTwoOtherOrder,
+          { id: "order_002", status: "collected", collected_at: "2026-12-05T11:05:00+08:00", can_review: true },
+        ],
       });
     } finally {
       await db.exec("UPDATE orders SET status = 'reserved', collected_at = NULL WHERE id = 'order_002'");
