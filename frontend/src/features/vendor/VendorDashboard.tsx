@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { VendorShell } from "./VendorShell";
+import { VendorGreeting, VendorShell } from "./VendorShell";
 
 type WeekDay = { day: string; date: string; state: string; label: string; location?: string; slot?: string };
 
@@ -26,7 +26,7 @@ export function VendorDashboard() {
         <section className="vendor-welcome-card">
           <div>
             <p className="eyebrow">2026 年 12 月 5 日・展示資料</p>
-            <h1>午安，測試餐車甲！</h1>
+            <VendorGreeting />
             <p className="vendor-welcome-sub"><span aria-hidden="true">餐</span>下一場進駐是 12 月 5 日（五）・明德樓・午餐 11:00–14:00</p>
           </div>
           <div className="vendor-welcome-actions"><Link className="btn btn-primary" href="/vendor/applications">查看進駐行事曆</Link><Link className="btn btn-outline" href="/vendor/orders">當次進駐管理 <span aria-hidden="true">→</span></Link></div>
