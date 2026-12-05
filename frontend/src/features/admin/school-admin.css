@@ -243,16 +243,22 @@
   align-items: center;
   gap: 0.4rem;
 }
-.school-admin [data-round-nav] a {
+.school-admin [data-round-nav] button {
   border-radius: 999px;
-  padding: 0.4rem 0.75rem;
+  border-color: var(--admin-round-nav-ink);
   color: var(--admin-round-nav-ink);
-  text-decoration: none;
-  line-height: 1.2;
 }
-.school-admin [data-round-nav] a[aria-current="page"] {
+.school-admin [data-round-nav] button:hover,
+.school-admin [data-round-nav] button[aria-pressed="true"] {
   background: var(--admin-round-nav-ink);
   color: var(--white);
+}
+.school-admin [data-round-nav] button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.school-admin [data-round-nav] button[aria-pressed="true"]:hover {
+  background: var(--admin-primary-hover);
 }
 .school-admin .ballot-list .rank-row::before {
   content: attr(data-rank);
