@@ -135,6 +135,24 @@
     .facts dd { font-weight: 700; overflow-wrap: anywhere; }
     .warning { color: #77461a; background: #fff0d4; padding: 9px 12px; border-radius: 8px; }
     .warning:empty { display: none; }
+    .calendar { border-top: 4px solid #328879; margin-bottom: 18px; }
+    .calendar .toolbar { justify-content: space-between; align-items: center; }
+    .calendar input { min-height: 41px; }
+    .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .week button { display: grid; gap: 3px; justify-items: center; align-content: center; min-height: 66px; padding: 4px 1px; background: white; color: var(--navy); border: 1px solid var(--line); border-radius: 11px; }
+    .week small { color: var(--muted); }
+    .week strong { font-size: 1.25rem; line-height: 1.3; }
+    .week button[aria-pressed="true"] { background: var(--amber); border-color: #d49935; }
+    .week button[aria-pressed="true"] small { color: #534227; }
+    .schedule { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .schedule .slot-block { padding: 15px; background: #f6f9f6; border: 1px solid var(--line); border-radius: 12px; }
+    .schedule .slot-entry { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed #ceddd4; }
+    .schedule .meta { margin-top: 10px; }
+    @media (max-width: 550px) {
+      .week { gap: 4px; } .week button { min-height: 56px; border-radius: 8px; }
+      .schedule { grid-template-columns: 1fr; }
+      .calendar .button { padding: 5px 9px; }
+    }
     .button:disabled { cursor: not-allowed; }
     @media (max-width: 900px) {
       .app-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -200,6 +218,7 @@
       <nav class="menu" aria-label="校方主選單">
         <a href="#overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="long">管理總覽</span><span class="short">總覽</span></a>
         <a href="#applications"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="long">申請審核</span><span class="short">審核</span></a>
+        <a href="#events"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="long">場次排程</span><span class="short">排程</span></a>
       </nav>
       <div class="account"><span class="account-mark"><svg class="icon" aria-hidden="true"><use href="#i-school"/></svg></span><span><strong>校方管理端</strong><small>長庚大學</small></span></div>
     </aside>
@@ -229,8 +248,21 @@
     </dl>
     <div class="columns">
       <section class="panel"><div class="panel-head"><h2><span class="marked">待審名單</span></h2><a class="text-link" href="#applications">查看申請</a></div><ul class="list" data-pending></ul></section>
-      <section class="panel"><div class="panel-head"><h2><span class="marked">當日出攤</span></h2></div><div data-agenda></div></section>
+      <section class="panel"><div class="panel-head"><h2><span class="marked">當日出攤</span></h2><a class="text-link" href="#events">查看排程</a></div><div data-agenda></div></section>
     </div>
+  </template>
+  <template id="events-template">
+    <header class="page-head"><h1>場次排程</h1><p class="muted">選擇日期，查看已核准的餐車與出攤位置。</p></header>
+    <section class="panel calendar" aria-label="場次日期">
+      <div class="toolbar"><label class="field">排程日期<input type="date" required></label>
+        <div class="inline"><button type="button" class="button" data-week="-7">上一週</button><button type="button" class="button" data-week="7">下一週</button></div>
+      </div>
+      <div class="week" role="group" aria-label="本週日期"></div>
+    </section>
+    <section class="panel"><div class="panel-head"><div><p class="meta" data-day></p><h2><span class="marked">出攤場次</span></h2></div>
+      <label class="field"><span id="event-site-label">場地</span><select data-site aria-labelledby="event-site-label"><option value="">全部場地</option></select></label></div>
+      <p class="meta" data-event-count aria-live="polite"></p><div class="schedule" data-schedule></div>
+    </section>
   </template>
   <template id="applications-template">
     <header class="page-head"><h1>申請審核</h1><p class="muted">核對進駐日期、場地與時段，核准後會建立場次。</p></header>
@@ -524,9 +556,57 @@
       search.oninput = () => { applicationSearch = search.value; updateList(); };
       updateList(); return view;
     }
+    let scheduleDay = today;
+    function shiftDay(date, amount) {
+      const day = new Date(date + "T00:00:00Z");
+      day.setUTCDate(day.getUTCDate() + amount);
+      return day.toISOString().slice(0, 10);
+    }
+    async function eventsPage() {
+      const date = scheduleDay;
+      const events = await getEvents(date);
+      const view = document.querySelector("#events-template").content.cloneNode(true);
+      const dateField = view.querySelector('input[type="date"]');
+      const strip = view.querySelector(".week"), site = view.querySelector("[data-site]");
+      const schedule = view.querySelector("[data-schedule]"), count = view.querySelector("[data-event-count]");
+      async function chooseDate(value, focusSelector) {
+        scheduleDay = value;
+        await renderPage();
+        content.querySelector(focusSelector)?.focus({ preventScroll: true });
+      }
+      dateField.value = date;
+      dateField.onchange = () => {
+        if (dateField.value && dateField.validity.valid) chooseDate(dateField.value, 'input[type="date"]');
+      };
+      for (const button of view.querySelectorAll("[data-week]")) {
+        button.onclick = () => chooseDate(shiftDay(date, Number(button.dataset.week)), '[data-week="' + button.dataset.week + '"]');
+      }
+      const weekday = new Date(date + "T00:00:00Z").getUTCDay();
+      const monday = shiftDay(date, -((weekday + 6) % 7));
+      for (let offset = 0; offset < 7; offset++) {
+        const day = shiftDay(monday, offset);
+        const button = el("button");
+        button.setAttribute("aria-label", formatDay(day));
+        button.setAttribute("aria-pressed", String(day === date)); button.type = "button";
+        button.append(el("small", "", "一二三四五六日"[offset]), el("strong", "", Number(day.slice(-2))));
+        button.onclick = () => chooseDate(day, '.week [aria-pressed="true"]');
+        strip.append(button);
+      }
+      const sites = new Map(events.map(event => [event.location_id, siteName(event)]));
+      for (const [id, name] of sites) site.add(new Option(name, id));
+      view.querySelector("[data-day]").textContent = formatDay(date);
+      function showEvents() {
+        const filtered = events.filter(item => !site.value || item.location_id === site.value);
+        count.textContent = filtered.length + " 場";
+        schedule.replaceChildren(renderAgenda(filtered));
+      }
+      site.onchange = showEvents;
+      showEvents(); return view;
+    }
     const pages = {
       overview: { title: "管理總覽", draw: overview },
-      applications: { title: "申請審核", draw: applicationsPage }
+      applications: { title: "申請審核", draw: applicationsPage },
+      events: { title: "場次排程", draw: eventsPage }
     };
     const content = document.querySelector("#content");
     let renderVersion = 0;
