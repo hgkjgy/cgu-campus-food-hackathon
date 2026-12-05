@@ -152,6 +152,7 @@
 .school-admin .venue-filter:hover { border-color: var(--accent); }
 .school-admin .schedule { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .school-admin .schedule .venue-event { flex-direction: row-reverse; justify-content: space-between; border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 10px 13px; }
+.school-admin .schedule .venue-event strong { overflow-wrap: anywhere; }
 .school-admin .schedule .empty { grid-column: 1 / -1; }
 .school-admin .wish-layout {
   display: grid;

@@ -101,7 +101,7 @@ export default function Events({ demo }: { demo: boolean }) {
       {!result && <p role="status">正在讀取本月場次…</p>}
       {result && "error" in result && <div className="notice" role="alert"><p>{result.error}</p><button className="button" onClick={() => setRevision(n => n + 1)}>重新讀取</button> <Link className="button" href="/login">校方登入</Link></div>}
       {data && (selectedEvents.length === 0 ? <p className="empty">這一天沒有符合條件的場次。</p> :
-        <div className="schedule">{selectedEvents.map(row => <div className="venue-event" key={row.id}>
+        <div className="schedule">{selectedEvents.map(row => <div className={"venue-event " + resolveVenueTone(data.directory, row)} key={row.id}>
           <span className={"site-tag " + resolveVenueTone(data.directory, row)}>{resolveLocationName(data.directory, row)}</span>
           <div><strong>{resolveVendorName(data.directory, row)}</strong><small>{periodLabel(row.slot, demo)}</small></div>
         </div>)}</div>)}
