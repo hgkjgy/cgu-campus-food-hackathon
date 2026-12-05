@@ -20,7 +20,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await rm(tempRoot, { recursive: true, force: true });
+  // Windows 可能稍晚才釋放剛關閉的資料庫檔案。
+  await rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 async function userCount(db: Db): Promise<number> {
@@ -217,11 +218,16 @@ describe("getDb", () => {
 
     const close = vi.spyOn(PGlite.prototype, "close").mockRejectedValue(new Error("關閉失敗"));
     process.env.DATABASE_URL = brokenDir;
-    const error: unknown = await getDb().catch((e: unknown) => e);
-
-    expect(close).toHaveBeenCalledTimes(1);
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).not.toContain("關閉失敗");
+    try {
+      const error: unknown = await getDb().catch((e: unknown) => e);
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).not.toContain("關閉失敗");
+    } finally {
+      const [opened] = close.mock.contexts;
+      close.mockRestore();
+      if (opened instanceof PGlite) await opened.close();
+    }
   });
 
   it("getDb 新建資料夾後留下專案標記檔", async () => {
