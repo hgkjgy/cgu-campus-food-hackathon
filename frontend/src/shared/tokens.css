@@ -9,6 +9,7 @@
   --yellow: #f4b553;
   --amber: #f5a623;
   --green: #46a787;
+  --danger: #9c4540;
   --ink: #21334a;
   --muted: #586673;
   --line: #d6e1dc;
@@ -86,5 +87,4 @@
   --vendor-alert-line: #ffd8cb;
   --vendor-backdrop: rgb(29 49 85 / 45%);
   --vendor-modal-shadow: rgb(29 49 85 / 20%);
-  --vendor-error-ink: #9c4540;
 }

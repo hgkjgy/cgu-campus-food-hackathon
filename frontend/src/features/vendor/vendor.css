@@ -47,7 +47,7 @@
 .vendor-modal label { display: grid; gap: 8px; color: var(--navy); font-size: 13px; font-weight: 800; }
 .vendor-modal input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--ink); background: var(--paper); font: inherit; font-weight: 500; }
 .vendor-modal input:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
-.vendor-form-error { color: var(--vendor-error-ink); font-size: 12px; margin: 10px 0 0; }
+.vendor-form-error { color: var(--danger); font-size: 12px; margin: 10px 0 0; }
 .vendor-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
 .vendor-product-demo-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr); gap: 18px; }
 .vendor-demo-menu-list, .vendor-demo-orders { display: grid; gap: 8px; margin-top: 18px; }
