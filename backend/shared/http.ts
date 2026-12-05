@@ -31,7 +31,8 @@ export function failure(error: unknown): NextResponse {
   );
 }
 
-export function requireSameOrigin(request: NextRequest): void {
+// 只檢查來源；上傳檔案等非 JSON 的寫入端點用這個。JSON 端點用 requireSameOrigin。
+export function requireTrustedOrigin(request: NextRequest): void {
   const requestUrl = new URL(request.url);
   const host = request.headers.get("host");
   let expectedOrigin = requestUrl.origin;
@@ -48,6 +49,10 @@ export function requireSameOrigin(request: NextRequest): void {
   if (origin !== null && origin !== expectedOrigin) {
     throw new HttpError(403, "CSRF_REJECTED", "不接受來自其他來源的請求。");
   }
+}
+
+export function requireSameOrigin(request: NextRequest): void {
+  requireTrustedOrigin(request);
   const contentType = request.headers.get("content-type") ?? "";
   const mimeType = (contentType.split(";", 1)[0] ?? "").trim().toLowerCase();
   if (mimeType !== "application/json") {

@@ -22,7 +22,6 @@ describe("GET /api/menu-items", () => {
   });
   beforeEach(() => {
     vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("STUDENT_ORDERS_API_ENABLED", "1");
   });
   afterEach(() => vi.unstubAllEnvs());
   afterAll(async () => { await db?.close(); });

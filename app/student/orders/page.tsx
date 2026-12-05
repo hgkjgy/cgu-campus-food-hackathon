@@ -1,9 +1,8 @@
-import { isOrderDevelopmentAuthEnabled } from "../../../backend/shared/auth";
+import { requirePageRole, studentLoginHref } from "../../../backend/shared/page-auth";
 import { StudentOrders } from "../../../frontend/src/features/student/StudentOrders";
-import { StudentOrdersGate } from "../../../frontend/src/features/student/StudentOrdersGate";
 import { loadStudentOrderPickups } from "./load-pickups";
 
-export default function StudentOrdersRoute() {
-  if (isOrderDevelopmentAuthEnabled()) return <StudentOrders view="week" loadPickupsAction={loadStudentOrderPickups} />;
-  return <StudentOrdersGate returnTo="/student/orders"><StudentOrders view="week" /></StudentOrdersGate>;
+export default async function StudentOrdersRoute() {
+  await requirePageRole("student", studentLoginHref("/student/orders"));
+  return <StudentOrders view="week" loadPickupsAction={loadStudentOrderPickups} />;
 }

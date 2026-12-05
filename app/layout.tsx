@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import type { ReactNode } from "react";
-import { isOrderDevelopmentAuthEnabled, orderTestAccounts, orderTestSessionCookie } from "../backend/shared/auth";
+import { getPageUser } from "../backend/shared/page-auth";
 import { StudentDemoProvider } from "../frontend/src/features/student/StudentDemo";
 import "../frontend/src/shared/tokens.css";
 import "./globals.css";
@@ -12,14 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const orderTestSession = isOrderDevelopmentAuthEnabled()
-    ? { cookieName: orderTestSessionCookie, accounts: orderTestAccounts.map(({ email, sessionId }) => ({ email, sessionId })) }
-    : null;
-  const sessionId = orderTestSession ? (await cookies()).get(orderTestSessionCookie)?.value : undefined;
-  const initialStudent = orderTestAccounts.find(account => account.sessionId === sessionId)?.email ?? "";
+  const user = await getPageUser().catch(() => null);
+  const initialStudent = user?.role === "student" ? user.id : "";
   return (
     <html lang="zh-Hant">
-      <body className="app-body"><StudentDemoProvider initialStudent={initialStudent} orderTestSession={orderTestSession}>{children}</StudentDemoProvider></body>
+      <body className="app-body"><StudentDemoProvider initialStudent={initialStudent}>{children}</StudentDemoProvider></body>
     </html>
   );
 }

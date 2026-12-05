@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { createSession, verifyPassword } from "../../../../backend/shared/admin-session";
+import { createSession, isSecureRequest, verifyPassword } from "../../../../backend/shared/admin-session";
 import { getDb } from "../../../../backend/shared/db/client";
 import { failure, jsonBody, requireSameOrigin, success, HttpError } from "../../../../backend/shared/http";
 import { z } from "zod";
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     }
     const role = userRoleSchema.safeParse(user.role);
     if (!role.success) throw new HttpError(400, "VALIDATION_ERROR", "帳號角色格式錯誤。");
-    await createSession(user.id);
+    await createSession(user.id, isSecureRequest(request));
     const vendor = await db.query<{ id: string }>("SELECT id FROM vendors WHERE user_id = $1", [user.id]);
     return success({ id: user.id, role: role.data, name: user.name, vendor_id: vendor.rows[0]?.id ?? null });
   } catch (error) {

@@ -7,6 +7,7 @@ import { createTestDb, type Db } from "./index";
 vi.setConfig({ hookTimeout: 30_000 });
 
 const strongPassword = "correct-horse-battery";
+const seedUserIds = ["admin_001", "student_001", "student_002", "vendor_user_001", "vendor_user_002"];
 let db: Db;
 
 beforeAll(async () => {
@@ -27,21 +28,41 @@ async function storedHashes(): Promise<string[]> {
 }
 
 describe("ensureSeedCredentials", () => {
-  it("沒有密碼時為 admin_001 建立，雜湊能驗證原密碼", async () => {
+  it("沒有密碼時為所有範例帳號（校方、廠商、學生）建立，雜湊能驗證原密碼", async () => {
     expect(await ensureSeedCredentials(db, strongPassword)).toBe("created");
-    const { rows } = await db.query<{ user_id: string; password_hash: string }>("SELECT * FROM user_credentials");
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.user_id).toBe("admin_001");
-    expect(rows[0]?.password_hash).not.toContain(strongPassword);
-    expect(await verifyPassword(strongPassword, rows[0]?.password_hash ?? "")).toBe(true);
+    const { rows } = await db.query<{ user_id: string; password_hash: string }>(
+      "SELECT * FROM user_credentials ORDER BY user_id",
+    );
+    expect(rows.map(row => row.user_id)).toEqual(seedUserIds);
+    for (const row of rows) {
+      expect(row.password_hash).not.toContain(strongPassword);
+      expect(await verifyPassword(strongPassword, row.password_hash)).toBe(true);
+    }
+  });
+
+  it("只有部分帳號有密碼時補上缺的，已有的不蓋掉", async () => {
+    await ensureSeedCredentials(db, strongPassword);
+    await db.query("DELETE FROM user_credentials WHERE user_id <> 'admin_001'");
+    expect(await ensureSeedCredentials(db, "another-password-123")).toBe("created");
+    const { rows } = await db.query<{ user_id: string; password_hash: string }>(
+      "SELECT * FROM user_credentials ORDER BY user_id",
+    );
+    expect(rows.map(row => row.user_id)).toEqual(seedUserIds);
+    for (const row of rows) {
+      const expected = row.user_id === "admin_001" ? strongPassword : "another-password-123";
+      expect(await verifyPassword(expected, row.password_hash), row.user_id).toBe(true);
+    }
   });
 
   it("已經有密碼時回 kept，不蓋掉舊密碼", async () => {
     await ensureSeedCredentials(db, strongPassword);
     expect(await ensureSeedCredentials(db, "another-password-123")).toBe("kept");
-    const [hash] = await storedHashes();
-    expect(await verifyPassword(strongPassword, hash ?? "")).toBe(true);
-    expect(await verifyPassword("another-password-123", hash ?? "")).toBe(false);
+    const hashes = await storedHashes();
+    expect(hashes).toHaveLength(seedUserIds.length);
+    for (const hash of hashes) {
+      expect(await verifyPassword(strongPassword, hash)).toBe(true);
+      expect(await verifyPassword("another-password-123", hash)).toBe(false);
+    }
   });
 
   it("密碼沒設或少於 12 個字元時不寫入", async () => {
@@ -57,10 +78,10 @@ describe("ensureSeedCredentials", () => {
     } finally {
       warn.mockRestore();
     }
-    expect(await storedHashes()).toHaveLength(1);
+    expect(await storedHashes()).toHaveLength(seedUserIds.length);
   });
 
-  it("密碼沒設（undefined 或空字串）而且 admin_001 還沒有密碼時警告，回 skipped", async () => {
+  it("密碼沒設（undefined 或空字串）而且範例帳號還沒有密碼時警告，回 skipped", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
       expect(await ensureSeedCredentials(db, undefined)).toBe("skipped");
@@ -74,7 +95,7 @@ describe("ensureSeedCredentials", () => {
     expect(await storedHashes()).toHaveLength(0);
   });
 
-  it("密碼沒設但 admin_001 已經有密碼時不警告", async () => {
+  it("密碼沒設但範例帳號都已經有密碼時不警告", async () => {
     await ensureSeedCredentials(db, strongPassword);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
@@ -83,7 +104,7 @@ describe("ensureSeedCredentials", () => {
     } finally {
       warn.mockRestore();
     }
-    expect(await storedHashes()).toHaveLength(1);
+    expect(await storedHashes()).toHaveLength(seedUserIds.length);
   });
 
   it("沒設密碼的參數時讀 SEED_ACCOUNT_PASSWORD", async () => {
@@ -93,16 +114,20 @@ describe("ensureSeedCredentials", () => {
     } finally {
       vi.unstubAllEnvs();
     }
-    const [hash] = await storedHashes();
-    expect(await verifyPassword(strongPassword, hash ?? "")).toBe(true);
+    const hashes = await storedHashes();
+    expect(hashes).toHaveLength(seedUserIds.length);
+    expect(await verifyPassword(strongPassword, hashes[0] ?? "")).toBe(true);
   });
 
-  it("admin_001 不存在或角色不是 admin 時不寫入", async () => {
+  it("帳號不存在或角色與範例資料不符時不寫入那個帳號", async () => {
     await db.query("UPDATE users SET role = 'student' WHERE id = 'admin_001'");
     try {
-      expect(await ensureSeedCredentials(db, strongPassword)).toBe("skipped");
+      expect(await ensureSeedCredentials(db, strongPassword)).toBe("created");
+      const { rows } = await db.query<{ user_id: string }>("SELECT user_id FROM user_credentials ORDER BY user_id");
+      expect(rows.map(row => row.user_id)).toEqual(seedUserIds.filter(id => id !== "admin_001"));
     } finally {
       await db.query("UPDATE users SET role = 'admin' WHERE id = 'admin_001'");
+      await db.query("DELETE FROM user_credentials");
     }
     const empty = await createTestDb();
     try {

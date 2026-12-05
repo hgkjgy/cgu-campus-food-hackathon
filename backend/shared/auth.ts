@@ -7,48 +7,48 @@ export interface AuthProvider {
   getCurrentUser(request: { cookies: Pick<NextRequest["cookies"], "get" | "has"> }): Promise<AuthenticatedUser | null>;
 }
 
-const developmentSessions: Record<string, AuthenticatedUser> = {
-  vendor_session_001: { id: "vendor_user_001", role: "vendor" },
-  vendor_session_002: { id: "vendor_user_002", role: "vendor" },
-  student_session_001: { id: "student_001", role: "student" },
-};
+export const sessionCookieName = "campusfood_session";
 
-export function isOrderDevelopmentAuthEnabled(): boolean {
-  return process.env.NODE_ENV === "development" && process.env.STUDENT_ORDERS_API_ENABLED === "1";
-}
-
-export const orderTestSessionCookie = "student_order_test_session";
-export const orderTestAccounts = [
-  { email: "student@cgu.example", sessionId: "student_session_001", studentId: "student_001" },
-  { email: "student002@cgu.example", sessionId: "student_session_002", studentId: "student_002" },
-];
-
-/**
- * D 接通正式 session 後替換這個 provider。開發預設 session 只用於本機展示，
- * 授權依伺服器端 session 對應的 user id 判定，不接受 vendor_id 請求欄位。
- */
-export const developmentAuthProvider: AuthProvider = {
-  async getCurrentUser(request) {
-    if (request.cookies.has("campusfood_session")) {
-      const { currentUser } = await import("./admin-session");
-      const verified = await currentUser();
-      if (verified) return { id: verified.id, role: verified.role };
-    }
-    return getDevelopmentUser(request.cookies);
+// 開發用 cookie：只在非正式模式（本機共測、自動測試）有效，正式模式一律不認。
+const developmentCookies: Record<string, Record<string, AuthenticatedUser>> = {
+  student_order_test_session: {
+    student_session_001: { id: "student_001", role: "student" },
+    student_session_002: { id: "student_002", role: "student" },
+    admin_session_001: { id: "admin_001", role: "admin" },
+  },
+  vendor_session: {
+    vendor_session_001: { id: "vendor_user_001", role: "vendor" },
+    vendor_session_002: { id: "vendor_user_002", role: "vendor" },
+    student_session_001: { id: "student_001", role: "student" },
   },
 };
 
 function getDevelopmentUser(cookies: SessionCookies): AuthenticatedUser | null {
-  const sessionId = cookies.get("vendor_session")?.value;
-  return sessionId && Object.hasOwn(developmentSessions, sessionId) ? developmentSessions[sessionId] ?? null : null;
+  if (process.env.NODE_ENV === "production") return null;
+  for (const [cookieName, sessions] of Object.entries(developmentCookies)) {
+    const sessionId = cookies.get(cookieName)?.value;
+    if (sessionId && Object.hasOwn(sessions, sessionId)) return sessions[sessionId] ?? null;
+  }
+  return null;
 }
 
-// 僅提供本機訂單共測。D 接通正式 session 後，由訂單路由和頁面共用正式身分來源。
-export function getOrderDevelopmentUser(cookies: SessionCookies): AuthenticatedUser | null {
-  if (!isOrderDevelopmentAuthEnabled()) return null;
-  const testSession = cookies.get(orderTestSessionCookie)?.value;
-  const account = orderTestAccounts.find(account => account.sessionId === testSession);
-  if (account) return { id: account.studentId, role: "student" };
-  if (testSession === "admin_session_001") return { id: "admin_001", role: "admin" };
+/**
+ * 全站唯一的身分來源：先認正式登入的 campusfood_session（查 sessions 表），
+ * 只有非正式模式才退回開發用 cookie。伺服器元件沒有 request 時傳 `await cookies()`。
+ * 授權一律依這裡回傳的 user id 判定，不接受請求欄位裡的身分。
+ */
+export async function getCurrentUserFromCookies(cookies: SessionCookies): Promise<AuthenticatedUser | null> {
+  const token = cookies.get(sessionCookieName)?.value;
+  if (token) {
+    const { userForToken } = await import("./admin-session");
+    const verified = await userForToken(token);
+    if (verified) return { id: verified.id, role: verified.role };
+  }
   return getDevelopmentUser(cookies);
 }
+
+export const developmentAuthProvider: AuthProvider = {
+  getCurrentUser(request) {
+    return getCurrentUserFromCookies(request.cookies);
+  },
+};

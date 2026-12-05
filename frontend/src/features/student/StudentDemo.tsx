@@ -2,12 +2,12 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { logoutSession } from "../../services/session";
 import { blankNomination, currentRound, type Nomination, type NominationDraft } from "./student-demo";
 
 const StudentDemoContext = createContext<ReturnType<typeof useDemoState> | null>(null);
 
 type Cart = { quantities: Record<string, number>; confirmed: boolean };
-type OrderTestSession = { cookieName: string; accounts: { email: string; sessionId: string }[] };
 const emptyCart: Cart = { quantities: {}, confirmed: false };
 
 const emptyDish = { name: "", photo: "", budget: "", meal: "", note: "", illustration: "bento" };
@@ -17,7 +17,7 @@ const seedDishes = [
   { ...emptyDish, name: "鮮奶茶", illustration: "drinks", budget: "60 元以下", meal: "下午茶", note: "下午想和同學一起買，希望能選無糖。", votes: 6 },
 ].map(item => ({ ...item, supporters: [] as string[] }));
 
-function useDemoState(initialStudent: string, orderTestSession: OrderTestSession | null) {
+function useDemoState(initialStudent: string) {
   const [student, setStudent] = useState(initialStudent);
   const [pendingEmail, setPendingEmail] = useState("");
   const [categoryVotes, setCategoryVotes] = useState<string[]>([]);
@@ -60,22 +60,14 @@ function useDemoState(initialStudent: string, orderTestSession: OrderTestSession
     setCarts(previous => ({ ...previous, [slug]: update(previous[slug] ?? emptyCart) }));
   }
 
-  function signIn(email: string) {
-    if (orderTestSession) {
-      const account = orderTestSession.accounts.find(account => account.email === email);
-      document.cookie = account
-        ? `${orderTestSession.cookieName}=${account.sessionId}; Path=/; SameSite=Lax`
-        : `${orderTestSession.cookieName}=; Path=/; SameSite=Lax; Max-Age=0`;
-      if (account) document.cookie = "vendor_session=; Path=/; SameSite=Lax; Max-Age=0";
-    }
-    setStudent(email);
+  // 只記錄畫面狀態；呼叫前必須已經由 POST /api/auth/login 取得學生身分。
+  function signIn(studentId: string) {
+    setStudent(studentId);
     setPendingEmail("");
   }
 
-  function signOut() {
-    if (orderTestSession) {
-      document.cookie = `${orderTestSession.cookieName}=; Path=/; SameSite=Lax; Max-Age=0`;
-    }
+  async function signOut() {
+    await logoutSession();
     setStudent("");
     setPendingEmail("");
     setCarts({});
@@ -84,20 +76,18 @@ function useDemoState(initialStudent: string, orderTestSession: OrderTestSession
   }
 
   return {
-    student, orderTestEmails: orderTestSession?.accounts.map(account => account.email),
-    pendingEmail, setPendingEmail, signIn, signOut, categoryVotes, changeCategory, truckVote,
+    student, pendingEmail, setPendingEmail, signIn, signOut, categoryVotes, changeCategory, truckVote,
     dishIdeas, dishDraft, setDishDraft, suggestDish, supportDish,
     changeTruck, candidates, nomination, setNomination, addNomination, updateCart,
     cartFor: (slug: string) => carts[slug] ?? emptyCart,
   };
 }
 
-export function StudentDemoProvider({ children, initialStudent, orderTestSession }: {
+export function StudentDemoProvider({ children, initialStudent }: {
   children: ReactNode;
   initialStudent: string;
-  orderTestSession: OrderTestSession | null;
 }) {
-  return <StudentDemoContext.Provider value={useDemoState(initialStudent, orderTestSession)}>{children}</StudentDemoContext.Provider>;
+  return <StudentDemoContext.Provider value={useDemoState(initialStudent)}>{children}</StudentDemoContext.Provider>;
 }
 
 export function useStudentDemo() {
