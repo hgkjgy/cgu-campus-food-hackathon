@@ -78,3 +78,38 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.vendor-import-draft {
+  margin-top: 16px;
+}
+
+.vendor-import-draft h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.vendor-import-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.vendor-import-row input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--navy);
+  border-radius: 8px;
+  background: var(--white);
+  font: inherit;
+}
+
+.vendor-import-row small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.vendor-import-row small.vendor-form-error {
+  color: var(--danger);
+}

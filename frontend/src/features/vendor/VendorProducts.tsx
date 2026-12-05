@@ -4,9 +4,13 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { MenuItem } from "../../../../contract";
 import { saveMenuItem } from "../../services/menu-items";
+import { fetchOwnMenuItems, publishMenuImport, recognizeMenu } from "../../services/menu-imports";
 import "./vendor-products.css";
 
 type Product = Pick<MenuItem, "id" | "name" | "unit_price">;
+type DraftRow = { key: number; name: string; price: string; warnings: string[] };
+
+const validPrice = (value: string) => /^\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 const maxImageBytes = 5 * 1024 * 1024;
@@ -20,7 +24,14 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
-  const [preview, setPreview] = useState<{ name: string; url: string } | null>(null);
+  const [preview, setPreview] = useState<{ name: string; url: string; file: File } | null>(null);
+  const [draft, setDraft] = useState<{ id: string; rows: DraftRow[] } | null>(null);
+  const [importBusy, setImportBusy] = useState<"" | "recognizing" | "publishing">("");
+  const [importError, setImportError] = useState("");
+  const [recognizeFailed, setRecognizeFailed] = useState(false);
+  const [showRowErrors, setShowRowErrors] = useState(false);
+  const rowKey = useRef(0);
+  const importRequest = useRef<AbortController | null>(null);
   const [photoError, setPhotoError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -31,7 +42,80 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
     if (url) return () => URL.revokeObjectURL(url);
   }, [preview]);
 
-  useEffect(() => () => saveRequest.current?.abort(), []);
+  useEffect(() => () => { saveRequest.current?.abort(); importRequest.current?.abort(); }, []);
+
+  function resetImport() {
+    setDraft(null);
+    setImportError("");
+    setRecognizeFailed(false);
+    setShowRowErrors(false);
+  }
+
+  async function recognize() {
+    if (!preview || importRequest.current) return;
+    const controller = new AbortController();
+    importRequest.current = controller;
+    setImportBusy("recognizing");
+    resetImport();
+    setNotice("");
+    try {
+      const result = await recognizeMenu(preview.file, controller.signal);
+      if (controller.signal.aborted) return;
+      setDraft({
+        id: result.id,
+        rows: result.draft_items.map(item => ({
+          key: ++rowKey.current,
+          name: item.name,
+          price: item.unit_price === null ? "" : String(item.unit_price),
+          warnings: item.warnings,
+        })),
+      });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setRecognizeFailed(true);
+      setImportError(error instanceof Error ? error.message : "菜單辨識失敗，請重試或改用手動新增。");
+    } finally {
+      importRequest.current = null;
+      if (!controller.signal.aborted) setImportBusy("");
+    }
+  }
+
+  function updateRow(key: number, patch: Partial<DraftRow>) {
+    setDraft(current => current && { ...current, rows: current.rows.map(row => row.key === key ? { ...row, ...patch } : row) });
+  }
+
+  async function publish() {
+    if (!draft || importRequest.current) return;
+    if (draft.rows.length === 0 || draft.rows.some(row => !row.name.trim() || !validPrice(row.price))) {
+      setShowRowErrors(true);
+      setImportError(draft.rows.length === 0 ? "請至少保留一項商品。" : "每一列都需要餐點名稱與大於 0 的整數價格。");
+      return;
+    }
+    const controller = new AbortController();
+    importRequest.current = controller;
+    setImportBusy("publishing");
+    setImportError("");
+    try {
+      const count = draft.rows.length;
+      await publishMenuImport(draft.id, draft.rows.map(row => ({ name: row.name.trim(), unit_price: Number(row.price.trim()) })), controller.signal);
+      if (controller.signal.aborted) return;
+      setDraft(null);
+      setShowRowErrors(false);
+      setPreview(null);
+      setNotice(`已上架 ${count} 項商品。`);
+      try {
+        const latest = await fetchOwnMenuItems(controller.signal);
+        if (!controller.signal.aborted) setItems(latest);
+      } catch (error) {
+        if (!controller.signal.aborted) setNotice(error instanceof Error ? error.message : "商品已上架，請重新整理查看。");
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) setImportError(error instanceof Error ? error.message : "目前無法上架，請稍後再試。");
+    } finally {
+      importRequest.current = null;
+      if (!controller.signal.aborted) setImportBusy("");
+    }
+  }
 
   function openEditor(item: Product | null) {
     setEditing(item);
@@ -91,11 +175,13 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
     }
 
     setPhotoError("");
-    setPreview({ name: file.name, url: URL.createObjectURL(file) });
+    resetImport();
+    setPreview({ name: file.name, url: URL.createObjectURL(file), file });
   }
 
   function clearPhoto() {
     setPhotoError("");
+    resetImport();
     setPreview(null);
   }
 
@@ -134,9 +220,9 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
 
       <article className="vendor-dashboard-card vendor-import-demo">
         <h2>菜單辨識</h2>
-        <p>可以先預覽照片。辨識與正式上架功能尚待串接。</p>
+        <p>選擇或拍攝一張菜單，辨識後確認內容再上架。確認前學生不會看到草稿。</p>
         <input ref={fileInput} type="file" accept={imageTypes.join(",")} onChange={selectPhoto} hidden />
-        <button className="btn btn-primary" type="button" onClick={() => fileInput.current?.click()}>
+        <button className="btn btn-outline" type="button" disabled={importBusy !== ""} onClick={() => fileInput.current?.click()}>
           {preview ? "更換菜單圖片" : "選擇菜單圖片"}
         </button>
         <small>單張 JPEG、PNG 或 WebP，上限 5 MiB。</small>
@@ -148,13 +234,49 @@ export function VendorProducts({ initialItems }: { initialItems: Product[] }) {
               <figcaption>{preview.name}</figcaption>
             </figure>
             <div className="vendor-product-photo-actions">
-              <button className="btn btn-outline btn-sm" type="button" onClick={clearPhoto}>移除圖片</button>
+              <button className="btn btn-primary btn-sm" type="button" disabled={importBusy !== ""} onClick={() => void recognize()}>
+                {importBusy === "recognizing" ? "辨識中…" : recognizeFailed ? "重試辨識" : draft ? "重新辨識" : "辨識菜單"}
+              </button>
+              <button className="btn btn-outline btn-sm" type="button" disabled={importBusy !== ""} onClick={clearPhoto}>移除圖片</button>
               <button className="btn btn-outline btn-sm" type="button" aria-haspopup="dialog" onClick={() => openEditor(null)}>
                 改用手動新增
               </button>
             </div>
           </>
         )}
+        {importBusy === "recognizing" && <p role="status">正在辨識菜單，請稍候…</p>}
+        {draft && (
+          <div className="vendor-import-draft">
+            <h3>待確認草稿</h3>
+            {draft.rows.map(row => {
+              const nameBad = showRowErrors && !row.name.trim();
+              const priceBad = showRowErrors && !validPrice(row.price);
+              return (
+                <div className="vendor-import-row" key={row.key}>
+                  <input aria-label="餐點名稱" placeholder="餐點名稱" value={row.name} aria-invalid={nameBad}
+                    disabled={importBusy !== ""} onChange={event => updateRow(row.key, { name: event.target.value })} />
+                  <input aria-label="單價" placeholder="單價" inputMode="numeric" value={row.price} aria-invalid={priceBad}
+                    disabled={importBusy !== ""} onChange={event => updateRow(row.key, { price: event.target.value })} />
+                  <button className="btn btn-outline btn-sm" type="button" disabled={importBusy !== ""}
+                    aria-label={`移除 ${row.name || "這一列"}`}
+                    onClick={() => setDraft(current => current && { ...current, rows: current.rows.filter(other => other.key !== row.key) })}>移除</button>
+                  {(row.warnings.length > 0 || (!row.price.trim() && !showRowErrors)) && (
+                    <small>{row.warnings.length > 0 ? row.warnings.join(" ") : "價格未辨識，請補上。"}</small>
+                  )}
+                  {(nameBad || priceBad) && <small className="vendor-form-error">{nameBad ? "請輸入餐點名稱。" : "請輸入大於 0 的整數價格。"}</small>}
+                </div>
+              );
+            })}
+            <div className="vendor-product-photo-actions">
+              <button className="btn btn-outline btn-sm" type="button" disabled={importBusy !== ""}
+                onClick={() => setDraft(current => current && { ...current, rows: [...current.rows, { key: ++rowKey.current, name: "", price: "", warnings: [] }] })}>補一列</button>
+              <button className="btn btn-primary btn-sm" type="button" disabled={importBusy !== ""} onClick={() => void publish()}>
+                {importBusy === "publishing" ? "上架中…" : "確認上架"}
+              </button>
+            </div>
+          </div>
+        )}
+        {importError && <p className="vendor-form-error" role="alert">{importError}</p>}
       </article>
 
       <dialog
