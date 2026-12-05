@@ -154,7 +154,7 @@ function CategoryWishes() {
           </ul>
 
         </section>
-        <WishRanking choices={choices} />
+        <WishRanking />
       </div>
       <DishWall />
     </div>

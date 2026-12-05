@@ -2,17 +2,21 @@
 
 import Image from "next/image";
 import { useState, useRef, type FormEvent } from "react";
-import { wishCategories } from "./student-demo";
+import { rankDishes, wishCategories } from "./student-demo";
 import { useStudentAction, useStudentDemo } from "./StudentDemo";
 
-export function WishRanking({ choices }: { choices: typeof wishCategories }) {
-  const ranked = [...choices].sort((a,b) => b.count - a.count || a.id.localeCompare(b.id));
-  const total = choices.reduce((sum, item) => sum + item.count, 0);
+const dishAnchor = (id: string) => "dish-idea-" + id;
+
+// 右側人氣榜讀提案牆的同一份提案資料，支持、取消或發表後會跟著重排。
+export function WishRanking() {
+  const { dishIdeas } = useStudentDemo();
   return <section className="wish-notices" id="wish-ranking">
-    <header className="wish-panel-header"><h2>校園人氣佈告欄</h2><p>餐點類別排行 · 累計 {total} 票</p></header>
-    <ol aria-label="餐點類別依票數排名">{ranked.map((item,i) =>
-      <li key={item.id}><small>第 {i+1} 名</small><span aria-hidden="true" className={"food-choice-icon food-icon-"+item.illustration}/>
-        <strong>{item.name}</strong><b>{item.count} 票</b></li>)}</ol>
+    <header className="wish-panel-header"><h2>校園人氣佈告欄</h2><p>餐點排行 · 支持人數前十名</p></header>
+    <ol aria-label="餐點依支持人數排名">{rankDishes(dishIdeas).map((dish,i) =>
+      <li key={dish.id}><small>第 {i+1} 名</small>
+        {dish.photo ? <Image unoptimized src={dish.photo} alt="" width={30} height={30}/> : <span aria-hidden="true" className={"food-choice-icon food-icon-"+dish.illustration}/>}
+        <strong><a href={"#"+dishAnchor(dish.id)}>{dish.name}</a> <small>{wishCategories.find(c => c.illustration === dish.illustration)?.name}</small></strong>
+        <b>{dish.support} 人支持</b></li>)}</ol>
   </section>;
 }
 
@@ -70,7 +74,7 @@ export function DishWall() {
       <button className="btn btn-primary" disabled={reading}>{reading ? "讀取照片中…" : "貼上點菜牆"}</button>
     </form>}
     {message && <p role="status">{message}</p>}
-    <div className="dish-posts">{dishIdeas.map(d => <article key={d.name}>
+    <div className="dish-posts">{dishIdeas.map(d => <article key={d.id} id={dishAnchor(d.id)}>
       {d.photo ? <Image src={d.photo} unoptimized alt={d.name+"參考圖"} width={360} height={180}/> : <span aria-hidden="true" className={"food-choice-icon food-icon-"+d.illustration}/>}
       <div><h3>{d.name}</h3><small>{[d.meal,d.budget].filter(Boolean).join(" · ")}</small>{d.note && <p>{d.note}</p>}
       <button aria-pressed={d.supporters.includes(student)} onClick={() => support(d.name)}>{d.supporters.includes(student) ? "♥ 已支持" : "♡ 我也想吃"} {d.votes+d.supporters.length}</button></div>
