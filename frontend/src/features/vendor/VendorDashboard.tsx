@@ -36,6 +36,31 @@ function shortDate(date: string) {
   return date.slice(5).replace("-", "/");
 }
 
+function weekdayOf(date: string) {
+  return weekdays[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
+}
+
+function longDate(date: string) {
+  return `${date.replaceAll("-", "/")}（${weekdayOf(date)}）`;
+}
+
+function daysUntil(from: string, to: string) {
+  const days = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+  if (days === 0) return "今天";
+  if (days === 1) return "明天";
+  return `${days} 天後`;
+}
+
+function EmptyState({ icon, title, text }: { icon: string; title: string; text: string }) {
+  return (
+    <div className="vendor-empty-state">
+      <b aria-hidden="true">{icon}</b>
+      <strong>{title}</strong>
+      <small>{text}</small>
+    </div>
+  );
+}
+
 function sessionLabel(session: Session) {
   return `${session.location_name}・${slotLabels[session.slot]}`;
 }
@@ -108,15 +133,17 @@ export function VendorDashboard({ data }: { data: DashboardData | null }) {
 
   const events = [...data.events].sort((first, second) =>
     first.service_date.localeCompare(second.service_date) || first.start_time.localeCompare(second.start_time));
-  const nextEvent = events.find(event => event.service_date >= data.reference_date);
+  const upcoming = events.filter(event => event.service_date >= data.reference_date);
+  const nextEvent = upcoming[0];
   const pending = data.applications.filter(application => application.status === "pending");
   const reservedCount = data.orders.filter(order => order.status === "reserved").length;
+  const nextEventOrders = nextEvent ? data.orders.filter(order => order.event_id === nextEvent.id) : [];
   const recentOrders = data.orders.slice(0, 3);
   const invitationsHref = "/vendor/applications#vendor-invitations";
   const pendingHref = "/vendor/applications#vendor-applications";
   const stats = [
-    { label: "下次進駐日期", icon: "日", tone: "primary", value: nextEvent ? shortDate(nextEvent.service_date) : "—",
-      detail: nextEvent ? sessionLabel(nextEvent) : "尚未安排", href: calendarHref(nextEvent?.service_date ?? data.reference_date) },
+    { label: "即將進駐", icon: "日", tone: "primary", value: upcoming.length,
+      detail: "場已核准", href: calendarHref(nextEvent?.service_date ?? data.reference_date) },
     { label: "待審核申請", icon: "時", tone: "warning", value: pending.length,
       detail: "筆等待校方回覆", href: pendingHref },
     { label: "正式商品", icon: "菜", tone: "success", value: data.menu_items.length,
@@ -125,9 +152,14 @@ export function VendorDashboard({ data }: { data: DashboardData | null }) {
       detail: "已預訂・待取餐", href: "/vendor/orders" },
   ];
   const todos = [
-    { count: pending.length, icon: "時", tone: "warning", title: `${pending.length} 筆申請等待校方審核`, href: pendingHref },
-    { count: data.invitations.length, icon: "邀", tone: "success", title: `${data.invitations.length} 則校方邀請`, href: invitationsHref },
-    { count: reservedCount, icon: "單", tone: "info", title: `${reservedCount} 筆學生預訂待備餐`, href: "/vendor/orders" },
+    { count: data.menu_items.length === 0 ? 1 : 0, icon: "菜", tone: "primary", title: "尚未上架任何商品",
+      sub: "拍菜單或手動新增，學生才能預訂", href: "/vendor/products" },
+    { count: data.invitations.length, icon: "邀", tone: "success", title: `${data.invitations.length} 則校方邀請待回覆`,
+      sub: "到進駐行事曆查看邀請內容", href: invitationsHref },
+    { count: pending.length, icon: "時", tone: "warning", title: `${pending.length} 筆申請等待校方審核`,
+      sub: "核准後會自動建立進駐場次", href: pendingHref },
+    { count: reservedCount, icon: "單", tone: "info", title: `${reservedCount} 筆學生預訂待備餐`,
+      sub: "查看備餐清單與取餐狀態", href: nextEvent ? orderHref(nextEvent.service_date) : "/vendor/orders" },
   ].filter(todo => todo.count > 0);
   const eventById = new Map(events.map(event => [event.id, event]));
 
@@ -135,22 +167,41 @@ export function VendorDashboard({ data }: { data: DashboardData | null }) {
     <VendorShell activePage="dashboard">
       <div className="vendor-dashboard">
         <section className="vendor-welcome-card">
-          <div>
-            <p className="eyebrow"><time dateTime={data.reference_date}>{data.reference_date.replaceAll("-", "/")}</time>・展示資料</p>
+          <div className="vendor-welcome-copy">
+            <p className="eyebrow"><time dateTime={data.reference_date}>{longDate(data.reference_date)}</time>・展示資料</p>
             <VendorGreeting />
             <p className="vendor-welcome-sub">
               <span aria-hidden="true">餐</span>
               {nextEvent
-                ? `下一場進駐是 ${shortDate(nextEvent.service_date)}・${sessionLabel(nextEvent)} ${nextEvent.start_time}–${nextEvent.end_time}`
-                : "目前尚未安排進駐場次"}
+                ? `${daysUntil(data.reference_date, nextEvent.service_date)}有進駐，目前 ${nextEventOrders.length} 筆預訂`
+                : "目前尚未安排進駐場次，先到行事曆挑選場次吧。"}
             </p>
           </div>
-          <div className="vendor-welcome-actions">
-            <Link className="btn btn-primary" href={calendarHref(data.reference_date)}>查看進駐行事曆</Link>
-            {nextEvent && (
-              <Link className="btn btn-outline" href={orderHref(nextEvent.service_date)}>查看當日訂單 <span aria-hidden="true">→</span></Link>
+          <section className="vendor-next-visit" aria-labelledby="vendor-next-visit-title">
+            <p className="vendor-next-visit-label" id="vendor-next-visit-title">下一場進駐</p>
+            {nextEvent ? (
+              <>
+                <div className="vendor-next-visit-main">
+                  <time className="vendor-next-visit-date" dateTime={nextEvent.service_date}>
+                    <strong>{shortDate(nextEvent.service_date)}</strong><small>星期{weekdayOf(nextEvent.service_date)}</small>
+                  </time>
+                  <dl className="vendor-next-visit-meta">
+                    <div><dt>地點</dt><dd>{nextEvent.location_name}</dd></div>
+                    <div><dt>時段</dt><dd>{slotLabels[nextEvent.slot]} {nextEvent.start_time}–{nextEvent.end_time}</dd></div>
+                  </dl>
+                </div>
+                <div className="vendor-welcome-actions">
+                  <Link className="btn btn-primary btn-sm" href={orderHref(nextEvent.service_date)}>當日訂單與備餐</Link>
+                  <Link className="btn btn-outline btn-sm" href={calendarHref(nextEvent.service_date)}>進駐行事曆</Link>
+                  <Link className="btn btn-outline btn-sm" href="/vendor/products">商品管理</Link>
+                </div>
+              </>
+            ) : (
+              <div className="vendor-welcome-actions">
+                <Link className="btn btn-primary btn-sm" href={calendarHref(data.reference_date)}>前往進駐行事曆</Link>
+              </div>
             )}
-          </div>
+          </section>
         </section>
 
         <section className="vendor-stat-grid" aria-label="營運摘要">
@@ -168,13 +219,17 @@ export function VendorDashboard({ data }: { data: DashboardData | null }) {
 
         <div className="vendor-dashboard-columns">
           <section className="vendor-dashboard-card">
-            <div className="vendor-dashboard-card-head"><h2>待辦事項</h2></div>
+            <div className="vendor-dashboard-card-head">
+              <h2>待辦事項 <span className="vendor-count-pill">{todos.length}</span></h2>
+            </div>
             <div className="vendor-todo-list">
-              {todos.length === 0 && <p className="page-lead">目前沒有待辦事項。</p>}
+              {todos.length === 0 && (
+                <EmptyState icon="✓" title="目前沒有待辦事項" text="新的邀請、審核結果與學生預訂會出現在這裡。" />
+              )}
               {todos.map(todo => (
-                <Link className="vendor-todo-item" href={todo.href} key={todo.href}>
+                <Link className="vendor-todo-item" href={todo.href} key={todo.title}>
                   <b className={`vendor-todo-icon is-${todo.tone}`} aria-hidden="true">{todo.icon}</b>
-                  <span><strong>{todo.title}</strong></span>
+                  <span><strong>{todo.title}</strong><small>{todo.sub}</small></span>
                   <span className="vendor-todo-arrow" aria-hidden="true">›</span>
                 </Link>
               ))}
@@ -187,7 +242,9 @@ export function VendorDashboard({ data }: { data: DashboardData | null }) {
               <Link className="btn btn-outline btn-sm" href="/vendor/orders">全部訂單 <span aria-hidden="true">→</span></Link>
             </div>
             <div className="vendor-order-list">
-              {recentOrders.length === 0 && <p className="page-lead">目前沒有學生預訂。</p>}
+              {recentOrders.length === 0 && (
+                <EmptyState icon="單" title="還沒有學生預訂" text="進駐核准且商品上架後，學生的訂單會顯示在這裡。" />
+              )}
               {recentOrders.map(order => {
                 const event = eventById.get(order.event_id);
                 const collected = order.status === "collected";

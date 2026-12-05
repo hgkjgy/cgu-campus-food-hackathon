@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -14,6 +15,12 @@ export type SidebarNavGroup = {
 type AppSidebarProps = {
   brandHref: string;
   brandSubtitle: string;
+  brandEmblem?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
   navGroups: SidebarNavGroup[];
   activePage: string;
   footer?: ReactNode;
@@ -24,6 +31,7 @@ type AppSidebarProps = {
 export function AppSidebar({
   brandHref,
   brandSubtitle,
+  brandEmblem,
   navGroups,
   activePage,
   footer,
@@ -32,9 +40,15 @@ export function AppSidebar({
 }: AppSidebarProps) {
   return (
     <aside className="sidebar">
-      <Link className="brand" href={brandHref}>
-        <span className="brand-mark" aria-hidden="true">CGU</span>
-        <span><strong>校園餐車</strong><small>{brandSubtitle}</small></span>
+      <Link className="brand" href={brandHref} aria-label={brandEmblem ? `長庚大學校園餐車${brandSubtitle}首頁` : undefined}>
+        {brandEmblem ? (
+          <Image className="brand-emblem" {...brandEmblem} unoptimized />
+        ) : (
+          <>
+            <span className="brand-mark" aria-hidden="true">CGU</span>
+            <span><strong>校園餐車</strong><small>{brandSubtitle}</small></span>
+          </>
+        )}
       </Link>
       <div className="sidebar-rule" />
       <nav className="side-nav" aria-label={`${brandSubtitle}功能導覽`}>

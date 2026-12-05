@@ -115,10 +115,11 @@ const entityCases: EntityCase[] = [
   {
     name: "menu_item",
     schema: menuItemSchema,
-    valid: { id: "item_001", vendor_id: "vendor_001", name: "招牌餐盒", unit_price: 80 },
+    valid: { id: "item_001", vendor_id: "vendor_001", name: "招牌餐盒", unit_price: 80, description: null, photo_url: null },
     ids: [["id"], ["vendor_id"]],
     names: [["name"]],
     positiveInts: [["unit_price"]],
+    nullable: [["description"], ["photo_url"]],
   },
   {
     name: "draft_item",

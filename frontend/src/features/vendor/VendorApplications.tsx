@@ -7,7 +7,6 @@ import {
   listMyApplications, listScheduledEvents, submitApplication, type ScheduledEvent,
 } from "../../services/applications";
 
-type InvitationRow = Pick<Application, "id" | "service_date" | "slot"> & { location_name: string; message: string };
 
 const slotLabels: Record<Slot, string> = { lunch: "午餐", dinner: "晚餐" };
 const statusLabels: Record<ApplicationStatus, string> = {
@@ -17,12 +16,11 @@ const statusLabels: Record<ApplicationStatus, string> = {
 };
 const errorMessage = (error: unknown, fallback: string) => error instanceof Error && error.message ? error.message : fallback;
 
-export function VendorApplications({ today, initialDate, locations, slots, invitations }: {
+export function VendorApplications({ today, initialDate, locations, slots }: {
   today: string;
   initialDate: string;
   locations: ServiceLocation[];
   slots: SlotDefinition[];
-  invitations: InvitationRow[];
 }) {
   const [applications, setApplications] = useState<Application[] | null>(null);
   const [eventIds, setEventIds] = useState<Record<string, string>>({});
@@ -183,22 +181,6 @@ export function VendorApplications({ today, initialDate, locations, slots, invit
         )}
       </section>
 
-      <section className="vendor-dashboard-card" id="vendor-invitations" aria-labelledby="vendor-invitations-title">
-        <div className="vendor-dashboard-card-head"><h2 id="vendor-invitations-title">校方邀請</h2></div>
-        {invitations.length === 0 ? <p className="vendor-app-empty">目前沒有邀請。</p> : (
-          <ul className="vendor-application-records">
-            {invitations.map((invitation) => (
-              <li key={invitation.id}>
-                <div>
-                  <strong><time dateTime={invitation.service_date}>{invitation.service_date}</time>・{invitation.location_name}・{slotLabels[invitation.slot]}</strong>
-                  <p>{invitation.message}</p>
-                </div>
-                <span className="vendor-app-status is-invited">展示邀請</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

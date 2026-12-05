@@ -192,3 +192,9 @@
   .vendor-application-form { grid-template-columns: 1fr; }
   .vendor-availability { grid-template-columns: 1fr; }
 }
+
+/* 校方邀請回覆與申請 modal 錯誤訊息 */
+.vendor-invite-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.vendor-app-status.is-accepted { color: var(--green); background: var(--vendor-mint-soft); }
+.vendor-app-status.is-declined { color: var(--danger); background: var(--paper); }
+.vendor-modal-error { margin: 12px 0 0; color: var(--danger); font-size: 13px; font-weight: 700; }

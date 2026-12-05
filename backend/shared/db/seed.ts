@@ -42,7 +42,7 @@ export async function seedDemoData(db: Db, data: DemoData): Promise<void> {
       ["id", "application_id", "vendor_id", "location_id", "service_date", "slot"],
       data.events,
     );
-    await insertRows(tx, "menu_items", ["id", "vendor_id", "name", "unit_price"], data.menu_items);
+    await insertRows(tx, "menu_items", ["id", "vendor_id", "name", "unit_price", "description", "photo_url"], data.menu_items);
     await insertRows(
       tx,
       "menu_imports",

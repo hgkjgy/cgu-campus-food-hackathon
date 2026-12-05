@@ -7,6 +7,7 @@ button { font: inherit; }
 .sidebar { background: var(--navy-dark); color: var(--white); padding: 30px 20px 20px; display: flex; flex-direction: column; min-height: 100vh; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
 .brand-mark { width: 43px; height: 43px; border-radius: 14px; display: grid; place-items: center; color: var(--navy); background: #f5b655; font-size: 11px; font-weight: 900; letter-spacing: -.05em; }
+.brand-emblem { display: block; width: 96px; height: auto; padding: 6px; border-radius: 10px; background: var(--cream); }
 .brand strong, .brand small { display: block; }
 .brand strong { font-size: 16px; letter-spacing: .04em; }
 .brand small { color: #9eb8c9; font-size: 12px; margin-top: 3px; }

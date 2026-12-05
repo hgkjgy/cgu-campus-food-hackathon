@@ -28,10 +28,6 @@
   outline-offset: 3px;
 }
 
-.vendor-stat-grid.vendor-order-summary {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .vendor-order-summary .vendor-stat-card:hover {
   transform: none;
   box-shadow: var(--shadow);
@@ -101,8 +97,114 @@
   }
 }
 
-@media (max-width: 450px) {
+
+/* 訂單管理：日期、狀態膠囊、備餐清單合計 */
+.vendor-stat-grid.vendor-order-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.vendor-order-dates .btn {
+  gap: 8px;
+}
+
+.vendor-order-date-count {
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--role-sand);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.vendor-order-dates .btn-primary .vendor-order-date-count {
+  background: var(--white);
+  color: var(--role-amber-ink);
+}
+
+.vendor-order-dates .btn-outline:hover .vendor-order-date-count {
+  background: var(--vendor-hover-on-navy);
+  color: var(--white);
+}
+
+.vendor-order-date-title {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.vendor-order-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vendor-order-session .vendor-demo-orders > div {
+  align-items: flex-start;
+}
+
+.vendor-prep-card {
+  padding: 14px 16px;
+  border: 1px solid var(--vendor-peach-line);
+  border-radius: 14px;
+  background: var(--vendor-peach-wash);
+  align-self: start;
+}
+
+.vendor-prep-list dd strong {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.vendor-prep-list > div.is-done dd strong {
+  color: var(--muted);
+}
+
+.vendor-prep-list > .vendor-prep-total {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 2px solid var(--line);
+  border-bottom: 0;
+  font-weight: 800;
+}
+
+.vendor-prep-total dd strong {
+  color: var(--orange);
+}
+
+.vendor-prep-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.vendor-orders-content > .vendor-prep-note {
+  margin: -6px 0 0;
+}
+
+@media (max-width: 1000px) {
   .vendor-stat-grid.vendor-order-summary {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .vendor-order-dates {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .vendor-order-dates .btn {
+    flex: none;
+  }
+
+  .vendor-order-session .vendor-demo-orders > div {
+    flex-wrap: wrap;
+  }
+
+  .vendor-order-session .vendor-demo-orders .vendor-order-status {
+    margin-left: auto;
   }
 }

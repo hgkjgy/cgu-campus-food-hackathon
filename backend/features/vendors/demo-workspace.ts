@@ -6,7 +6,7 @@ import { developmentAuthProvider, type AuthProvider } from "../../shared/auth";
 import { getDb } from "../../shared/db";
 
 const data = demoDataSchema.parse(demoDataJson);
-const invitations = z.array(z.strictObject({
+export const invitations = z.array(z.strictObject({
   id: z.string().min(1),
   vendor_id: z.string().min(1),
   location_id: z.string().min(1),
