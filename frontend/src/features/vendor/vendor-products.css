@@ -16,6 +16,35 @@
 .vendor-product-editor .vendor-modal-close {
   left: 13px;
   right: auto;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--navy);
+  border-radius: 10px;
+  line-height: 1;
+}
+
+.vendor-product-demo-grid .btn-outline {
+  border-color: var(--navy);
+  background: transparent;
+}
+
+.vendor-product-demo-grid :is(.btn-outline, .vendor-modal-close):not(:disabled):hover {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.vendor-product-demo-grid :is(.btn, .vendor-modal-close):not(:disabled) {
+  cursor: pointer;
+}
+
+.vendor-product-demo-grid :is(.btn, .vendor-modal-close):focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.vendor-product-editor :is(.btn, .vendor-modal-close):disabled {
+  cursor: wait;
+  opacity: .6;
 }
 
 .vendor-product-editor label + label {
