@@ -21,13 +21,19 @@ const navItems = [
   { page: "orders", label: "我的訂單", href: "/student/orders", icon: "✓" },
 ] as const;
 const navGroups: SidebarNavGroup[] = [{ label: "學生功能", items: navItems }];
+const brandEmblem = {
+  src: "/images/brand/cgu-emblem.png",
+  alt: "長庚大學校徽",
+  width: 799,
+  height: 507,
+};
 
 export function StudentShell({ activePage, children, campusPreview = false }: StudentShellProps) {
   const { student, signOut } = useStudentDemo();
   const router = useRouter();
   return (
     <div className={campusPreview ? "app-shell campus-calendar" : "app-shell"}>
-      <AppSidebar brandHref="/" brandSubtitle="學生端" navGroups={navGroups} activePage={activePage}
+      <AppSidebar brandHref="/" brandSubtitle="學生端" brandEmblem={brandEmblem} navGroups={navGroups} activePage={activePage}
         notice={<div className="campus-note"><span className="note-icon" aria-hidden="true">✦</span><div><strong>長庚校園限定</strong><p>餐車資訊與預訂集中在這裡</p></div></div>}
         account={<div className="student-profile"><UserAvatar /><span><strong>{student ? "學生帳號" : "尚未登入"}</strong><small>{student || "請先登入"}</small></span></div>} />
       <main className="main-content">
