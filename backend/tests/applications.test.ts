@@ -13,11 +13,14 @@ vi.mock("../shared/db", async importOriginal => ({
 beforeAll(async () => { db = await createTestDb({ seed: true }); }, 30000);
 afterAll(async () => { await db.close(); });
 
-test("同場地時段衝突時維持待審，改至空時段後只建立一場", async () => {
+test("範例申請遇同場地時段衝突時維持待審", async () => {
   const id = "application_002";
   await expect(reviewApplication(id, { status: "approved" })).rejects.toMatchObject({ status: 409, code: "SCHEDULE_CONFLICT" });
   expect((await db.query("SELECT status FROM applications WHERE id=$1", [id])).rows).toEqual([{ status: "pending" }]);
-  await db.query("UPDATE applications SET service_date='2099-01-02' WHERE id=$1", [id]);
+});
+
+test("空時段的範例申請同時收到兩次核准時只建立一場", async () => {
+  const id = "application_008";
   const attempts = await Promise.allSettled([reviewApplication(id, { status: "approved" }), reviewApplication(id, { status: "approved" })]);
   expect(attempts.filter(result => result.status === "fulfilled")).toHaveLength(1);
   expect((await db.query("SELECT application_id FROM events WHERE application_id=$1", [id])).rows).toEqual([{ application_id: id }]);
