@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { loginWithPassword, roleHomes } from "../../services/session";
 import { AdminLoginForm } from "./AdminAccess";
@@ -24,7 +23,7 @@ const demoAccounts: Record<Role, string[]> = {
   admin: ["admin_001"],
 };
 
-export function RoleLogin({ initialRole = "vendor", demoPassword }: { initialRole?: Role; demoPassword?: string }) {
+export function RoleLogin({ initialRole = "vendor", demoPassword, returnTo }: { initialRole?: Role; demoPassword?: string; returnTo?: string }) {
   const [role, setRole] = useState<Role>(initialRole);
   const [register, setRegister] = useState(false);
   const [account, setAccount] = useState(demoAccounts[initialRole][0] ?? "");
@@ -87,7 +86,10 @@ export function RoleLogin({ initialRole = "vendor", demoPassword }: { initialRol
     try {
       const user = await loginWithPassword(account.trim(), password);
       // 以後端回傳的角色決定首頁；整頁重新載入，讓各區塊以新的登入身分重新取資料。
-      window.location.replace(roleHomes[user.role]);
+      // 學生登入後先播放入口動畫，播完再前往原本要去的頁面。
+      window.location.replace(user.role === "student"
+        ? "/student/intro?" + new URLSearchParams({ next: returnTo ?? roleHomes.student })
+        : roleHomes[user.role]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "登入失敗，請再試一次。");
       setBusy(false);
@@ -118,7 +120,7 @@ export function RoleLogin({ initialRole = "vendor", demoPassword }: { initialRol
           ) : register && role === "vendor" ? (
             <form className="role-login-form" onSubmit={submit}><div className="role-form-grid"><label>餐車名稱<input value={truckName} onChange={(event) => setTruckName(event.target.value)} placeholder="例如：長庚好食餐車" required /></label><label>聯絡人<input value={contactName} onChange={(event) => setContactName(event.target.value)} placeholder="姓名" required /></label></div><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>密碼<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label><label>確認密碼<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required /></label><p className="role-form-hint">註冊後可再補充營業資訊與菜單。正式資格審核會由校方處理。</p>{error && <p className="role-login-error" role="alert">{error}</p>}<button className="role-primary-button" type="submit">建立餐車帳號</button><button className="role-text-button" type="button" onClick={() => { setRegister(false); setError(""); }}>已有帳號，回到登入</button></form>
           ) : (
-            <form className="role-login-form" onSubmit={submit}><label>帳號<input autoComplete="username" value={account} onChange={(event) => setAccount(event.target.value)} required /></label><label>密碼<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{demoPassword && <button className="role-text-button" type="button" disabled={busy} onClick={() => { setPassword(demoPassword); setError(""); }}>帶入測試密碼</button>}{error && <p className="role-login-error" role="alert">{error}</p>}{notice && <p className="role-login-notice" role="status">{notice}</p>}<button className="role-primary-button" type="submit" disabled={busy}>{busy ? "登入中…" : "登入"}</button>{role === "vendor" && <button className="role-text-button" type="button" onClick={() => { setRegister(true); setError(""); setNotice(""); }}>第一次使用？註冊餐車帳號</button>}{role === "student" && <Link className="role-text-button" href="/student/intro">使用學生展示登入頁</Link>}</form>
+            <form className="role-login-form" onSubmit={submit}><label>帳號<input autoComplete="username" value={account} onChange={(event) => setAccount(event.target.value)} required /></label><label>密碼<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{demoPassword && <button className="role-text-button" type="button" disabled={busy} onClick={() => { setPassword(demoPassword); setError(""); }}>帶入測試密碼</button>}{error && <p className="role-login-error" role="alert">{error}</p>}{notice && <p className="role-login-notice" role="status">{notice}</p>}<button className="role-primary-button" type="submit" disabled={busy}>{busy ? "登入中…" : "登入"}</button>{role === "vendor" && <button className="role-text-button" type="button" onClick={() => { setRegister(true); setError(""); setNotice(""); }}>第一次使用？註冊餐車帳號</button>}</form>
           )}
           <div className="role-login-demo"><strong>範例帳號</strong><span>{role === "admin" ? "admin@cgu.example（或 admin_001）" : demoAccounts[role].join("、")}</span><small>密碼為環境設定的範例帳號密碼</small></div>
         </div>

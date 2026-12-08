@@ -1,8 +1,8 @@
-import { StudentLogin } from "../../../frontend/src/features/student/StudentLogin";
+import { redirect } from "next/navigation";
+import { safeStudentReturnTo, studentLoginHref } from "../../../backend/shared/page-auth";
 
+// 學生獨立登入畫面已移除，統一使用共用登入頁；保留此路徑轉址，舊連結不會失效。
 export default async function StudentLoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string | string[] }> }) {
-  const { returnTo } = await searchParams;
-  const allowed = /^\/student\/(?:orders(?:\/history)?|calendar(?:\?date=\d{4}-\d{2}-\d{2})?|events\/(?:[\w-]|%[\dA-Fa-f]{2})+|wishes(?:\/trucks)?(?:#[\w-]+)?|trucks\/[\w-]+#menu)$/;
-  const destination = typeof returnTo === "string" && allowed.test(returnTo) ? returnTo : "/student/calendar";
-  return <StudentLogin destination={destination} replayIntroOnReload={returnTo === undefined} />;
+  const returnTo = safeStudentReturnTo((await searchParams).returnTo);
+  redirect(returnTo ? studentLoginHref(returnTo) : "/login?role=student");
 }

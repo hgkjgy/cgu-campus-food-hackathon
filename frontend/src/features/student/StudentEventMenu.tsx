@@ -37,8 +37,8 @@ export function StudentEventMenu({ eventId, closed }: { eventId: string; closed:
       : status === 401 ? <>
         <p role="alert">請登入學生帳號後查看菜單。</p>
         <Link className="btn btn-primary" href={{
-          pathname: "/student/login",
-          query: { returnTo: `/student/events/${encodeURIComponent(eventId)}` },
+          pathname: "/login",
+          query: { role: "student", returnTo: `/student/events/${encodeURIComponent(eventId)}` },
         }}>學生登入</Link>
       </> : status === 403 ? <p role="alert">目前的帳號沒有查看此場次菜單的權限。</p>
         : status === 404 ? <p role="alert">找不到此場次，請返回行事曆重新選擇。</p>
