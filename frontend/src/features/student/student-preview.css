@@ -252,6 +252,11 @@
 .wish-notices li::before { content:""; position:absolute; top:-3px; left:49%; width:7px; height:7px; border-radius:50%; background:#8d4a34; }
 .wish-notices li small,.wish-notices li b { font-size:12px; white-space:nowrap; }
 .wish-notices .food-choice-icon { margin:0; width:30px; aspect-ratio:1; border-radius:50%; }
+.wish-notices li img { width:30px; height:30px; border-radius:50%; object-fit:cover; }
+.wish-notices li a::after { content:""; position:absolute; inset:0; }
+.wish-notices li a:focus-visible { outline:none; }
+.wish-notices li:focus-within,.dish-posts article:target { outline:3px solid var(--navy); outline-offset:3px; }
+.dish-posts article { scroll-margin-top:14px; }
 .wish-notices .wish-panel-header,.food-ballot .wish-panel-header { min-height:74px; }
 .meal-launch { display:inline-flex; align-items:center; gap:10px; margin-top:12px; padding:6px 15px 6px 7px; background:#ffefbe; color:#243e36; border:1.5px solid #314a40; border-radius:99px; box-shadow:2px 3px #38564c; cursor:pointer; font:inherit; font-weight:800; }
 .meal-launch:hover { background:#ffe291; }

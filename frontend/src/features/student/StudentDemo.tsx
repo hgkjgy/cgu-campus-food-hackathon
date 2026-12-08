@@ -15,7 +15,7 @@ const seedDishes = [
   { ...emptyDish, name: "香酥雞排便當", photo: "/images/student/signature-bento.webp", budget: "80–100 元", meal: "午餐", note: "中午兩堂課之間，希望能直接帶走。", votes: 12 },
   { ...emptyDish, name: "羅勒青醬義大利麵", photo: "/images/student/signature-pesto.webp", budget: "101–120 元", meal: "晚餐", note: "社團練習後想吃熱的，也希望可以加麵。", votes: 8 },
   { ...emptyDish, name: "鮮奶茶", illustration: "drinks", budget: "60 元以下", meal: "下午茶", note: "下午想和同學一起買，希望能選無糖。", votes: 6 },
-].map(item => ({ ...item, supporters: [] as string[] }));
+].map((item, index) => ({ ...item, id: "dish_" + String(index + 1).padStart(3, "0"), supporters: [] as string[] }));
 
 function useDemoState(initialStudent: string) {
   const [student, setStudent] = useState(initialStudent);
@@ -37,7 +37,8 @@ function useDemoState(initialStudent: string) {
   }
 
   function suggestDish(name: string) {
-    setDishIdeas(items => [{ ...dishDraft, name, votes: 0, supporters: [student] }, ...items]);
+    const id = crypto.randomUUID();
+    setDishIdeas(items => [{ ...dishDraft, id, name, votes: 0, supporters: [student] }, ...items]);
     setDishDraft(emptyDish);
   }
 
