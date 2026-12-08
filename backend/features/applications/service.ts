@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { applicationSchema, applicationStatusSchema, eventSchema, locationSchema, slotDefinitionSchema, slotSchema } from "../../../contract";
+import { applicationSchema, applicationStatusSchema, eventSchema, slotSchema } from "../../../contract";
 import type { AuthUser } from "../../shared/school-access";
 import { getDb, isUniqueViolation } from "../../shared/db";
 import { HttpError } from "../../shared/http";
@@ -82,12 +82,4 @@ export async function createApplication(user: AuthUser, input: Record<string, un
     );
     return applicationSchema.parse(created.rows[0]);
   });
-}
-
-// 申請表單的場地與時段選項，與排程使用同一份資料庫來源。
-export async function getApplicationOptions() {
-  const db = await getDb();
-  const locations = await db.query("SELECT id, name FROM locations ORDER BY id");
-  const slots = await db.query("SELECT id, start_time, end_time FROM slots ORDER BY start_time");
-  return { locations: locationSchema.array().parse(locations.rows), slots: slotDefinitionSchema.array().parse(slots.rows) };
 }
