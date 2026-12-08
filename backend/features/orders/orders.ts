@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { orderItemSchema, orderSchema, type MenuItem, type Order, type OrderItem, type StudentOrderPickup } from "../../../contract";
+import { orderItemSchema, orderSchema, type MenuItem, type Order, type OrderItem, type StudentOrderCard } from "../../../contract";
+import { pickupNumber, pickupStage } from "./pickup-stage";
 import type { Db } from "../../shared/db/client";
 import type { AuthenticatedUser } from "../vendors/profile";
 
@@ -125,15 +126,46 @@ export async function confirmPickup(
   });
 }
 
-export async function listStudentOrderPickups(db: Db, studentId: string): Promise<StudentOrderPickup[]> {
-  const { rows } = await db.query<StudentOrderPickup>(`
-    SELECT e.id AS event_id, e.service_date, e.slot, s.start_time, s.end_time, l.name AS location_name
-    FROM events e
+type StudentOrderCardRow = Omit<StudentOrderCard, "pickup_number" | "stage" | "review"> & {
+  status: Order["status"];
+  sequence: number;
+  starts_at: string | Date;
+  rating: number | null;
+  comment: string | null;
+};
+
+/** 學生訂單卡片要用的場次、取餐號碼、進度階段與本人評論；只回傳登入學生自己的訂單。 */
+export async function listStudentOrderCards(
+  db: Db, user: AuthenticatedUser | null, now: Date = new Date(),
+): Promise<StudentOrderCard[]> {
+  if (user?.role !== "student") return [];
+  // 序號要算在該場次所有學生的訂單上，所以先編號、再篩出本人。
+  const { rows } = await db.query<StudentOrderCardRow>(`
+    WITH numbered AS (
+      SELECT o.id, o.event_id, o.student_id, o.status, o.created_at,
+        (row_number() OVER (PARTITION BY o.event_id ORDER BY o.created_at, o.id))::int AS sequence
+      FROM orders o
+    )
+    SELECT n.id AS order_id, n.event_id, n.status, n.sequence,
+      v.name AS vendor_name, l.name AS location_name,
+      e.service_date, e.slot, s.start_time, s.end_time,
+      (e.service_date + s.start_time::time) AT TIME ZONE 'Asia/Taipei' AS starts_at,
+      r.rating, r.comment
+    FROM numbered n
+    JOIN events e ON e.id = n.event_id
+    JOIN vendors v ON v.id = e.vendor_id
     JOIN slots s ON s.id = e.slot
     JOIN locations l ON l.id = e.location_id
-    WHERE EXISTS (SELECT 1 FROM orders o WHERE o.event_id = e.id AND o.student_id = $1)
-  `, [studentId]);
-  return rows;
+    LEFT JOIN reviews r ON r.order_id = n.id
+    WHERE n.student_id = $1
+    ORDER BY n.created_at DESC, n.id
+  `, [user.id]);
+  return rows.map(({ status, sequence, starts_at, rating, comment, ...card }) => ({
+    ...card,
+    pickup_number: pickupNumber(card.slot, sequence),
+    stage: pickupStage(status, new Date(starts_at), now),
+    review: rating === null ? null : { rating, comment: comment ?? "" },
+  }));
 }
 
 export async function createOrder(db: Db, user: AuthenticatedUser, input: unknown, now?: Date): Promise<OrderDetails> {

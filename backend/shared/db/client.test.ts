@@ -172,7 +172,7 @@ describe("getDb", () => {
 
     // 不直接 toBe：失敗時會把整個資料庫物件印出來
     expect(second === first).toBe(true);
-    expect(await userCount(first)).toBe(5);
+    expect(await userCount(first)).toBe(8);
   });
 
   it("同時呼叫兩次拿到同一個實例", async () => {
@@ -208,7 +208,7 @@ describe("getDb", () => {
     expect(scope[globalDbKey]).toBeUndefined();
 
     process.env.DATABASE_URL = join(tempRoot, "recovered");
-    expect(await userCount(await getDb())).toBe(5);
+    expect(await userCount(await getDb())).toBe(8);
   });
 
   it("匯入範例資料失敗而且關閉也失敗時，丟出的仍是匯入的錯誤", async () => {
@@ -249,7 +249,7 @@ describe("getDb", () => {
     const reopened = await createDb(dataDir);
     try {
       expect(existsSync(join(dataDir, dbMarkerFile))).toBe(true);
-      expect(await userCount(reopened)).toBe(5);
+      expect(await userCount(reopened)).toBe(8);
     } finally {
       await reopened.close();
     }
@@ -271,7 +271,10 @@ describe("getDb", () => {
     return rows.map((row) => row.user_id);
   }
 
-  const seedUserIds = ["admin_001", "student_001", "student_002", "vendor_user_001", "vendor_user_002"];
+  const seedUserIds = [
+    "admin_001", "student_001", "student_002",
+    "vendor_user_001", "vendor_user_002", "vendor_user_003", "vendor_user_004", "vendor_user_005",
+  ];
 
   it("新的資料夾：getDb 為所有範例帳號建立密碼", async () => {
     vi.stubEnv("SEED_ACCOUNT_PASSWORD", "seed-password-123");
