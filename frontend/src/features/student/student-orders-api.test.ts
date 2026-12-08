@@ -67,7 +67,10 @@ describe("fetchEventMenu", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("依場次查詢正式菜單並解析清單", async () => {
-    const item = { id: "item_001", vendor_id: "vendor_001", name: "招牌餐盒", unit_price: 80, description: null, photo_url: null };
+    const item = {
+      id: "item_001", vendor_id: "vendor_001", name: "招牌餐盒", unit_price: 80,
+      description: "香酥切片雞排，搭配季節時蔬。", photo_url: "/images/student/signature-bento.webp",
+    };
     const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ data: [item] }));
     const signal = new AbortController().signal;
 

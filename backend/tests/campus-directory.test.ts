@@ -28,7 +28,11 @@ describe("校方餐車與場地名稱對照", () => {
       const response = await GET(new NextRequest("http://localhost/api/campus-directory"));
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({ data: {
-        vendors: [{ id: "vendor_001", name: "更新後的餐車甲" }, { id: "vendor_002", name: "測試餐車乙" }],
+        vendors: [
+          { id: "vendor_001", name: "更新後的餐車甲" }, { id: "vendor_002", name: "測試餐車乙" },
+          { id: "vendor_003", name: "羅勒義麵號" }, { id: "vendor_004", name: "炭火街角" },
+          { id: "vendor_005", name: "小田園蔬食車" },
+        ],
         locations: [
           { id: "location_001", name: "明德樓" }, { id: "location_002", name: "蘊德樓" },
           { id: "location_003", name: "工院" }, { id: "location_004", name: "管院" },

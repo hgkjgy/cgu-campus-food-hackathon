@@ -26,13 +26,13 @@ describe("廠商展示資料", () => {
   it("只提供登入廠商自己的場次、申請、邀請與訂單", async () => {
     const a = await loadWorkspace("vendor_session_001");
     const b = await loadWorkspace("vendor_session_002");
-    expect(a?.events.map((event) => event.id)).toEqual(["event_001", "event_002", "event_003"]);
+    expect(a?.events.map((event) => event.id)).toEqual(["event_007", "event_009", "event_001", "event_002", "event_003"]);
     expect(b?.events.map((event) => event.id)).toEqual(["event_004", "event_005"]);
     expect(a?.applications.map((application) => application.id)).not.toContain("application_002");
     expect(b?.applications.map((application) => application.id)).not.toContain("application_009");
     expect(a?.invitations.map((invitation) => invitation.id)).toEqual(["invite_001", "invite_002"]);
     expect(b?.invitations.map((invitation) => invitation.id)).toEqual(["invite_003", "invite_004"]);
-    expect(a?.orders.map((order) => order.id)).toEqual(["order_004", "order_003", "order_002", "order_001"]);
+    expect(a?.orders.map((order) => order.id)).toEqual(["order_004", "order_003", "order_002", "order_001", "order_006", "order_011"]);
     expect(b?.orders.map((order) => order.id)).toEqual(["order_005"]);
   });
 

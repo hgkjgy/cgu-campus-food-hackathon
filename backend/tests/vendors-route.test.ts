@@ -88,6 +88,9 @@ describe("GET/PATCH /api/vendors/me", () => {
     expect(rows).toEqual([
       { id: "vendor_001", name: "甲的 D' Café 餐車" },
       { id: "vendor_002", name: "測試餐車乙" },
+      { id: "vendor_003", name: "羅勒義麵號" },
+      { id: "vendor_004", name: "炭火街角" },
+      { id: "vendor_005", name: "小田園蔬食車" },
     ]);
 
     const ownProfile = await GET(new NextRequest(url, { headers: vendorA }));

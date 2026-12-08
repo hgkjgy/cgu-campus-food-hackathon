@@ -189,6 +189,15 @@ export type OrderItem = z.infer<typeof orderItemSchema>;
 export type StudentOrderPickup = Pick<ServiceEvent, "service_date" | "slot"> &
   Pick<SlotDefinition, "start_time" | "end_time"> & { event_id: ServiceEvent["id"]; location_name: ServiceLocation["name"] };
 export type Review = z.infer<typeof reviewSchema>;
+// 學生訂單卡片的畫面推導：訂單狀態仍只有 reserved／collected，階段不寫入資料庫。
+export type PickupStage = "accepted" | "preparing" | "ready" | "collected";
+export type StudentOrderCard = StudentOrderPickup & {
+  order_id: Order["id"];
+  vendor_name: Vendor["name"];
+  pickup_number: string;
+  stage: PickupStage;
+  review: Pick<Review, "rating" | "comment"> | null;
+};
 export type ExpectedReport = z.infer<typeof expectedReportSchema>;
 export type ExpectedWishRanking = z.infer<typeof expectedWishRankingSchema>;
 export type ExpectedReviewSummary = z.infer<typeof expectedReviewSummarySchema>;
