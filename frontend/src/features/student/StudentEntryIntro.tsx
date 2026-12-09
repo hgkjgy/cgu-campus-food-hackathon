@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./student-entry-intro.css";
 
 const playbackWaitLimit = 1800;
@@ -15,19 +13,18 @@ const shots = [
   { name: "farewell", duration: 830 },
 ] as const;
 
-// 學生登入成功後播放，播完或跳過即前往 destination（登入前要去的頁面）。
 export function StudentEntryIntro({ destination }: { destination: string }) {
-  const router = useRouter();
   const leaving = useRef(false);
   const [shot, setShot] = useState<(typeof shots)[number]["name"]>();
 
-  useEffect(() => {
-    function openDestination() {
-      if (leaving.current) return;
-      leaving.current = true;
-      router.replace(destination);
-    }
+  const openDestination = useCallback(() => {
+    if (leaving.current) return;
+    leaving.current = true;
+    // 整頁載入，讓學生端讀取剛建立的登入身分。
+    window.location.replace(destination);
+  }, [destination]);
 
+  useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return openDestination();
 
@@ -72,13 +69,13 @@ export function StudentEntryIntro({ destination }: { destination: string }) {
     }, finish);
 
     return cleanup;
-  }, [router, destination]);
+  }, [openDestination]);
 
   return (
     <main className="student-entry-intro" aria-label="長庚校園餐車開場">
-      <Link href={destination} replace prefetch className="entry-intro-skip" onNavigate={() => { leaving.current = true; }}>
+      <button type="button" className="entry-intro-skip" onClick={openDestination}>
         跳過動畫
-      </Link>
+      </button>
       <div className="student-pickup-scene" data-shot={shot} role="img" aria-label="女孩確認手機上的取餐單號，接過店員遞來的餐袋並揮手道別">
         <div className="student-pickup-art" />
       </div>

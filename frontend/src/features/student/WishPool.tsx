@@ -1,6 +1,6 @@
 "use client";
 
-import { DishWall, WishRanking } from "./WishBoard";
+import { DishBoard } from "./WishBoard";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useEffect, useState, type FormEvent } from "react";
@@ -107,7 +107,6 @@ function CategoryWishes() {
         </header>
         <Link className="btn btn-primary" href={studentLoginHref(wishesHref)}>學生登入</Link>
       </section>
-      <DishWall />
     </div>
   );
   if (!rows) return (
@@ -119,7 +118,6 @@ function CategoryWishes() {
         </header>
         {loadError && <button type="button" className="btn btn-primary" onClick={() => { setLoadError(""); setAttempt(attempt + 1); }}>重新讀取</button>}
       </section>
-      <DishWall />
     </div>
   );
 
@@ -129,8 +127,7 @@ function CategoryWishes() {
   });
   return (
     <div className="wish-category-area">
-      <a className="wish-ranking-jump" href="#wish-ranking">看人氣排行 ↓</a>
-      <div className="wish-dashboard">
+      <DishBoard categories={choices} renderBallot={openProposal => (
         <section className="food-ballot" aria-labelledby="wish-ballot-heading">
           <header className="wish-panel-header">
             <h2 id="wish-ballot-heading">餐點類別投票</h2>
@@ -144,19 +141,22 @@ function CategoryWishes() {
               <li id={item.id} className="food-choice" data-voted={item.has_wished} key={item.id}>
                 <span className={`food-choice-icon food-icon-${item.illustration}`} aria-hidden="true" />
                 <div><h3>{item.name}</h3><p>{item.examples}</p></div>
-                <button type="button" className="food-choice-toggle" disabled={Boolean(pending)}
-                  aria-label={item.name + (item.has_wished ? "取消許願" : "許願")} aria-pressed={item.has_wished}
-                  onClick={() => void toggle(item)}>
-                  <span aria-hidden="true">{item.has_wished ? "✓" : "＋"}</span> {pending === item.id ? "送出中…" : item.has_wished ? "已許願" : "許願"}
-                </button>
+                <div className="food-choice-actions">
+                  <span className="food-vote-count">{item.count} 票</span>
+                  <button type="button" className="food-choice-toggle" disabled={Boolean(pending)}
+                    aria-label={item.name + (item.has_wished ? "取消許願" : "許願")} aria-pressed={item.has_wished}
+                    onClick={() => void toggle(item)}>
+                    <span aria-hidden="true">{item.has_wished ? "✓" : "＋"}</span> {pending === item.id ? "送出中…" : item.has_wished ? "已許願" : "許願"}
+                  </button>
+                  <button className="dish-propose" type="button" aria-controls="dish-ideas"
+                    onClick={() => openProposal(item.id)}>提議{item.name}餐點</button>
+                </div>
               </li>
             ))}
           </ul>
 
         </section>
-        <WishRanking />
-      </div>
-      <DishWall />
+      )} />
     </div>
   );
 }

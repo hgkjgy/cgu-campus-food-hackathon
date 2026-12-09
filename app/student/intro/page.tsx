@@ -1,7 +1,5 @@
-import { safeStudentReturnTo } from "../../../backend/shared/page-auth";
-import { StudentEntryIntro } from "../../../frontend/src/features/student/StudentEntryIntro";
+import { redirect } from "next/navigation";
 
-export default async function StudentIntroPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
-  const { next } = await searchParams;
-  return <StudentEntryIntro destination={safeStudentReturnTo(next) ?? "/student/calendar"} />;
+export default function StudentIntroPage() {
+  redirect("/login?role=student");
 }

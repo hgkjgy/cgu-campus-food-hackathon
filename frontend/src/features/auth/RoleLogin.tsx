@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { loginWithPassword, roleHomes } from "../../services/session";
+import { StudentEntryIntro } from "../student/StudentEntryIntro";
 import { AdminLoginForm } from "./AdminAccess";
 import "./role-login.css";
 
@@ -19,7 +20,7 @@ const roleOrder = Object.keys(roles) as Role[];
 
 const demoAccounts: Record<Role, string[]> = {
   student: ["student_001", "student_002"],
-  vendor: ["vendor_user_001", "vendor_user_002", "vendor_user_003", "vendor_user_004", "vendor_user_005"],
+  vendor: ["vendor_user_001", "vendor_user_002"],
   admin: ["admin_001"],
 };
 
@@ -35,6 +36,7 @@ export function RoleLogin({ initialRole = "vendor", demoPassword, returnTo }: { 
   const [contactName, setContactName] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [studentDestination, setStudentDestination] = useState<string>();
 
   const copy = roles[role];
 
@@ -85,16 +87,18 @@ export function RoleLogin({ initialRole = "vendor", demoPassword, returnTo }: { 
     setBusy(true);
     try {
       const user = await loginWithPassword(account.trim(), password);
-      // 以後端回傳的角色決定首頁；整頁重新載入，讓各區塊以新的登入身分重新取資料。
-      // 學生登入後先播放入口動畫，播完再前往原本要去的頁面。
-      window.location.replace(user.role === "student"
-        ? "/student/intro?" + new URLSearchParams({ next: returnTo ?? roleHomes.student })
-        : roleHomes[user.role]);
+      if (user.role === "student") {
+        setStudentDestination(returnTo ?? roleHomes.student);
+        return;
+      }
+      window.location.replace(roleHomes[user.role]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "登入失敗，請再試一次。");
       setBusy(false);
     }
   }
+
+  if (studentDestination) return <StudentEntryIntro destination={studentDestination} />;
 
   return (
     <main className="role-login-page">

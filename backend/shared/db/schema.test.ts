@@ -113,6 +113,7 @@ describe("限制清單", () => {
   it("唯一限制", async () => {
     expect(await constraintsOf("u")).toEqual(
       [
+        "dish_proposals:name_key",
         "events:application_id",
         "events:location_id,service_date,slot",
         "reviews:order_id",
@@ -128,6 +129,9 @@ describe("限制清單", () => {
         "applications:vendor_id->vendors",
         "applications:location_id->locations",
         "applications:slot->slots",
+        "dish_proposals:category_id->wish_categories",
+        "dish_proposal_supports:proposal_id->dish_proposals",
+        "dish_proposal_supports:student_id->users",
         "events:application_id->applications",
         "events:vendor_id->vendors",
         "events:location_id->locations",
@@ -153,6 +157,10 @@ describe("限制清單", () => {
       [
         "applications:status",
         "applications:status,reject_reason",
+        "dish_proposals:name",
+        "dish_proposals:note",
+        "dish_proposals:photo_type",
+        "dish_proposals:photo_type,photo_data",
         "invitation_responses:reason",
         "invitation_responses:status",
         "locations:name",

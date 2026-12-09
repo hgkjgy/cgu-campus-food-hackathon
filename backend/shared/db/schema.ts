@@ -25,6 +25,7 @@ export const tableNames = [
 
 // 身分驗證的兩張表不在範例資料裡，所以不放進 tableNames；clearAllData 要連它們一起清
 export const authTableNames = ["user_credentials", "sessions"] as const;
+export const dishProposalTableNames = ["dish_proposals", "dish_proposal_supports"] as const;
 
 // 狀態值只在 contract/enums.ts 定義：CHECK 從 .options 產生
 function inList(options: readonly string[]): string {
@@ -119,6 +120,26 @@ CREATE TABLE IF NOT EXISTS wishes (
   student_id text NOT NULL REFERENCES users (id),
   created_at timestamptz NOT NULL,
   UNIQUE (student_id, category_id)
+);
+
+CREATE TABLE IF NOT EXISTS dish_proposals (
+  id text PRIMARY KEY,
+  category_id text NOT NULL REFERENCES wish_categories (id),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 32),
+  name_key text NOT NULL UNIQUE,
+  budget text NOT NULL,
+  meal text NOT NULL,
+  note text NOT NULL CHECK (char_length(note) <= 120),
+  photo_type text CHECK (photo_type IS NULL OR photo_type IN ('image/jpeg', 'image/png', 'image/webp')),
+  photo_data text,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  CHECK ((photo_type IS NULL) = (photo_data IS NULL))
+);
+
+CREATE TABLE IF NOT EXISTS dish_proposal_supports (
+  proposal_id text NOT NULL REFERENCES dish_proposals (id) ON DELETE CASCADE,
+  student_id text NOT NULL REFERENCES users (id),
+  PRIMARY KEY (proposal_id, student_id)
 );
 
 CREATE TABLE IF NOT EXISTS orders (
