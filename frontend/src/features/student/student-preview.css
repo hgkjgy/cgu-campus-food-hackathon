@@ -109,7 +109,6 @@
 .nomination-form fieldset p { font-size: 13px; }
 .student-form-error { color: #982b1c !important; }
 
-
 @media (max-width: 560px) {
   .wish-poster { min-height: 0; background-position: right bottom; background-size: auto 105px; padding-bottom: 110px; }
   .wish-poster div { width: 100%; }
@@ -142,7 +141,6 @@
 .food-choice h3 { font: 900 20px/1.3 "Noto Serif TC",serif; margin: 0; }
 .food-choice p { font-size: 13px; margin: 3px 0 9px; color: #555e59; }
 .food-choice-toggle, .dish-ideas li button { background: #ffe19a; border: 1px solid #dbb660; border-radius: 99px; color: #503815; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
-.food-choice-toggle::after { content: ""; position: absolute; inset: 0; }
 .food-choice-toggle[aria-pressed=true], .dish-ideas button[aria-pressed=true] { background: #205e49; border-color: #205e49; color: white; }
 .food-ballot-count { margin: 8px 0 0; text-align: right; color: #4d5b54; font-size: 13px; }
 .food-ranking { background: #edf4e9; border-radius: 12px; border: 1px solid #c9d9c9; padding: clamp(14px,2vw,24px); }
@@ -198,7 +196,23 @@
 .dish-wall header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
 .dish-wall h2,.dish-wall h3 { font-family:"Noto Serif TC",serif; margin:0; }
 .dish-wall p { margin:4px 0 9px; }
-.dish-posts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:14px; }
+.dish-posts { display:grid; grid-auto-flow:column; grid-auto-columns:min(78%,225px); gap:14px; overflow-x:auto; scroll-snap-type:x proximity; padding:3px 3px 10px; }
+.dish-posts article { scroll-snap-align:start; scroll-margin-top:14px; }
+.dish-posts article:target { outline:3px solid var(--navy); outline-offset:3px; }
+.dish-scroll-controls { display:flex; gap:6px; }
+.dish-scroll-controls button { background:var(--cream); border:1px solid currentColor; border-radius:50%; width:36px; height:36px; color:var(--navy); cursor:pointer; }
+.food-choice-actions { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.dish-propose { padding:3px 4px; border:0; background:transparent; color:var(--navy); text-decoration:underline; cursor:pointer; }
+.food-vote-count { font-size:12px; font-weight:700; }
+.wish-notices li img { width:30px; height:30px; border-radius:50%; object-fit:cover; }
+.wish-notices li a { color:inherit; font-weight:700; }
+.wish-notices li a:after { content:""; position:absolute; inset:0; }
+.wish-notices li:focus-within { outline:2px solid var(--navy); }
+.dish-wall form fieldset { grid-column:1 / -1; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; align-items:end; min-width:0; margin:0; padding:0; border:0; }
+.dish-wall .similar a { color:var(--navy); padding:3px 6px; }
+@media (max-width:600px) {
+  .food-choice-actions { align-items:flex-start; }
+}
 .dish-posts article { display:flex; flex-direction:column; background:#fffdf5; border:1px solid #d8c6a7; box-shadow:2px 3px #e7d9bb; padding:8px; overflow-wrap:anywhere; }
 .dish-posts article > img,.dish-posts article > span { display:block; width:100%; height:auto; aspect-ratio:2/1; object-fit:cover; margin:0; }
 .dish-posts article > div { padding:10px 5px 3px; display:flex; flex:1; align-items:start; flex-direction:column; }
@@ -221,11 +235,6 @@
 .wish-notices li::before { content:""; position:absolute; top:-3px; left:49%; width:7px; height:7px; border-radius:50%; background:#8d4a34; }
 .wish-notices li small,.wish-notices li b { font-size:12px; white-space:nowrap; }
 .wish-notices .food-choice-icon { margin:0; width:30px; aspect-ratio:1; border-radius:50%; }
-.wish-notices li img { width:30px; height:30px; border-radius:50%; object-fit:cover; }
-.wish-notices li a::after { content:""; position:absolute; inset:0; }
-.wish-notices li a:focus-visible { outline:none; }
-.wish-notices li:focus-within,.dish-posts article:target { outline:3px solid var(--navy); outline-offset:3px; }
-.dish-posts article { scroll-margin-top:14px; }
 .wish-notices .wish-panel-header,.food-ballot .wish-panel-header { min-height:74px; }
 .meal-launch { display:inline-flex; align-items:center; gap:10px; margin-top:12px; padding:6px 15px 6px 7px; background:#ffefbe; color:#243e36; border:1.5px solid #314a40; border-radius:99px; box-shadow:2px 3px #38564c; cursor:pointer; font:inherit; font-weight:800; }
 .meal-launch:hover { background:#ffe291; }

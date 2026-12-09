@@ -7,10 +7,9 @@ export const wishCategories = [
   { id: "category_006", name: "蔬食", count: 18, examples: "香菇飯盒、時蔬沙拉", illustration: "vegetables" },
 ];
 
-// 菜色人氣榜：依支持人數（展示基數 votes 加上已支持的學生）由高到低取前幾名；同票維持提案陣列的順序。
-export function rankDishes<T extends { votes: number; supporters: readonly string[] }>(dishes: readonly T[], limit = 10) {
-  return dishes.map(dish => ({ ...dish, support: dish.votes + dish.supporters.length }))
-    .sort((a, b) => b.support - a.support).slice(0, limit);
+// 菜色人氣榜依資料庫的支持數排序。同票沿用提案的新到舊順序。
+export function rankDishes<T extends { support_count: number }>(dishes: readonly T[], limit = 10) {
+  return [...dishes].sort((a, b) => b.support_count - a.support_count).slice(0, limit);
 }
 
 export type NominationDraft = {

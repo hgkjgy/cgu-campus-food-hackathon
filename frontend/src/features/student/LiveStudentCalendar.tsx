@@ -4,10 +4,13 @@ import { TruckCard } from "./TruckCard";
 import { trucks } from "./truck-profiles";
 import type { ServiceEvent } from "../../../../contract";
 import "./student-order-flow.css";
+import styles from "./student-calendar.module.css";
 
 type EventRow = ServiceEvent & { vendor_name: string };
 
 const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+const dateFormatter = new Intl.DateTimeFormat("zh-TW", { dateStyle: "full", timeZone: "UTC" });
+const weekFormatter = new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium", timeZone: "UTC" });
 const slotNames = { lunch: "午餐", dinner: "晚餐" };
 
 function shiftDate(date: string, days: number): string {
@@ -16,7 +19,8 @@ function shiftDate(date: string, days: number): string {
   return value.toISOString().slice(0, 10);
 }
 
-const weekdayOf = (date: string) => weekdays[new Date(`${date}T00:00:00Z`).getUTCDay()];
+const toUtcDate = (date: string) => new Date(`${date}T00:00:00Z`);
+const weekdayOf = (date: string) => weekdays[toUtcDate(date).getUTCDay()];
 const calendarHref = (date: string) => `/student/calendar?date=${date}`;
 
 // 版面沿用學生端原本的行事曆設計；日期列與進駐場次改讀資料庫。
@@ -29,7 +33,9 @@ export function LiveStudentCalendar({ date, today, events, locations, slotTimes,
   failed: boolean;
 }) {
   const [year, month, day] = date.split("-");
-  const days = [-1, 0, 1, 2, 3, 4].map(offset => shiftDate(date, offset));
+  const sunday = shiftDate(date, -toUtcDate(date).getUTCDay());
+  const days = weekdays.map((_, offset) => shiftDate(sunday, offset));
+  const weekTitle = weekFormatter.formatRange(toUtcDate(sunday), toUtcDate(shiftDate(sunday, 6)));
   const previewTrucks = trucks.filter(truck => !truck.eventId);
 
   return (
@@ -43,15 +49,16 @@ export function LiveStudentCalendar({ date, today, events, locations, slotTimes,
       </header>
       <section className="calendar-card">
         <div className="calendar-toolbar">
-          <div><p className="section-overline">本週日期</p><h2>{year} 年 {Number(month)} 月</h2></div>
+          <h2>{weekTitle}</h2>
           <div className="calendar-controls">
             <Link className="round-button" href={calendarHref(shiftDate(date, -7))} aria-label="上一週">‹</Link>
             <Link className="round-button" href={calendarHref(shiftDate(date, 7))} aria-label="下一週">›</Link>
           </div>
         </div>
-        <nav className="date-strip" aria-label="日期選擇">
+        <nav className={styles.weekGrid} aria-label="一週日期">
           {days.map(value => (
             <Link key={value} href={calendarHref(value)} aria-current={value === date ? "date" : undefined}
+              aria-label={dateFormatter.format(toUtcDate(value)) + (value === today ? "，今天" : "")}
               className={value === date ? "date-option is-selected" : "date-option"}>
               <small>{weekdayOf(value)}</small>
               <strong>{Number(value.slice(8))}</strong>

@@ -209,6 +209,22 @@ student_id 來自登入狀態。後端與資料庫限制同一 student_id + cate
 
 原本沒有該票回傳 404／`WISH_NOT_FOUND`。取消與重新查詢後票數均以實際紀錄計算；許願不直接建立場次或核准申請。
 
+## 餐點提案與支持
+
+本段為學生端修復分支新增的契約，待 B、D 審查。以下端點僅限登入學生；既有六類計票與校方排行沿用種類許願端點。
+
+| 方法 | 路徑 | 回應 |
+| --- | --- | --- |
+| GET | `/api/dish-proposals` | 200，餐點提案由新到舊排序 |
+| POST | `/api/dish-proposals` | 201，`data.id` 為提案識別碼 |
+| PUT | `/api/dish-proposals/{id}/support` | 200，`data.id` 和 `data.has_supported=true` |
+| DELETE | `/api/dish-proposals/{id}/support` | 200，`data.id` 和 `data.has_supported=false` |
+| GET | `/api/dish-proposals/{id}/photo` | 200，原始圖片；找不到照片回 404 |
+
+新增使用 `multipart/form-data`。必填 `category_id`（既有種類）及 `name`（最多 32 字），選填 `budget`、`meal`、`note`（最多 120 字）及 `photo`（JPG／PNG／WebP，5 MiB 以內）。價格與餐段是偏好選項。相同菜名經 NFKC、大小寫與空白正規化後回 409；不存在的種類或提案回 404。建立提案與作者支持在同一交易內完成，重送同一支持或取消請求不重複計票。
+
+列表回傳 `id`、`category_id`、`name`、`budget`、`meal`、`note`、`created_at`、`photo_url`、`support_count` 及本人的 `has_supported`。無照片時 `photo_url` 為 null，偏好與留言未填時為空字串。學生頁用該列表依支持數取前十，同票沿用清單順序。
+
 ## 建立訂單
 
 `POST /api/orders`：

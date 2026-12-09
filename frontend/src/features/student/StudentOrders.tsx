@@ -59,10 +59,11 @@ function StudentOrdersView({ view, loadCardsAction }: OrdersProps) {
         if (controller.signal.aborted) return;
         const cardByOrder = new Map(cards.map(card => [card.order_id, card]));
         const groups = groupStudentOrders(orders, new Date());
-        // 兩次讀取之間才成立的訂單還沒有卡片資料，下次載入才顯示。
-        const withCards = (list: StudentApiOrder[]) => list.flatMap(order => {
+        // 卡片資料載入失敗時顯示重試，避免畫面把有效的訂單藏起來。
+        const withCards = (list: StudentApiOrder[]) => list.map(order => {
           const card = cardByOrder.get(order.id);
-          return card ? [{ order, card }] : [];
+          if (!card) throw new Error("缺少訂單卡片資料。");
+          return { order, card };
         });
         setState({
           phase: "success",
@@ -84,6 +85,11 @@ function StudentOrdersView({ view, loadCardsAction }: OrdersProps) {
       });
     return () => controller.abort();
   }, [loadCardsAction, retryCount]);
+
+  function reloadOrders() {
+    setState({ phase: "loading" });
+    setRetryCount(count => count + 1);
+  }
 
   const weekStart = state.phase === "success" ? state.groups.weekStart : null;
   const history = view === "history";
@@ -108,13 +114,12 @@ function StudentOrdersView({ view, loadCardsAction }: OrdersProps) {
         {state.phase === "error" && <div className="student-orders-sync">
           <p role="alert">{state.message}</p>
           {state.needsLogin ? <Link className="btn btn-primary" href={studentLoginHref(returnTo)}>學生登入</Link>
-          : <button className="btn btn-outline" type="button" onClick={() => {
-            setState({ phase: "loading" });
-            setRetryCount(count => count + 1);
-          }}>重新載入</button>}
+          : <button className="btn btn-outline" type="button" onClick={reloadOrders}>重新載入</button>}
         </div>}
-        {state.phase === "success" && <OrdersContent view={view} groups={state.groups}
-          onReviewed={() => setRetryCount(count => count + 1)} />}
+        {state.phase === "success" && <>
+          <div className="student-orders-sync"><button className="btn btn-outline" type="button" onClick={reloadOrders}>更新訂單</button></div>
+          <OrdersContent view={view} groups={state.groups} onReviewed={() => setRetryCount(count => count + 1)} />
+        </>}
       </div>
     </StudentShell>
   );
@@ -252,7 +257,7 @@ function OrderCard({ order, card, expanded = false, onReviewed }: CardOrder & { 
           <div><dt>取餐時段</dt><dd>{pickupTime}</dd></div>
           {collected && order.collected_at && <div><dt>實際取餐時間</dt><dd><time dateTime={order.collected_at}>{orderTime(order.collected_at)}</time></dd></div>}
         </dl>
-        {collected && <OrderReview orderId={order.id} truckName={card.vendor_name} review={card.review} onReviewed={onReviewed} />}
+        {collected && (card.review || order.can_review) && <OrderReview orderId={order.id} truckName={card.vendor_name} review={card.review} onReviewed={onReviewed} />}
       </div>
     </details>
   );
